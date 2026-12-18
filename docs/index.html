@@ -77,6 +77,12 @@ th{font-weight:600}
 #note{padding:12px 0}
 .onlyPhone{display:none}
 [hidden]{display:none!important}
+.oee{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:flex-end;padding:14px 4px 4px;border-bottom:1px solid var(--rule)}
+.oeeh{font-weight:600;width:100%;font-size:15px}
+.oee div{font-size:14px;white-space:nowrap}
+.oee b{display:block;font:700 26px Caslon,Georgia}
+.oee small{display:block;color:#506862;font:13px "Segoe UI",Arial;letter-spacing:0;text-transform:none}
+.oee .total b{color:var(--cranberry)}
 .thnote{display:block;font-weight:400;font-size:12px}
 
 @media(max-width:900px){
@@ -149,9 +155,9 @@ td,th{font-size:13px}
 <div class="controls">
 <span class="clock" id="clock">06:00</span>
 <button id="play" aria-label="Play or pause the replay">Pause</button>
-<button data-rate="2" class="on" aria-pressed="true" aria-label="Speed 1×, two shift minutes per second">1×</button>
-<button data-rate="8" aria-pressed="false" aria-label="Speed 4×">4×</button>
-<button data-rate="32" aria-pressed="false" aria-label="Speed 16×">16×</button>
+<button data-rate="1" class="on" aria-pressed="true" aria-label="Speed 1×, one shift minute per second">1×</button>
+<button data-rate="4" aria-pressed="false" aria-label="Speed 4×, four shift minutes per second">4×</button>
+<button data-rate="16" aria-pressed="false" aria-label="Speed 16×, sixteen shift minutes per second">16×</button>
 <button id="snap">Jump to cold snap</button>
 <button id="ghostBtn" class="on" aria-pressed="true">Show baseline ✓</button></div>
 <div class="time">06:00<input type="range" id="scrub" aria-label="Shift time" min="0" max="959" value="0">21:59</div>
@@ -171,6 +177,7 @@ td,th{font-size:13px}
 <canvas role="img" id="focus" width="2200" height="508" aria-label="Selected line with moving toys, machine sensors and packing arm"></canvas></div>
 <div id="wrap" class="scroll" hidden>
 <canvas role="img" id="c" width="1600" height="1010" aria-label="All five assembly lines and their equipment effectiveness"></canvas></div>
+<div class="oee" id="oee" aria-label="Equipment effectiveness for this line so far"></div>
 <div id="machines">
 <div class="scroll">
 <table>
@@ -183,7 +190,7 @@ td,th{font-size:13px}
 <p>Each toy represents several units. The animation illustrates the recorded counts. Red status labels flag stopped machines. Red sensor outlines in the full view flag higher stop risk. Misshapen toys go to the misfit bin. The yellow arm stacks finished cases.</p>
 <p>After 10 a.m., the blue outlines show the frozen controller’s output. The baseline switch hides those outlines. Both totals stay visible for comparison.</p>
 <p>Vibration and motor temperature are sensor readings from the recording. Stop risk is a TabPFN forecast: the chance that the machine stops for a fault within ten minutes at its current speed. The dock air temperature is shown for you; the controller never sees it.</p>
-<p>In the five-line view, overall equipment effectiveness (OEE) combines time running, production speed and the share of toys that pass inspection.</p></details></section>
+<p>Overall equipment effectiveness (OEE) multiplies three shares: time running (availability), output against 110% of nameplate speed (performance) and toys that pass inspection (quality). It is shown under the selected line and beside each line in the five-line view, counted from 6 a.m. to the current minute.</p></details></section>
 <section hidden class="read" id="how" role="tabpanel" aria-labelledby="tab-how">
 <small>Inside the control loop</small>
 <h2>Speed up, slow down or stop for service?</h2>
@@ -220,11 +227,12 @@ const cv = document.getElementById("c"), g = cv.getContext("2d");
 const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // at least 2x so the floor stays sharp
 cv.width = W * DPR; cv.height = H * DPR; g.scale(DPR, DPR);
 
+const BELT_PX = 60;   // belt drawing speed, px per shift minute at 100% (visual pacing only)
 const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, PAL_X = 1300, PANEL_X = 1420;
 const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
 const CAUSES = ["", "bearing", "jam", "over-temp", "micro-stop"];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let T = null, minute = 0, rate = 2, playing = true, showGhost = true, last = performance.now();
+let T = null, minute = 0, rate = 1, playing = true, showGhost = true, last = performance.now();
 const lanes = [];
 
 
@@ -256,7 +264,7 @@ function hhmm(min) { const h = 6 + Math.floor(min / 60), mm = Math.floor(min % 6
 // ---------- simulation of the visual toys ----------
 function spawn(l, t, dt) {
   const L = T.meta.lines[l.li];
-  const per = L.rate / 2.2;                        // one moving toy per ~3 nameplate toys / minute scale
+  const per = L.rate / 1.5;                        // moving toys are representative: about 1.5 per shift minute at nameplate
   const toys = T.toys[t][l.li];
   l.carry += toys / per * dt;
   const misN = misAt(l, t);
@@ -282,8 +290,8 @@ function advance(dtMin) {
   lanes.forEach(l => {
     spawn(l, t, dtMin);
     const running = T.run[t][l.li];
-    const v = running ? 95 * T.speed[t][l.li] : 0;               // px per sim-minute
-    const gv = 95 * (T.ghost_speed[t] ? T.ghost_speed[t][l.li] : 1);
+    const v = running ? BELT_PX * T.speed[t][l.li] : 0;               // px per sim-minute
+    const gv = BELT_PX * (T.ghost_speed[t] ? T.ghost_speed[t][l.li] : 1);
     l.toys.forEach(p => {
       if (p.off) { p.off += dtMin; p.y0 = (p.y0 || 0) + p.vy * dtMin; p.vy += 60 * dtMin; return; }
       p.x += (p.ghost ? gv : v) * dtMin;
@@ -346,7 +354,7 @@ function drawLane(l, t) {
   // belt
   g.fillStyle = "#3b3f48"; g.fillRect(BELT_X0, by - 6, BELT_X1 - BELT_X0, 14);
   g.strokeStyle = "#6b7080"; g.lineWidth = 1;
-  const run = T.run[t][l.li], off = (minute * 95 * sp) % 24;
+  const run = T.run[t][l.li], off = (minute * BELT_PX * sp) % 24;
   for (let x = BELT_X0 + (run ? off : 0); x < BELT_X1; x += 24) { g.beginPath(); g.moveTo(x, by - 6); g.lineTo(x, by + 8); g.stroke(); }
   // diverter gate + misfit bin
   const flick = l.toys.some(p => p.off && p.off < 0.3);
@@ -480,7 +488,7 @@ function detailLane(l,t){
   label('Stop risk  '+Math.round(100*risk)+'%',x,82,15,risk>.35?'#a32b29':'#405852',500)
  })
  box(0,177,984,22,'#25433e',4)
- for(let x=(running?minute*95*T.speed[t][i]:0)%32-32;x<980;x+=32){box(x,180,24,13,'#52726a',3);box(x+7,182,7,7,'#d8e3da',4)}
+ for(let x=(running?minute*BELT_PX*T.speed[t][i]:0)%32-32;x<980;x+=32){box(x,180,24,13,'#52726a',3);box(x+7,182,7,7,'#d8e3da',4)}
  const path=x=>22+(x-BELT_X0)*.89
  if(showGhost&&t>=T.meta.cold_at){
   label('Frozen baseline',93,232,16,'#325d82')
@@ -585,7 +593,7 @@ T.meta.lines.forEach((l,i)=>el('line').add(new Option(l.name,i)))
 let a=0,b=0;T.good.forEach((row,i)=>{if(i>=T.meta.cold_at){a+=sum(row);b+=sum(T.ghost_good[i])}totals.push([a,b])})
 el('difference').textContent='This replay of seed '+T.meta.seed+' totals '+fmt(a)+' adaptive and '+fmt(b)+' frozen good toys after 10 a.m. The benchmark lists '+fmt(SEED100[0])+' and '+fmt(SEED100[1])+' for the same seed. Both runs used the same code, data and settings. The replay was recorded with the default number of CPU threads and the benchmark with one thread. Tiny rounding differences in TabPFN\'s arithmetic changed one belt-speed decision at 11:42, and the two runs drifted apart from there. Recording the replay again with one thread reproduces the benchmark exactly. The chart above uses the published benchmark.'
 BENCHMARK.forEach(([name,n,k])=>el('chart').insertAdjacentHTML('beforeend','<div class="bar '+k+'"><span>'+name+'</span><div><i style="width:'+n/450+'%"></i></div><b>'+fmt(n)+'</b></div>'))
-el('all').onclick=()=>{full=!full;el('wrap').hidden=!full;el('belt').hidden=el('machines').hidden=full;el('line').hidden=full;el('product').hidden=full;el('all').textContent=full?'Focus on one line':'All five lines'}
+el('all').onclick=()=>{full=!full;el('wrap').hidden=!full;el('belt').hidden=el('machines').hidden=el('oee').hidden=full;el('line').hidden=full;el('product').hidden=full;el('all').textContent=full?'Focus on one line':'All five lines'}
 if(reduceMotion)playing=false;   // no autoplay; every reading still updates when you play or scrub
 init();setPlay();el('note').textContent='Recorded shift · TabPFN 3.5 · Seed '+T.meta.seed+' · Each toy represents several units and shows the product family. The sensor table uses °F. The full floor shows °C.'
 requestAnimationFrame(frame)
@@ -599,6 +607,9 @@ el('temp').textContent=deg(T.ambient[t]);el('live').textContent=t<cs?'—':fmt(a
 el('headline').textContent=t<cs?'The dock is closed.':diff===0?'Both controllers are even.':fmt(Math.abs(diff))+' '+(diff>0?'more':'fewer')+' good toys with adaptive TabPFN'
 el('story').textContent=t<cs?'Every two simulated minutes, TabPFN compares 108 options to set belt speeds and schedule service. Output comparison starts at 10 a.m.':(T.explore[t]?'Predictions are off, so new outcomes are joining the table. ':'')+'Good toys across all five lines since 10 a.m. Only the adaptive controller gets new examples.'
 el('product').textContent=L.toys[T.sku[t][i]]+'  ·  '+(T.co[t][i]?'Changeover':T.run[t][i]?'Belt at '+Math.round(T.speed[t][i]*100)+'%':'Line stopped')+'  ·  '+fmt(l.binN)+' misfits'
+{let run=0,toys=0,good=0;for(let k=0;k<=t;k++){run+=T.run[k][i];toys+=T.toys[k][i];good+=T.good[k][i]}
+const A=run/(t+1),P=run?toys/(L.rate*1.1*run):0,Q=toys?good/toys:0,pc=v=>Math.round(v*100)+'%';   // same formula as the five-line panel and toyworks/oee.py
+el('oee').innerHTML='<span class="oeeh">OEE so far</span>'+[['Availability',A,'time running'],['Performance',P,'speed vs 110% nameplate'],['Quality',Q,'toys that pass'],['OEE',A*P*Q,'all three multiplied']].map(([n,v,h])=>'<div'+(n==='OEE'?' class="total"':'')+'>'+n+'<b>'+pc(v)+'</b><small>'+h+'</small></div>').join('')}
 el('rows').innerHTML=[...l.work,l.pal].map(m=>{let j=m.id,st=T.state[t][j];return '<tr><td>'+m.name+'</td><td class="'+(st===2?'bad':'')+'">'+(st===2?'Stopped: '+CAUSES[T.cause[t][j]]:st===1?'Waiting':'Running')+'</td><td>'+T.vib[t][j].toFixed(1)+'</td><td>'+deg(T.temp[t][j])+'</td><td>'+Math.round(T.risk[t][j]*100)+'%</td></tr>'}).join('')
 }
 
