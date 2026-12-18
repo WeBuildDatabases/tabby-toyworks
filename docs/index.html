@@ -77,6 +77,10 @@ th{font-weight:600}
 #note{padding:12px 0}
 .onlyPhone{display:none}
 [hidden]{display:none!important}
+.think{padding:14px 4px 4px;border-bottom:1px solid var(--rule)}
+.think canvas{max-width:560px}
+.think p{margin:4px 0 8px}
+#tourNote{font-size:14px;margin-left:6px}
 .oee{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:flex-end;padding:14px 4px 4px;border-bottom:1px solid var(--rule)}
 .oeeh{font-weight:600;width:100%;font-size:15px}
 .oee div{font-size:14px;white-space:nowrap}
@@ -155,10 +159,12 @@ td,th{font-size:13px}
 <div class="controls">
 <span class="clock" id="clock">06:00</span>
 <button id="play" aria-label="Play or pause the replay">Pause</button>
-<button data-rate="1" class="on" aria-pressed="true" aria-label="Speed 1×, one shift minute per second">1×</button>
+<button id="tour" class="on" aria-pressed="true" title="Plays the whole shift in about a minute, slowing down around the cold snap">1-minute tour</button>
+<button data-rate="1" aria-pressed="false" aria-label="Speed 1×, one shift minute per second">1×</button>
 <button data-rate="4" aria-pressed="false" aria-label="Speed 4×, four shift minutes per second">4×</button>
 <button data-rate="16" aria-pressed="false" aria-label="Speed 16×, sixteen shift minutes per second">16×</button>
 <button id="snap">Jump to cold snap</button>
+<span id="tourNote" class="muted" aria-live="polite"></span>
 <button id="ghostBtn" class="on" aria-pressed="true">Show baseline ✓</button></div>
 <div class="time">06:00<input type="range" id="scrub" aria-label="Shift time" min="0" max="959" value="0">21:59</div>
 <div class="band" aria-live="off">
@@ -178,6 +184,11 @@ td,th{font-size:13px}
 <div id="wrap" class="scroll" hidden>
 <canvas role="img" id="c" width="1600" height="1010" aria-label="All five assembly lines and their equipment effectiveness"></canvas></div>
 <div class="oee" id="oee" aria-label="Equipment effectiveness for this line so far"></div>
+<div class="think" id="think" hidden>
+<div class="oeeh">What TabPFN expects for this line, next 10 minutes <span class="muted">· a prediction, not a measurement</span></div>
+<canvas id="thinkc" width="1100" height="320" role="img" aria-label="Predicted good toys over the next ten minutes at each belt speed, adaptive and frozen"></canvas>
+<p id="thinktxt" class="muted"></p>
+</div>
 <div id="machines">
 <div class="scroll">
 <table>
@@ -207,16 +218,20 @@ td,th{font-size:13px}
 <section hidden class="read" id="results" role="tabpanel" aria-labelledby="tab-results">
 <small>Benchmark · Five seeds</small>
 <h2>Updating the examples helped after the freeze</h2>
-<p>From 10 a.m. to the end of the shift, adaptive TabPFN averaged <b>5,130 more good toys</b> than frozen TabPFN, about 14% more, and came out ahead on all five seeds. That brought it level with fixed speed. A hand-tuned rule still finished first.</p>
+<p>From 10 a.m. to the end of the shift, adaptive TabPFN averaged <b>5,130 more good toys</b> than frozen TabPFN, about 14% more, and came out ahead on all five seeds. That brought it level with fixed speed. The hand-tuned rule, our stand-in for an experienced engineer’s alarm limits set by someone who knows every failure in this simulator, still finished first. TabPFN got within 3% without one.</p>
 <h3>Good toys after the cold snap</h3>
 <div id="chart"></div>
 <p class="muted">Mean output from the published benchmark, seeds 100 to 104. Bars start at zero.</p>
-<div class="comparison"><b>Why the replay totals differ</b>
+<h3>Same controller, different plant model</h3>
+<p>Is TabPFN doing the work, or would any model do? We kept the controller, the context and the rolling memory identical and swapped TabPFN for LightGBM, refit whenever the table changes.</p>
+<div id="chart2"></div>
+<p class="muted">Mean good toys after the cold snap, seeds 100 to 104. TabPFN came out ahead on every seed, frozen and adaptive. LightGBM settings were not tuned for this task.</p>
+<div class="comparison"><b>Which run the floor replays</b>
 <p id="difference"></p>
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/replay_vs_benchmark.md">How we checked</a></div>
 <details>
 <summary>Normal weather and full benchmark</summary>
-<p>With no cold snap (seeds 100 and 101), the hand-tuned rule averaged 76,310 good toys across a full shift. Frozen TabPFN averaged 74,836 and fixed speed averaged 74,286. The adaptive version wasn’t reported for normal weather.</p>
+<p>With no cold snap (seeds 100 to 104), the hand-tuned rule averaged 76,081 good toys across a full shift. TabPFN averaged 74,786 and fixed speed 74,114. On Aurora Sleds, the line TabPFN never saw in its starting examples, it beat fixed speed by 2.9%, against 0.7% on the other four lines. The adaptive version wasn’t run for normal weather.</p>
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/closed_loop.md">View results by seed</a></details></section>
 <footer>Recorded simulation &nbsp; · &nbsp; 
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks">Code and README ↗</a>
@@ -227,11 +242,14 @@ const cv = document.getElementById("c"), g = cv.getContext("2d");
 const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // at least 2x so the floor stays sharp
 cv.width = W * DPR; cv.height = H * DPR; g.scale(DPR, DPR);
 
+const SNAP_LEAD = 5;   // "Jump to cold snap" starts this many shift minutes before the snap
+const VIS_MAX = 4;    // toys and belts never animate faster than 4 shift minutes per second; the clock can run faster
 const BELT_PX = 60;   // belt drawing speed, px per shift minute at 100% (visual pacing only)
 const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, PAL_X = 1300, PANEL_X = 1420;
 const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
 const CAUSES = ["", "bearing", "jam", "over-temp", "micro-stop"];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tour = true, tourLabel = "";
 let T = null, minute = 0, rate = 1, playing = true, showGhost = true, last = performance.now();
 const lanes = [];
 
@@ -311,8 +329,9 @@ function advance(dtMin) {
 function frame(now) {
   const dt = Math.max(0,Math.min(0.1, (now - last) / 1000)); last = now;
   if (playing && T) {
+    if (tour) { const c = tourChapter(minute); rate = c.rate; if (c.label !== tourLabel) { tourLabel = c.label; el("tourNote").textContent = "Tour: " + c.label; } }
     const step = rate * dt;
-    advance(step);
+    advance(Math.min(step, VIS_MAX * dt));   // visual pacing only; counts below use the full step
     const before = Math.floor(minute);
     minute = Math.min(T.meta.minutes - 1, minute + step);
     for (let t = before; t < Math.floor(minute); t++) lanes.forEach(l => { l.binN += misAt(l, t); });
@@ -572,17 +591,62 @@ function tag(x, y, text, c) { g.font = "600 10px system-ui"; const w = g.measure
 function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
 // ---------- controls ----------
+// 1-minute tour: same replay, variable speed. Seconds of viewing per stretch of the shift.
+function tourChapters() {
+  const cs = T.meta.cold_at, N = T.meta.minutes - 1;
+  return [[0, cs - 15, 6, "fast-forward through a normal morning"], [cs - 15, cs + 45, 20, "the cold snap hits at 10:00"],
+          [cs + 45, N - 60, 25, "adaptive vs frozen through the afternoon"], [N - 60, N, 9, "end of shift"]];
+}
+function tourChapter(m) {
+  const c = tourChapters().find(([a, b]) => m < b) || tourChapters().slice(-1)[0];
+  return { rate: (c[1] - c[0]) / c[2], label: c[3] };
+}
+function setTour(on) {
+  tour = on; const b = el("tour"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  if (!on) { tourLabel = ""; el("tourNote").textContent = ""; }
+  document.querySelectorAll("[data-rate]").forEach(x => { const sel = !on && +x.dataset.rate === rate; x.classList.toggle("on", sel); x.setAttribute("aria-pressed", sel); });
+}
+// What TabPFN predicted at the last decision: expected good toys in the next 10 minutes for this line at
+// each belt speed = rate x (10 x speed - sum of predicted lost output of the line's machines). This is the
+// quantity the controller maximizes (toyworks/controller.py). Only drawn if the trace carries predictions.
+const SPEED_STEPS = [0.8, 0.875, 0.95, 1.025, 1.1];
+function drawThink(t, li) {
+  if (!T.pred_live) return;
+  el('think').hidden = full;
+  const d = Math.floor(t / (T.decide_every || 2)), L = T.meta.lines[li], ids = lanes[li].work.concat([lanes[li].pal]).map(m => m.id);
+  const curve = P => SPEED_STEPS.map((s, j) => L.rate * (10 * s - ids.reduce((a, m) => a + P[d][m][j], 0)));
+  const A = curve(T.pred_live), G = curve(T.pred_ghost), after = t >= T.meta.cold_at && showGhost;
+  const c = el('thinkc').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 550, 160);
+  const all = after ? A.concat(G) : A, lo = Math.min(0, ...all), hi = Math.max(1, ...all) * 1.12;
+  const X = j => 60 + j * 110, Y = v => 130 - (v - lo) / (hi - lo) * 112;
+  c.font = '12px "Segoe UI", Arial'; c.fillStyle = '#506862'; c.textAlign = 'center';
+  SPEED_STEPS.forEach((s, j) => c.fillText(Math.round(s * 100) + '%', X(j), 152));
+  c.strokeStyle = '#dae1da'; c.lineWidth = 1; c.beginPath(); c.moveTo(40, Y(lo)); c.lineTo(530, Y(lo)); c.stroke();
+  c.textAlign = 'right'; c.fillText(Math.round(hi / 1.12), 34, Y(hi / 1.12) + 4); c.fillText(Math.round(lo), 34, Y(lo) + 4);
+  const line = (V, col, dash, pick) => { c.strokeStyle = col; c.setLineDash(dash); c.lineWidth = 2.5; c.beginPath();
+    V.forEach((v, j) => j ? c.lineTo(X(j), Y(v)) : c.moveTo(X(j), Y(v))); c.stroke(); c.setLineDash([]);
+    const j = SPEED_STEPS.indexOf(pick); if (j >= 0) { c.fillStyle = col; c.beginPath(); c.arc(X(j), Y(V[j]), 5.5, 0, 7); c.fill(); } };
+  if (after) line(G, '#356899', [6, 4], T.ghost_speed[t][li]);
+  line(A, '#a23129', [], T.speed[t][li]);
+  const pa = Math.round(T.speed[t][li] * 100);
+  el('thinktxt').textContent = 'Adaptive (red) runs at ' + pa + '% and expects ' + fmt(A[SPEED_STEPS.indexOf(T.speed[t][li])] ?? A[2]) + ' good toys.' +
+    (after ? ' Frozen (blue, dashed) runs at ' + Math.round(T.ghost_speed[t][li] * 100) + '%.' : '') +
+    ' Dots mark the speed each controller chose; it moves at most one step per decision.';
+}
 function setPlay() { const b = document.getElementById("play"); b.textContent = playing ? "Pause" : "Play"; b.classList.toggle("on", playing); }
 document.getElementById("play").onclick = () => { if (minute >= T.meta.minutes - 1) reset(0); playing = !playing; setPlay(); };
-document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
+document.getElementById("tour").onclick = () => { if (!tour || minute >= T.meta.minutes - 1) reset(0); setTour(true); playing = true; setPlay(); };
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { setTour(false); rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
 document.getElementById("scrub").oninput = e => reset(+e.target.value);
-document.getElementById("snap").onclick = () => { reset(Math.max(0, T.meta.cold_at - 20)); playing = true; setPlay(); };
+document.getElementById("snap").onclick = () => { if (tour) { rate = 1; setTour(false); } reset(Math.max(0, T.meta.cold_at - SNAP_LEAD)); playing = true; setPlay(); };
 document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Show baseline ✓" : "Show baseline"; e.target.classList.toggle("on", showGhost); e.target.setAttribute("aria-pressed", showGhost); };
 // hooks for the video recorder
 window.__seek = m => { reset(m); }; window.__pause = () => { playing = false; setPlay(); };
 // Published benchmark: mean good toys after the cold snap, seeds 100 to 104, from results/closed_loop.md.
 // Quoted, not computed: this page replays one recorded run and cannot reproduce the benchmark.
-const SEED100=[40731,38837];   // seed 100 adaptive and frozen, results/closed_loop.md
+// Cold-snap benchmark per seed (adaptive, frozen), from results/closed_loop.md.
+const BENCH_BY_SEED={100:[40731,38837],101:[44058,36030],102:[42297,42140],103:[43242,36148],104:[43889,35414]};
+const PLANT=[['TabPFN, adaptive',42844,'feature'],['LightGBM, adaptive',36762,''],['TabPFN, frozen',37714,''],['LightGBM, frozen',34281,'']];   // results/closed_loop.md, plant-model swap
 const BENCHMARK=[['Hand-tuned rule',44066,'leader'],['Fixed speed',42879,''],['Adaptive TabPFN',42844,'feature'],['Frozen TabPFN',37714,'']];
 const el=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-US'),deg=c=>Math.round(c*1.8+32)+'°F',sum=a=>a.reduce((x,y)=>x+y,0)
 let previous='',totals=[],full=false;
@@ -591,9 +655,10 @@ const sections=document.querySelectorAll('main section'),tabs=document.querySele
 tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-selected',i===j);sections[j].hidden=i!==j});if(i){playing=false;setPlay()}})
 T.meta.lines.forEach((l,i)=>el('line').add(new Option(l.name,i)))
 let a=0,b=0;T.good.forEach((row,i)=>{if(i>=T.meta.cold_at){a+=sum(row);b+=sum(T.ghost_good[i])}totals.push([a,b])})
-el('difference').textContent='This replay of seed '+T.meta.seed+' totals '+fmt(a)+' adaptive and '+fmt(b)+' frozen good toys after 10 a.m. The benchmark lists '+fmt(SEED100[0])+' and '+fmt(SEED100[1])+' for the same seed. Both runs used the same code, data and settings. The replay was recorded with the default number of CPU threads and the benchmark with one thread. Tiny rounding differences in TabPFN\'s arithmetic changed one belt-speed decision at 11:42, and the two runs drifted apart from there. Recording the replay again with one thread reproduces the benchmark exactly. The chart above uses the published benchmark.'
+{const B=BENCH_BY_SEED[T.meta.seed]||[0,0];el('difference').textContent='The factory floor replays seed '+T.meta.seed+', the middle of the five seeds by how far adaptive beat frozen. It was recorded single-threaded, like the benchmark. The benchmark lists '+fmt(B[0])+' adaptive and '+fmt(B[1])+' frozen good toys after 10 a.m. for this seed. The replay file adds up to '+fmt(a)+' and '+fmt(b)+' because it stores each minute rounded to a tenth of a toy. An earlier replay of seed 100 did not match its benchmark, because it was recorded with a different number of CPU threads.'}
+PLANT.forEach(([name,n,k])=>el('chart2').insertAdjacentHTML('beforeend','<div class="bar '+k+'"><span>'+name+'</span><div><i style="width:'+n/450+'%"></i></div><b>'+fmt(n)+'</b></div>'));
 BENCHMARK.forEach(([name,n,k])=>el('chart').insertAdjacentHTML('beforeend','<div class="bar '+k+'"><span>'+name+'</span><div><i style="width:'+n/450+'%"></i></div><b>'+fmt(n)+'</b></div>'))
-el('all').onclick=()=>{full=!full;el('wrap').hidden=!full;el('belt').hidden=el('machines').hidden=el('oee').hidden=full;el('line').hidden=full;el('product').hidden=full;el('all').textContent=full?'Focus on one line':'All five lines'}
+el('all').onclick=()=>{full=!full;el('wrap').hidden=!full;el('belt').hidden=el('machines').hidden=el('oee').hidden=full;el('think').hidden=full||!T.pred_live;el('line').hidden=full;el('product').hidden=full;el('all').textContent=full?'Focus on one line':'All five lines'}
 if(reduceMotion)playing=false;   // no autoplay; every reading still updates when you play or scrub
 init();setPlay();el('note').textContent='Recorded shift · TabPFN 3.5 · Seed '+T.meta.seed+' · Each toy represents several units and shows the product family. The sensor table uses °F. The full floor shows °C.'
 requestAnimationFrame(frame)
@@ -610,6 +675,7 @@ el('product').textContent=L.toys[T.sku[t][i]]+'  ·  '+(T.co[t][i]?'Changeover':
 {let run=0,toys=0,good=0;for(let k=0;k<=t;k++){run+=T.run[k][i];toys+=T.toys[k][i];good+=T.good[k][i]}
 const A=run/(t+1),P=run?toys/(L.rate*1.1*run):0,Q=toys?good/toys:0,pc=v=>Math.round(v*100)+'%';   // same formula as the five-line panel and toyworks/oee.py
 el('oee').innerHTML='<span class="oeeh">OEE so far</span>'+[['Availability',A,'time running'],['Performance',P,'speed vs 110% nameplate'],['Quality',Q,'toys that pass'],['OEE',A*P*Q,'all three multiplied']].map(([n,v,h])=>'<div'+(n==='OEE'?' class="total"':'')+'>'+n+'<b>'+pc(v)+'</b><small>'+h+'</small></div>').join('')}
+drawThink(t,i);
 el('rows').innerHTML=[...l.work,l.pal].map(m=>{let j=m.id,st=T.state[t][j];return '<tr><td>'+m.name+'</td><td class="'+(st===2?'bad':'')+'">'+(st===2?'Stopped: '+CAUSES[T.cause[t][j]]:st===1?'Waiting':'Running')+'</td><td>'+T.vib[t][j].toFixed(1)+'</td><td>'+deg(T.temp[t][j])+'</td><td>'+Math.round(T.risk[t][j]*100)+'%</td></tr>'}).join('')
 }
 

@@ -18,7 +18,7 @@ ctx = sample_context(df[(~df.test_line) & (df.day < 16)], a.ctx)
 days = int(np.ceil(a.days))
 res = {}
 for name in a.controllers:
-    goods = []; t0 = time.time()
+    goods = []; lines = []; t0 = time.time()
     for seed in a.seeds:
         if name == "fixed": c = Fixed()
         elif name == "threshold": c = Threshold()
@@ -30,6 +30,7 @@ for name in a.controllers:
             c.set_context(ctx)
         f = run(c, seed, days, cold_snap_at=a.cold)
         goods.append(float(f.l_good[(a.cold or 0):].sum()))
-    res[name] = dict(mean=float(np.mean(goods)), per_seed=goods, secs=round(time.time() - t0))
+        lines.append(f.l_good[(a.cold or 0):].sum(0).round(1).tolist())   # good toys per line, same window
+    res[name] = dict(mean=float(np.mean(goods)), per_seed=goods, per_line=lines, seeds=a.seeds, secs=round(time.time() - t0))
     print(name, round(np.mean(goods)), [round(x) for x in goods], res[name]["secs"], "s", flush=True)
 if a.out: json.dump(res, open(a.out, "w"), indent=1)

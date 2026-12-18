@@ -23,7 +23,7 @@ ghost = ModelPredictive(mk(), "ghost"); ghost.set_context(ctx)
 F = {k: Factory(a.seed, 1, cold_snap_at=a.cold) for k in ("live", "ghost")}
 C = {"live": live, "ghost": ghost}
 risk = {k: np.zeros(N_MACHINES) for k in F}
-rec = {"risk": [], "ghost_good": [], "ghost_mis": [], "explore": []}
+rec = {"risk": [], "ghost_good": [], "ghost_mis": [], "explore": [], "pred_live": [], "pred_ghost": [], "live_rows": []}
 for t in range(F["live"].T):
     for k in F:
         s, st = C[k].act(F[k]); F[k].step(s, st)
@@ -32,6 +32,10 @@ for t in range(F["live"].T):
             risk[k] = np.array([lp["risk"][m, min(range(5), key=lambda j: abs([0.8, .875, .95, 1.025, 1.1][j] - lp["speeds"][MACHINES[m][0]]))] for m in range(N_MACHINES)])
     rec["risk"].append(np.round(risk["live"], 3).tolist())
     rec["explore"].append(int(t < live.exploring_until))
+    # what TabPFN predicted this decision: 10-min lost output per machine for each speed + a service stop
+    if t % live.every == 0:
+        for k in F: rec["pred_" + k].append(np.round(C[k].last_pred["lost"], 2).tolist())
+    rec["live_rows"].append(int(min(live.roll_max, sum(len(b) for b in live.buffer))) if live.buffer else 0)
 f, g = F["live"], F["ghost"]
 r = lambda x, d=2: np.round(x, d).tolist()
 out = {
@@ -42,6 +46,7 @@ out = {
     "good": r(f.l_good, 1), "toys": r(f.l_toys, 1), "sku": f.sku.tolist(), "ambient": r(f.ambient, 1),
     "state": f.h_state.tolist(), "cause": f.h_cause.tolist(), "mis": f.h_mis.astype(int).tolist(), "look": f.h_look.tolist(),
     "vib": r(f.h_vib), "temp": r(f.h_temp, 1), "risk": rec["risk"], "explore": rec["explore"],
+    "pred_live": rec["pred_live"], "pred_ghost": rec["pred_ghost"], "live_rows": rec["live_rows"], "decide_every": live.every,
     "ghost_good": r(g.l_good, 1), "ghost_mis": r(g.h_mis.sum(1), 0), "ghost_speed": r(g.l_speed, 3),
     "oee_live": oee_table(f).round(3).to_dict("records"), "oee_ghost": oee_table(g).round(3).to_dict("records"),
 }
