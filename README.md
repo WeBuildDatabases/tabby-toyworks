@@ -61,7 +61,7 @@ Full numbers are in [results/closed_loop.md](results/closed_loop.md).
 pip install -r requirements.txt
 python scripts/download_weights.py                      # open weights, no token needed
 python -m scripts.eval_closed_loop --days 1 --seeds 100 101 --controllers fixed threshold model
-python -m scripts.eval_closed_loop --days 1 --cold 240 --seeds 100 --controllers model rolling_noexplore
+python -m scripts.eval_closed_loop --days 1 --cold 240 --seeds 100 --controllers model rolling_noexplore --roll_every 40 --roll_max 3000
 python -m scripts.export_trace --seed 100               # writes docs/trace.json (live + ghost twin)
 cd docs && python -m http.server 8000                   # open http://localhost:8000
 ```
@@ -70,13 +70,12 @@ On CPU, a 1-day closed-loop run takes about 4 minutes for a frozen controller an
 
 ## Floor page
 
-`docs/index.html` replays a recorded run:
+`docs/index.html` replays a recorded run from `docs/trace.json`. It runs no inference in the browser.
 
-- Each machine has its PLC card with live tags and a stop-risk bar.
-- Toys roll along the belts to the palletizer arms.
-- A diverter flicks Misfits into a bin. Each Misfit shows its cause: wobbly for bearings, squashed for jams, droopy for heat or cold.
-- OEE bars update per line.
-- After the Cold Snap, a ghost-twin counter shows the toys saved.
+- **Factory floor**: pick one line for a close view (machines, stop-risk forecast, toys, Misfit bin, packing arm) or switch to all five lines with PLC cards and OEE bars. A table lists each machine's sensor readings and TabPFN's stop-risk forecast.
+- Play at 1×, 4× or 16×, scrub the shift, or jump to 20 minutes before the Cold Snap. "Show baseline" toggles the frozen twin's toys.
+- Each Misfit shows its cause: wobbly for bearings, squashed for jams, droopy for heat or cold. Each moving toy stands for several real toys; counts are exact.
+- **How it works** explains the control loop. **Results** quotes the published benchmark from `results/closed_loop.md`.
 
 ## Layout
 
