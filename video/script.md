@@ -16,7 +16,7 @@ About 420 spoken words. Screen = the floor page unless noted. Numbers are from `
 
 ## 1:50–2:30 · Results, honestly
 **Screen:** Results tab, both bar charts.
-**Voice:** "Over five seeds, a frozen TabPFN is worse than doing nothing. Adding live rows recovers fourteen percent and brings it level with fixed speed. Is TabPFN doing the work? With the same controller and the same rows, LightGBM makes about six thousand fewer good toys, on every seed. TabPFN also handles Aurora Sleds, a line it never saw. One honest caveat: a threshold rule hand-tuned for this simulator still finishes first."
+**Voice:** "Over five seeds, a frozen TabPFN is worse than doing nothing. Adding live rows recovers fourteen percent and brings it level with fixed speed. Is TabPFN doing the work? With the same controller and the same rows, LightGBM makes about six thousand fewer good toys, on every seed. TabPFN also handles Aurora Sleds, a line it never saw. The bar is a rule an engineer would write after months on the floor, and ours was written by someone who knows every failure in the simulator. It still finishes first. TabPFN gets within three percent on day one, with no expert."
 
 ## 2:30–3:00 · Close
 **Screen:** README "Run it" block, then the repo URL.

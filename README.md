@@ -14,7 +14,7 @@ Built for the Prior Labs "Give Tabby Limbs" challenge. **[Watch the floor page](
 2. **In-context rows repair it.** Writing live outcomes into the context brings TabPFN back to fixed-speed output (42,844), +5,130 good toys over frozen (about 14%), ahead on all five seeds.
 3. **TabPFN is doing the work.** Swap in LightGBM, refit on exactly the same rows, with the same controller: 36,762 adaptive and 34,281 frozen. TabPFN wins on every seed, by 6,082 good toys with rolling memory.
 4. **It transfers.** On Aurora Sleds, a line never in the starting context, TabPFN beats fixed speed by 2.9%, against +0.7% on the four lines it was given.
-5. **A hand-tuned rule still leads.** A threshold rule with alarm limits tuned by hand to this simulator wins in both weathers (44,066 after the snap; 76,081 on a normal day). TabPFN gets close with no tuning and no thermometer, but it does not beat the rule yet.
+5. **The bar is a human expert, and it still leads.** The threshold rule stands in for what a plant builds after an engineer has watched the machines for months: alarm limits on vibration, temperature drift and scrap, and slow down when one trips. Ours was set by someone who wrote the simulator, so it knows every failure mode in advance. It wins in both weathers (44,066 after the snap; 76,081 on a normal day). TabPFN gets within 3% with no expert, no per-line tuning and no thermometer. It runs a line nobody wrote a rule for (Aurora Sleds) and does better there than on the lines it was given.
 
 | Good toys | Fixed speed | Threshold rule | TabPFN frozen | TabPFN adaptive | LightGBM frozen | LightGBM adaptive |
 |---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ TabPFN settings: `tabpfn==10.2.0`, TabPFN 3.5 Fast checkpoint, `n_estimators=1` 
 
 ## What didn't work, or isn't done
 
-- The hand-tuned rule still wins. It was tuned by hand for this simulator; TabPFN was not tuned per line.
+- The hand-tuned rule still wins. Its limits were set by someone who knows how this simulator fails; TabPFN was not tuned per line.
 - The controller uses TabPFN's mean prediction only; its predictive uncertainty is unused.
 - Results depend on CPU thread count: the same seed recorded with 4 threads instead of 1 changed the adaptive total by about 6%. All benchmark numbers are single-threaded so they repeat exactly.
 - Offline, TabPFN's forecasts are only slightly better than LightGBM's on the same rows; the much larger closed-loop gap has not been traced to specific decisions yet.
