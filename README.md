@@ -2,7 +2,7 @@
 
 TabPFN runs a simulated toy factory. Five assembly lines, 18 machines and one PLC per machine write tag reads every sim-minute. Every 2 sim-minutes, **one TabPFN predict call** scores 108 options: 18 machines × (5 belt speeds + "micro-stop now"). The controller then sets each line's speed and decides which machine, if any, to service. When a Cold Snap ices the belts, the controller adapts by adding new rows to TabPFN's context. Nothing is retrained.
 
-Built for the Prior Labs "Give Tabby Limbs" challenge. It runs on the open TabPFN 3.5 weights on a laptop CPU and uses no API credits.
+Built for the Prior Labs "Give Tabby Limbs" challenge. **[Watch the floor page](https://webuilddatabases.github.io/tabby-toyworks/)**. It runs on the open TabPFN 3.5 weights on a laptop CPU and uses no API credits.
 
 ![floor page](docs/floor.png)
 
@@ -62,15 +62,15 @@ pip install -r requirements.txt
 python scripts/download_weights.py                      # open weights, no token needed
 python -m scripts.eval_closed_loop --days 1 --seeds 100 101 --controllers fixed threshold model
 python -m scripts.eval_closed_loop --days 1 --cold 240 --seeds 100 --controllers model rolling_noexplore
-python -m scripts.export_trace --seed 100               # writes web/trace.json (live + ghost twin)
-cd web && python -m http.server 8000                    # open http://localhost:8000
+python -m scripts.export_trace --seed 100               # writes docs/trace.json (live + ghost twin)
+cd docs && python -m http.server 8000                   # open http://localhost:8000
 ```
 
 On CPU, a 1-day closed-loop run takes about 4 minutes for a frozen controller and about 10 minutes with the rolling context. A GPU is much faster. To develop without the weights, pass `--backend lgbm`, which swaps in LightGBM as a stand-in plant model.
 
 ## Floor page
 
-`web/index.html` replays a recorded run:
+`docs/index.html` replays a recorded run:
 
 - Each machine has its PLC card with live tags and a stop-risk bar.
 - Toys roll along the belts to the palletizer arms.
@@ -88,5 +88,5 @@ toyworks/models.py      pooled TabPFN (or LightGBM) plant model
 toyworks/controller.py  fixed, threshold and TabPFN model-predictive controllers
 toyworks/oee.py         OEE per line
 scripts/                weights download, closed-loop evaluation, trace export
-web/                    floor page
+docs/                   floor page (served by GitHub Pages)
 ```
