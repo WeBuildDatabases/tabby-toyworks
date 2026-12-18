@@ -34,7 +34,7 @@ Different thread counts change the order of floating-point additions inside TabP
 
 ## What this means for the results
 
-The run-to-run spread from thread count alone (40,731 vs 43,165 for the adaptive controller on one seed) is about 6%, which is about half of the reported 13% average advantage of adaptive over frozen. The direction held in every run we have (adaptive ahead of frozen on seed 100 in both recordings, and on average over seeds 100 and 101), but two seeds are not enough to pin down the size. More seeds, run with a fixed thread count, would tighten it.
+The run-to-run spread from thread count alone (40,731 vs 43,165 for the adaptive controller on one seed) is about 6%. That is why the benchmark now runs every TabPFN seed single-threaded and uses five seeds. Across those five seeds, adaptive beats frozen on every seed (mean +5,130 good toys, about 14%), so the direction holds; the size varies a lot by seed (157 to 8,476).
 
 ## Reproduce
 

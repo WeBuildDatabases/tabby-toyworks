@@ -43,15 +43,15 @@ OEE is computed per line as Availability × Performance × Quality (`toyworks/oe
 
 TabPFN settings: `tabpfn==10.2.0`, TabPFN 3.5 Fast checkpoint, `n_estimators=1` and `fit_mode="fit_with_cache"`. Each predict call takes about 0.4 s on a 4-core CPU.
 
-## Results (preliminary, 2 seeds)
+## Results (Cold Snap: 5 seeds; normal day: 2 seeds)
 
 | | Fixed speed | Threshold rule | TabPFN frozen | TabPFN learning |
 |---|---|---|---|---|
 | Normal day, good toys | 74.3k | **76.3k** | 74.8k | n/a |
-| After the Cold Snap | 43.1k | **44.0k** | 37.4k | 42.4k |
+| After the Cold Snap | 42.9k | **44.1k** | 37.7k | 42.8k |
 
-- After the Cold Snap, the learning controller makes about **13% more good toys than its frozen ghost twin**. It runs the same factory with the same random luck and learns only from new rows.
-- A threshold rule with alarm limits tuned by hand to this simulator is still slightly better in both conditions.
+- After the Cold Snap, the learning controller makes about **14% more good toys than its frozen ghost twin** on average, and beats it on all five seeds (by 157 to 8,476 toys). It runs the same factory with the same random luck and learns only from new rows.
+- Learning gets TabPFN back to about fixed-speed output after the cold. A threshold rule with alarm limits tuned by hand to this simulator is still better in both conditions.
 
 Full numbers are in [results/closed_loop.md](results/closed_loop.md).
 
@@ -61,7 +61,7 @@ Full numbers are in [results/closed_loop.md](results/closed_loop.md).
 pip install -r requirements.txt
 python scripts/download_weights.py                      # open weights, no token needed
 python -m scripts.eval_closed_loop --days 1 --seeds 100 101 --controllers fixed threshold model
-python -m scripts.eval_closed_loop --days 1 --cold 240 --seeds 100 --controllers model rolling_noexplore --roll_every 40 --roll_max 3000
+OMP_NUM_THREADS=1 python -m scripts.eval_closed_loop --days 1 --cold 240 --seeds 100 101 102 103 104 --controllers fixed threshold model rolling_noexplore --roll_every 40 --roll_max 3000
 python -m scripts.export_trace --seed 100               # writes docs/trace.json (live + ghost twin)
 cd docs && python -m http.server 8000                   # open http://localhost:8000
 ```
