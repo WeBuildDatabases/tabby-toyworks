@@ -44,3 +44,7 @@ python -m scripts.export_trace --seed 100 --out /tmp/trace_default.json         
 ```
 
 The default-thread result can depend on the machine's core count.
+
+## Update, 18 Dec 2026: the floor page now replays seed 103
+
+`docs/trace.json` was re-recorded single-threaded for seed 103 (the median of the five seeds by adaptive-over-frozen gap), with TabPFN's per-speed predictions included for the page's "What TabPFN expects" panel. `export_trace` printed 43,242 adaptive and 36,148 frozen, matching the benchmark for seed 103 exactly. The page sums the stored per-minute values, rounded to 0.1 toys, and shows 43,218 and 36,132.
