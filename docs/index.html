@@ -77,6 +77,7 @@ th{font-weight:600}
 #note{padding:12px 0}
 .onlyPhone{display:none}
 [hidden]{display:none!important}
+#tourNote{font-size:14px;margin-left:6px}
 .oee{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:flex-end;padding:14px 4px 4px;border-bottom:1px solid var(--rule)}
 .oeeh{font-weight:600;width:100%;font-size:15px}
 .oee div{font-size:14px;white-space:nowrap}
@@ -155,10 +156,12 @@ td,th{font-size:13px}
 <div class="controls">
 <span class="clock" id="clock">06:00</span>
 <button id="play" aria-label="Play or pause the replay">Pause</button>
-<button data-rate="1" class="on" aria-pressed="true" aria-label="Speed 1×, one shift minute per second">1×</button>
+<button id="tour" class="on" aria-pressed="true" title="Plays the whole shift in about a minute, slowing down around the cold snap">1-minute tour</button>
+<button data-rate="1" aria-pressed="false" aria-label="Speed 1×, one shift minute per second">1×</button>
 <button data-rate="4" aria-pressed="false" aria-label="Speed 4×, four shift minutes per second">4×</button>
 <button data-rate="16" aria-pressed="false" aria-label="Speed 16×, sixteen shift minutes per second">16×</button>
 <button id="snap">Jump to cold snap</button>
+<span id="tourNote" class="muted" aria-live="polite"></span>
 <button id="ghostBtn" class="on" aria-pressed="true">Show baseline ✓</button></div>
 <div class="time">06:00<input type="range" id="scrub" aria-label="Shift time" min="0" max="959" value="0">21:59</div>
 <div class="band" aria-live="off">
@@ -228,11 +231,13 @@ const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // at leas
 cv.width = W * DPR; cv.height = H * DPR; g.scale(DPR, DPR);
 
 const SNAP_LEAD = 5;   // "Jump to cold snap" starts this many shift minutes before the snap
+const VIS_MAX = 4;    // toys and belts never animate faster than 4 shift minutes per second; the clock can run faster
 const BELT_PX = 60;   // belt drawing speed, px per shift minute at 100% (visual pacing only)
 const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, PAL_X = 1300, PANEL_X = 1420;
 const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
 const CAUSES = ["", "bearing", "jam", "over-temp", "micro-stop"];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tour = true, tourLabel = "";
 let T = null, minute = 0, rate = 1, playing = true, showGhost = true, last = performance.now();
 const lanes = [];
 
@@ -312,8 +317,9 @@ function advance(dtMin) {
 function frame(now) {
   const dt = Math.max(0,Math.min(0.1, (now - last) / 1000)); last = now;
   if (playing && T) {
+    if (tour) { const c = tourChapter(minute); rate = c.rate; if (c.label !== tourLabel) { tourLabel = c.label; el("tourNote").textContent = "Tour: " + c.label; } }
     const step = rate * dt;
-    advance(step);
+    advance(Math.min(step, VIS_MAX * dt));   // visual pacing only; counts below use the full step
     const before = Math.floor(minute);
     minute = Math.min(T.meta.minutes - 1, minute + step);
     for (let t = before; t < Math.floor(minute); t++) lanes.forEach(l => { l.binN += misAt(l, t); });
@@ -573,11 +579,27 @@ function tag(x, y, text, c) { g.font = "600 10px system-ui"; const w = g.measure
 function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
 // ---------- controls ----------
+// 1-minute tour: same replay, variable speed. Seconds of viewing per stretch of the shift.
+function tourChapters() {
+  const cs = T.meta.cold_at, N = T.meta.minutes - 1;
+  return [[0, cs - 15, 6, "fast-forward through a normal morning"], [cs - 15, cs + 45, 20, "the cold snap hits at 10:00"],
+          [cs + 45, N - 60, 25, "adaptive vs frozen through the afternoon"], [N - 60, N, 9, "end of shift"]];
+}
+function tourChapter(m) {
+  const c = tourChapters().find(([a, b]) => m < b) || tourChapters().slice(-1)[0];
+  return { rate: (c[1] - c[0]) / c[2], label: c[3] };
+}
+function setTour(on) {
+  tour = on; const b = el("tour"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  if (!on) { tourLabel = ""; el("tourNote").textContent = ""; }
+  document.querySelectorAll("[data-rate]").forEach(x => { const sel = !on && +x.dataset.rate === rate; x.classList.toggle("on", sel); x.setAttribute("aria-pressed", sel); });
+}
 function setPlay() { const b = document.getElementById("play"); b.textContent = playing ? "Pause" : "Play"; b.classList.toggle("on", playing); }
 document.getElementById("play").onclick = () => { if (minute >= T.meta.minutes - 1) reset(0); playing = !playing; setPlay(); };
-document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
+document.getElementById("tour").onclick = () => { if (!tour || minute >= T.meta.minutes - 1) reset(0); setTour(true); playing = true; setPlay(); };
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { setTour(false); rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
 document.getElementById("scrub").oninput = e => reset(+e.target.value);
-document.getElementById("snap").onclick = () => { reset(Math.max(0, T.meta.cold_at - SNAP_LEAD)); playing = true; setPlay(); };
+document.getElementById("snap").onclick = () => { if (tour) { rate = 1; setTour(false); } reset(Math.max(0, T.meta.cold_at - SNAP_LEAD)); playing = true; setPlay(); };
 document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Show baseline ✓" : "Show baseline"; e.target.classList.toggle("on", showGhost); e.target.setAttribute("aria-pressed", showGhost); };
 // hooks for the video recorder
 window.__seek = m => { reset(m); }; window.__pause = () => { playing = false; setPlay(); };
