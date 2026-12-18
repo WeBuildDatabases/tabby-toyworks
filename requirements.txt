@@ -1,0 +1,7 @@
+tabpfn==10.2.0
+numpy
+pandas
+pyarrow
+scikit-learn
+lightgbm
+huggingface_hub
