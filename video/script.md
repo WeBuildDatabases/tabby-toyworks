@@ -16,7 +16,7 @@ About 420 spoken words. Screen = the floor page unless noted. Numbers are from `
 
 ## 1:50–2:30 · Results, honestly
 **Screen:** Results tab, both bar charts.
-**Voice:** "Over five seeds, a frozen TabPFN is worse than doing nothing. Adding live rows recovers fourteen percent and brings it level with fixed speed. Is TabPFN doing the work? With the same controller and the same rows, LightGBM makes about six thousand fewer good toys, on every seed. TabPFN also handles Aurora Sleds, a line it never saw. The bar is a rule an engineer would write after months on the floor, and ours was written by someone who knows every failure in the simulator. It still finishes first. TabPFN gets within three percent on day one, with no expert."
+**Voice:** "Over five seeds, a frozen TabPFN is worse than doing nothing. Adding live rows recovers fourteen percent and brings it level with fixed speed. Is TabPFN doing the work? With the same controller and the same rows, LightGBM makes about six thousand fewer good toys, on every seed. TabPFN also handles Aurora Sleds, a line it never saw. The bar is an experienced employee with years on the floor, and they still lead in our example. On its first day on the job, TabPFN made within three percent as many good toys as the tenured expert, with no thermometer and no one telling it what to watch. That's a very good first day."
 
 ## 2:30–3:00 · Close
 **Screen:** README "Run it" block, then the repo URL.
