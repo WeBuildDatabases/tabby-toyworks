@@ -1,5 +1,5 @@
 """Record one sim-day for the floor page: the live factory (rolling context) and its ghost twin
-(same seed, frozen context), with a Cold Snap. Writes web/trace.json.
+(same seed, frozen context), with a Cold Snap. Writes docs/trace.json.
 Usage: python -m scripts.export_trace [--backend lgbm|tabpfn] [--checkpoint PATH]"""
 import argparse, json, numpy as np, pandas as pd
 from toyworks.config import LINES, MACHINES
@@ -12,7 +12,7 @@ from toyworks.oee import oee_table
 ap = argparse.ArgumentParser()
 ap.add_argument("--backend", default="tabpfn"); ap.add_argument("--checkpoint", default="checkpoints/tabpfn-v3.5-fast-20260909.safetensors")
 ap.add_argument("--seed", type=int, default=100); ap.add_argument("--cold", type=int, default=240)
-ap.add_argument("--log", default=None); ap.add_argument("--out", default="web/trace.json")
+ap.add_argument("--log", default=None); ap.add_argument("--out", default="docs/trace.json")
 a = ap.parse_args()
 
 df = pd.read_parquet(a.log) if a.log else log_run(1, 20)[1]
