@@ -73,7 +73,7 @@ On CPU, a 1-day closed-loop run takes about 4 minutes for a frozen controller an
 `docs/index.html` replays a recorded run from `docs/trace.json`. It runs no inference in the browser.
 
 - **Factory floor**: pick one line for a close view (machines, stop-risk forecast, toys, Misfit bin, packing arm) or switch to all five lines with PLC cards and OEE bars. A table lists each machine's sensor readings and TabPFN's stop-risk forecast.
-- Play at 1×, 4× or 16× (1, 4 or 16 shift minutes per second), scrub the shift, or jump to 20 minutes before the Cold Snap. "Show baseline" toggles the frozen twin's toys.
+- Play at 1×, 4× or 16× (1, 4 or 16 shift minutes per second), scrub the shift, or jump to 5 minutes before the Cold Snap. "Show baseline" toggles the frozen twin's toys.
 - Each Misfit shows its cause: wobbly for bearings, squashed for jams, droopy for heat or cold. Each moving toy stands for several real toys; counts are exact.
 - **How it works** explains the control loop. **Results** quotes the published benchmark from `results/closed_loop.md`.
 

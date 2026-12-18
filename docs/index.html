@@ -227,6 +227,7 @@ const cv = document.getElementById("c"), g = cv.getContext("2d");
 const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // at least 2x so the floor stays sharp
 cv.width = W * DPR; cv.height = H * DPR; g.scale(DPR, DPR);
 
+const SNAP_LEAD = 5;   // "Jump to cold snap" starts this many shift minutes before the snap
 const BELT_PX = 60;   // belt drawing speed, px per shift minute at 100% (visual pacing only)
 const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, PAL_X = 1300, PANEL_X = 1420;
 const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
@@ -576,7 +577,7 @@ function setPlay() { const b = document.getElementById("play"); b.textContent = 
 document.getElementById("play").onclick = () => { if (minute >= T.meta.minutes - 1) reset(0); playing = !playing; setPlay(); };
 document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
 document.getElementById("scrub").oninput = e => reset(+e.target.value);
-document.getElementById("snap").onclick = () => { reset(Math.max(0, T.meta.cold_at - 20)); playing = true; setPlay(); };
+document.getElementById("snap").onclick = () => { reset(Math.max(0, T.meta.cold_at - SNAP_LEAD)); playing = true; setPlay(); };
 document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Show baseline ✓" : "Show baseline"; e.target.classList.toggle("on", showGhost); e.target.setAttribute("aria-pressed", showGhost); };
 // hooks for the video recorder
 window.__seek = m => { reset(m); }; window.__pause = () => { playing = false; setPlay(); };
