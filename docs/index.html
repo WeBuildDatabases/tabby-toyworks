@@ -1,57 +1,233 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tinsel Ridge Toyworks · TabPFN line controller</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinsel Ridge Toyworks | Winter Almanac</title>
+
 <style>
-:root { --ink: #1d2433; --sub: #5b6473; --paper: #f6f1e7; --line: #d9d0bf; --red: #b3261e; --green: #2e7d4f; --amber: #c77700; --ice: #3a78b5; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-h1 { font: 700 26px Caslon, Georgia, serif; margin: 0; letter-spacing: .2px; }
-.sub { color: var(--sub); font-size: 13px; }
-.clock { font: 600 20px ui-monospace, Consolas, monospace; min-width: 70px; }
-.ctrl { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; }
-button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-button.snap { background: #e8f1fa; border-color: #9cc0e3; color: #18466f; font-weight: 600; }
-input[type=range] { width: 220px; }
-#wrap { padding: 6px 12px 16px; }
-canvas { width: 100%; height: auto; display: block; }
-.note { color: var(--sub); font-size: 12px; padding: 0 22px 14px; }
+/* design tokens */
+:root{--ivory:#fffef9;--evergreen:#153d34;--evergreen-deep:#123e34;--evergreen-button:#153e34;--cranberry-deep:#982e29;--cranberry:#a23129;--sage:#eaf1ed;--rule:#cdd9d0}
+@font-face{font-family:Caslon;src:url(fonts/libre-caslon-text-bold.woff2);font-weight:700}
+
+*{box-sizing:border-box}
+body{margin:0;color:var(--evergreen);background:var(--ivory);font:16px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--evergreen-deep);color:#fffaf1;border-top:5px solid var(--cranberry-deep)}
+header div,main,article>div,footer{width:91%;max-width:1170px;margin:auto}
+header div,nav,.row,.controls,.time{display:flex;align-items:center;gap:12px}
+header div{justify-content:space-between;padding:14px 0}
+header b{font:700 22px Caslon,Georgia}
+header span{color:#ffdc99;font-size:14px}
+article{position:relative;background:#f9f5e8;overflow:hidden}
+article>div{position:relative;padding:35px 0}
+article svg{position:absolute;right:0;bottom:0;height:100%;width:52%}
+h1,h2,h3{font:700 30px/1.14 Caslon,Georgia;margin:9px 0;letter-spacing:-.04em}
+h1{font-size:clamp(34px,3.6vw,56px)}
+article p{font-size:18px;max-width:48%;margin:0}
+small{color:#9f302a;font:700 12px Arial;letter-spacing:1.7px;text-transform:uppercase}
+nav{gap:30px;border-bottom:1px solid var(--rule)}
+button,select{border:1px solid #9fb3aa;background:var(--ivory);border-radius:4px;padding:9px 14px;cursor:pointer;font:600 15px "Segoe UI",Arial;color:inherit;min-height:42px}
+button:hover{background:#edf2e9}
+button.on,#play{background:var(--evergreen-button);color:white;border-color:var(--evergreen-button)}
+nav button,nav button.on{background:none;color:#173d32;border:0;border-bottom:3px solid transparent;border-radius:0;padding:16px 0}
+nav button.on{color:#982925;border-color:#982925}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d68c29;outline-offset:3px}
+section{padding:24px 0}
+#snap{background:var(--cranberry);border-color:var(--cranberry);color:white}
+#snap:hover{background:#84251c}
+.controls{flex-wrap:wrap;gap:8px}
+.clock{font:bold 24px Consolas,monospace;letter-spacing:-1px;margin-right:6px}
+.time{margin:14px 0 24px;font-size:14px}
+#scrub{min-width:0;flex:1;accent-color:var(--cranberry);cursor:pointer}
+#ghostBtn{margin-left:auto}
+.band{background:var(--sage);padding:16px 22px;display:flex;justify-content:space-between;gap:24px;align-items:center;border-top:2px solid #24644d}
+.band strong{font:700 23px Caslon,Georgia}
+.band p,p{margin:6px 0}
+.stats{display:flex;gap:30px}
+.stats div{white-space:nowrap;font-size:14px}
+.stats b{display:block;font:700 24px Caslon,Georgia}
+.row{justify-content:space-between;flex-wrap:wrap;margin:18px 0 10px}
+.muted,footer,#note{color:#506862;font-size:14px}
+.scroll{overflow:auto}
+canvas{width:100%;display:block}
+#focus{min-width:830px;background:#f3eddf}
+#c{min-width:1100px}
+.comparison{border-left:4px solid #ae3427;padding:10px 18px;margin:20px 0;background:#faf4e8}
+footer,details{padding:18px 0;border-top:1px solid #ccd8cf}
+summary{cursor:pointer;font-weight:bold}
+a{color:inherit;text-underline-offset:3px}
+footer a{display:inline-block;margin-right:18px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid #dae1da}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600}
+.read{max-width:880px;margin:auto}
+.read p{max-width:72ch;margin:14px 0}
+.read h3{font-size:23px;margin-top:28px}
+.read li{margin:16px 0}
+.bar{display:grid;grid-template-columns:215px 1fr 65px;align-items:center;gap:15px;margin:20px 0}
+.bar i{display:block;background:#79938b;height:16px}
+.bar div{background:#eef1eb}
+.bar b{text-align:right}
+.bar.feature i{background:#9c3028}
+.bar.leader i{background:#174c40}
+#machines{margin-top:18px}
+#machines td{white-space:nowrap}
+.bad{color:var(--cranberry)}
+#all{margin-left:4px}
+#note{padding:12px 0}
+.onlyPhone{display:none}
+[hidden]{display:none!important}
+.thnote{display:block;font-weight:400;font-size:12px}
+
+@media(max-width:900px){
+  .band{display:block}
+.stats{margin-top:14px;gap:18px;flex-wrap:wrap}
+#ghostBtn{margin-left:0}
+article p{font-size:15px}
+article svg{width:48%}
+header b{font-size:19px}
+}
+
+@media(max-width:700px){
+  article>div{padding:15px 0 26vw}
+article svg{height:26vw;width:100%}
+article p{max-width:100%}
+h1{font-size:clamp(26px,7.3vw,39px)}
+h2{font-size:25px}
+nav{justify-content:space-between;gap:4px}
+nav button{font-size:14px}
+header span{font-size:11px}
+header b{font-size:16px}
+button,select{font-size:14px;padding:8px}
+section{padding:16px 0}
+.band{padding:14px}
+.band strong,.stats b{font-size:19px}
+.stats div{font-size:12px}
+.stats{gap:14px}
+.clock{font-size:20px}
+#snap,#ghostBtn{flex:auto}
+.time{margin:8px 0 14px}
+.onlyPhone{display:block}
+.bar{grid-template-columns:1fr auto;gap:5px}
+.bar div{grid-row:2;grid-column:1/-1}
+td,th{font-size:13px}
+.row{gap:6px}
+.controls{gap:6px}
+}
+
+#focus{min-width:950px}
+#c{min-width:1480px}
+#machines td,#machines th{font-size:16px;padding:12px 9px}
+#machines th{color:#37584f;background:#f0f4ef}
+.muted,footer,#note{font-size:15px;color:#405a53}
+.band p{line-height:1.5}
+#product{font-weight:600}
+.stats div{font-size:15px}
+.desk{color:inherit}
+
+@media(max-width:700px){
+  .stats div{font-size:13px}
+#machines td,#machines th{font-size:14px;padding:10px 6px}
+#product,.muted,#note{font-size:14px}
+}
 </style>
-</head>
-<body>
 <header>
-  <div>
-    <h1>Tinsel Ridge Toyworks</h1>
-    <div class="sub">5 lines · 18 PLCs · one TabPFN call scores 108 options every 2 sim-minutes</div>
-  </div>
-  <div class="clock" id="clock">06:00</div>
-  <div class="ctrl">
-    <button id="play" class="on">Pause</button>
-    <button data-rate="2">1×</button><button data-rate="8" class="on">4×</button><button data-rate="32">16×</button>
-    <input type="range" id="scrub" min="0" max="959" value="0">
-    <button class="snap" id="snap">Jump to the Cold Snap</button>
-    <button id="ghostBtn" class="on">Ghost twin on</button>
-  </div>
-</header>
-<div id="wrap"><canvas id="c" width="1600" height="1010"></canvas></div>
-<div class="note" id="note"></div>
+<div><b>✳ &nbsp;Winter Almanac</b><span>Give Tabby Limbs &nbsp; / &nbsp; 2026</span></div></header>
+<article>
+<svg viewBox="0 0 660 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="mist"><stop stop-color="#f9f5e8"/><stop offset=".29" stop-color="#f9f5e8" stop-opacity="0"/></linearGradient><g id="tree"><path fill="#15493e" d="M0 0l-16 42 7-3-17 36 12-5-20 40 30-6v13h8v-13l30 6-20-40 12 5-17-36 7 3Z"/><path fill="#fffdf6" d="M0 0l-16 42 16-17 16 17ZM-10 43l-16 32 23-23 24 17-14-21-7-8Z"/></g></defs><path fill="#abc9cf" d="M0 0h660v240H0z"/><circle cx="262" cy="63" r="42" fill="#ffe0a3"/><path fill="#648e94" d="M0 145L184 53l100 62 109-48 125 50 115-75 42 111v70H0Z"/><path fill="#fffdf6" d="M0 153Q229 165 660 135v110H0Z"/><use href="#tree" transform="translate(0 74) scale(.78)"/><use href="#tree" transform="translate(20 57.35034510322558) scale(.78)"/><use href="#tree" transform="translate(40 95.7658814257144) scale(.78)"/><use href="#tree" transform="translate(60 62.19539580399043) scale(.78)"/><use href="#tree" transform="translate(80 67.66612703336857) scale(.78)"/><use href="#tree" transform="translate(100 94.0847955160078) scale(.78)"/><use href="#tree" transform="translate(120 54.077276035854275) scale(.78)"/><use href="#tree" transform="translate(140 79.95992734277311) scale(.78)"/><use href="#tree" transform="translate(160 86.1313869873172) scale(.78)"/><use href="#tree" transform="translate(180 52.18086522425145) scale(.78)"/><use href="#tree" transform="translate(200 90.39248953054567) scale(.78)"/><use href="#tree" transform="translate(220 74.3894423523191) scale(.78)"/><use href="#tree" transform="translate(240 57.09839745087933) scale(.78)"/><use href="#tree" transform="translate(260 95.70580702489067) scale(.78)"/><use href="#tree" transform="translate(280 62.52587795408794) scale(.78)"/><use href="#tree" transform="translate(300 67.29416633575123) scale(.78)"/><use href="#tree" transform="translate(320 94.24057284032939) scale(.78)"/><use href="#tree" transform="translate(340 54.24559102483559) scale(.78)"/><use href="#tree" transform="translate(360 79.5841139807648) scale(.78)"/><use href="#tree" transform="translate(380 86.45436801175997) scale(.78)"/><use href="#tree" transform="translate(400 52.134449613685746) scale(.78)"/><use href="#tree" transform="translate(420 90.13018704161243) scale(.78)"/><use href="#tree" transform="translate(440 74.77876266014053) scale(.78)"/><use href="#tree" transform="translate(460 56.8517464684523) scale(.78)"/><use href="#tree" transform="translate(480 95.63893039955559) scale(.78)"/><use href="#tree" transform="translate(500 62.85995589558531) scale(.78)"/><use href="#tree" transform="translate(520 66.92430713042432) scale(.78)"/><use href="#tree" transform="translate(540 94.39000711919127) scale(.78)"/><use href="#tree" transform="translate(560 54.420096703929666) scale(.78)"/><use href="#tree" transform="translate(580 79.2065506540143) scale(.78)"/><use href="#tree" transform="translate(600 86.77344605267092) scale(.78)"/><use href="#tree" transform="translate(620 52.09488628843805) scale(.78)"/><use href="#tree" transform="translate(640 89.8628296310381) scale(.78)"/><use href="#tree" transform="translate(660 75.16783891721329) scale(.78)"/><use href="#tree" transform="translate(680 56.610469452096446) scale(.78)"/><path d="M245 183v-71h249v71" fill="#9f352a"/><path d="M234 116l32-41h204l37 41" fill="#254e48"/><path d="M234 112l32-41h204l37 41h-14l-27-25H273l-25 25Z" fill="#fffaf0"/><path d="M427 92V28h21v64" fill="#943123"/><path d="M424 29h27" stroke="#fffaf0" stroke-width="8"/><path d="M437 20q-5-12-21-6t-30-7" fill="none" stroke="#fffaf0" stroke-width="9" stroke-linecap="round"/><rect x="258" y="130" width="24" height="34" fill="#ffd67b" stroke="#fff6dc" stroke-width="3"/><path d="M270 130v34m-12-16h24" stroke="#953825" stroke-width="2"/><rect x="293" y="130" width="24" height="34" fill="#ffd67b" stroke="#fff6dc" stroke-width="3"/><path d="M305 130v34m-12-16h24" stroke="#953825" stroke-width="2"/><rect x="412" y="130" width="24" height="34" fill="#ffd67b" stroke="#fff6dc" stroke-width="3"/><path d="M424 130v34m-12-16h24" stroke="#953825" stroke-width="2"/><rect x="447" y="130" width="24" height="34" fill="#ffd67b" stroke="#fff6dc" stroke-width="3"/><path d="M459 130v34m-12-16h24" stroke="#953825" stroke-width="2"/><path fill="#bf4332" d="M321 183v-79l40-47 41 47v79Z"/><path d="M312 110l49-55 50 55" stroke="#fffdf6" stroke-width="11" fill="none"/><circle cx="361" cy="100" r="15" fill="#fff1c7" stroke="#204638" stroke-width="3"/><path stroke="#204638" stroke-width="3" d="M361 89v11l-9-6"/><path fill="#173c34" d="M339 183v-51h45v51Z"/><path fill="#d1e4e4" d="M0 193Q275 162 660 201v40H0Z"/><use href="#tree" transform="translate(173 43) scale(1.37)"/><use href="#tree" transform="translate(210 84) scale(1)"/><use href="#tree" transform="translate(533 38) scale(1.5)"/><use href="#tree" transform="translate(600 2) scale(2)"/><use href="#tree" transform="translate(105 65) scale(1.5)"/><rect x="266" y="210" width="220" height="13" rx="6" fill="#22493d"/><circle cx="274" cy="216" r="3" fill="#ffebcf"/><circle cx="289.6" cy="216" r="3" fill="#ffebcf"/><circle cx="305.2" cy="216" r="3" fill="#ffebcf"/><circle cx="320.8" cy="216" r="3" fill="#ffebcf"/><circle cx="336.4" cy="216" r="3" fill="#ffebcf"/><circle cx="352" cy="216" r="3" fill="#ffebcf"/><circle cx="367.6" cy="216" r="3" fill="#ffebcf"/><circle cx="383.2" cy="216" r="3" fill="#ffebcf"/><circle cx="398.8" cy="216" r="3" fill="#ffebcf"/><circle cx="414.4" cy="216" r="3" fill="#ffebcf"/><circle cx="430" cy="216" r="3" fill="#ffebcf"/><circle cx="445.6" cy="216" r="3" fill="#ffebcf"/><circle cx="461.2" cy="216" r="3" fill="#ffebcf"/><circle cx="476.79999999999995" cy="216" r="3" fill="#ffebcf"/><path fill="#ba3524" d="M277 210v-19h22v19Z"/><path d="M288 191v19m-11-13h22" stroke="#f8cd75" stroke-width="3"/><path fill="#ba3524" d="M315 210v-19h22v19Z"/><path d="M326 191v19m-11-13h22" stroke="#f8cd75" stroke-width="3"/><path fill="#ba3524" d="M353 210v-19h22v19Z"/><path d="M364 191v19m-11-13h22" stroke="#f8cd75" stroke-width="3"/><path fill="#ba3524" d="M462 210v-19h22v19Z"/><path d="M473 191v19m-11-13h22" stroke="#f8cd75" stroke-width="3"/><path d="M436 212l-27-48-34 8v12" stroke="#dd8c28" stroke-width="12" stroke-linejoin="round" fill="none"/><circle cx="409" cy="164" r="9" fill="#1b4236"/><circle cx="436" cy="210" r="10" fill="#1b4236"/><circle fill="white" cx="157" cy="37" r="1.2000000000000002"/><circle fill="white" cx="314" cy="148" r="1.75"/><circle fill="white" cx="471" cy="94" r="0.65"/><circle fill="white" cx="628" cy="114" r="1.2000000000000002"/><circle fill="white" cx="125" cy="208" r="1.75"/><circle fill="white" cx="282" cy="137" r="0.65"/><circle fill="white" cx="439" cy="140" r="1.2000000000000002"/><circle fill="white" cx="596" cy="217" r="1.75"/><circle fill="white" cx="93" cy="129" r="0.65"/><circle fill="white" cx="250" cy="115" r="1.2000000000000002"/><circle fill="white" cx="407" cy="175" r="1.75"/><circle fill="white" cx="564" cy="70" r="0.65"/><circle fill="white" cx="61" cy="39" r="1.2000000000000002"/><circle fill="white" cx="218" cy="82" r="1.75"/><circle fill="white" cx="375" cy="199" r="0.65"/><circle fill="white" cx="532" cy="151" r="1.2000000000000002"/><circle fill="white" cx="29" cy="177" r="1.75"/><circle fill="white" cx="186" cy="38" r="0.65"/><circle fill="white" cx="343" cy="212" r="1.2000000000000002"/><circle fill="white" cx="500" cy="221" r="1.75"/><circle fill="white" cx="657" cy="65" r="0.65"/><circle fill="white" cx="154" cy="222" r="1.2000000000000002"/><circle fill="white" cx="311" cy="214" r="1.75"/><circle fill="white" cx="468" cy="41" r="0.65"/><circle fill="white" cx="625" cy="181" r="1.2000000000000002"/><circle fill="white" cx="122" cy="156" r="1.75"/><circle fill="white" cx="279" cy="205" r="0.65"/><circle fill="white" cx="436" cy="89" r="1.2000000000000002"/><circle fill="white" cx="593" cy="47" r="1.75"/><circle fill="white" cx="90" cy="79" r="0.65"/><circle fill="white" cx="247" cy="185" r="1.2000000000000002"/><circle fill="white" cx="404" cy="126" r="1.75"/><circle fill="white" cx="561" cy="141" r="0.65"/><circle fill="white" cx="58" cy="230" r="1.2000000000000002"/><circle fill="white" cx="215" cy="154" r="1.75"/><circle fill="white" cx="372" cy="152" r="0.65"/><circle fill="white" cx="529" cy="224" r="1.2000000000000002"/><circle fill="white" cx="26" cy="131" r="1.75"/><circle fill="white" cx="183" cy="112" r="0.65"/><circle fill="white" cx="340" cy="167" r="1.2000000000000002"/><circle fill="white" cx="497" cy="57" r="1.75"/><circle fill="white" cx="654" cy="21" r="0.65"/><circle fill="white" cx="151" cy="59" r="1.2000000000000002"/><circle fill="white" cx="308" cy="171" r="1.75"/><circle fill="white" cx="465" cy="118" r="0.65"/><circle fill="white" cx="622" cy="139" r="1.2000000000000002"/><circle fill="white" cx="119" cy="234" r="1.75"/><circle fill="white" cx="276" cy="164" r="0.65"/><circle fill="white" cx="433" cy="168" r="1.2000000000000002"/><circle fill="white" cx="590" cy="7" r="1.75"/><circle fill="white" cx="87" cy="159" r="0.65"/><circle fill="white" cx="244" cy="146" r="1.2000000000000002"/><circle fill="white" cx="401" cy="207" r="1.75"/><circle fill="white" cx="558" cy="103" r="0.65"/><circle fill="white" cx="55" cy="73" r="1.2000000000000002"/><circle fill="white" cx="212" cy="117" r="1.75"/><circle fill="white" cx="369" cy="235" r="0.65"/><circle fill="white" cx="526" cy="188" r="1.2000000000000002"/><circle fill="white" cx="23" cy="215" r="1.75"/><circle fill="white" cx="180" cy="77" r="0.65"/><circle fill="white" cx="337" cy="13" r="1.2000000000000002"/><circle fill="white" cx="494" cy="23" r="1.75"/><circle fill="white" cx="651" cy="107" r="0.65"/><circle fill="white" cx="148" cy="26" r="1.2000000000000002"/><circle fill="white" cx="305" cy="19" r="1.75"/><circle fill="white" cx="462" cy="86" r="0.65"/><circle fill="white" cx="619" cy="227" r="1.2000000000000002"/><circle fill="white" cx="116" cy="203" r="1.75"/><circle fill="white" cx="273" cy="14" r="0.65"/><circle fill="white" cx="430" cy="138" r="1.2000000000000002"/><circle fill="white" cx="587" cy="97" r="1.75"/><circle fill="white" cx="84" cy="130" r="0.65"/><circle fill="white" cx="241" cy="237" r="1.2000000000000002"/><circle fill="white" cx="398" cy="179" r="1.75"/><circle fill="white" cx="555" cy="195" r="0.65"/><circle fill="white" cx="52" cy="46" r="1.2000000000000002"/><circle fill="white" cx="209" cy="210" r="1.75"/><circle fill="white" cx="366" cy="209" r="0.65"/><circle fill="white" cx="523" cy="43" r="1.2000000000000002"/><circle fill="white" cx="20" cy="190" r="1.75"/><circle fill="white" cx="177" cy="172" r="0.65"/><circle fill="white" cx="334" cy="228" r="1.2000000000000002"/><circle fill="white" cx="491" cy="119" r="1.75"/><circle fill="white" cx="648" cy="84" r="0.65"/><circle fill="white" cx="145" cy="123" r="1.2000000000000002"/><circle fill="white" cx="302" cy="236" r="1.75"/><circle fill="white" cx="459" cy="184" r="0.65"/><circle fill="white" cx="616" cy="206" r="1.2000000000000002"/><circle fill="white" cx="113" cy="63" r="1.75"/><circle fill="white" cx="270" cy="233" r="0.65"/><circle fill="white" cx="427" cy="238" r="1.2000000000000002"/><circle fill="white" cx="584" cy="78" r="1.75"/><circle fill="white" cx="81" cy="231" r="0.65"/><circle fill="white" cx="238" cy="219" r="1.2000000000000002"/><circle fill="white" cx="395" cy="42" r="1.75"/><circle fill="white" cx="552" cy="178" r="0.65"/><circle fill="white" cx="49" cy="149" r="1.2000000000000002"/><circle fill="white" cx="206" cy="194" r="1.75"/><circle fill="white" cx="363" cy="74" r="0.65"/><circle fill="white" cx="520" cy="28" r="1.2000000000000002"/><circle fill="white" cx="17" cy="56" r="1.75"/><circle fill="white" cx="174" cy="158" r="0.65"/><circle fill="white" cx="331" cy="95" r="1.2000000000000002"/><circle fill="white" cx="488" cy="106" r="1.75"/><circle fill="white" cx="645" cy="191" r="0.65"/><circle fill="white" cx="142" cy="111" r="1.2000000000000002"/><circle fill="white" cx="299" cy="105" r="1.75"/><circle fill="white" cx="456" cy="173" r="0.65"/><circle fill="white" cx="613" cy="76" r="1.2000000000000002"/><circle fill="white" cx="110" cy="53" r="1.75"/><circle fill="white" cx="267" cy="104" r="0.65"/><circle fill="white" cx="424" cy="229" r="1.2000000000000002"/><circle fill="white" cx="581" cy="189" r="1.75"/><circle fill="white" cx="78" cy="223" r="0.65"/><circle fill="white" cx="235" cy="92" r="1.2000000000000002"/><circle fill="white" cx="392" cy="35" r="1.75"/><circle fill="white" cx="549" cy="52" r="0.65"/><circle fill="white" cx="46" cy="143" r="1.2000000000000002"/><circle fill="white" cx="203" cy="69" r="1.75"/><circle fill="white" cx="360" cy="69" r="0.65"/><circle fill="white" cx="517" cy="143" r="1.2000000000000002"/><circle fill="white" cx="14" cy="52" r="1.75"/><circle fill="white" cx="171" cy="35" r="0.65"/><circle fill="white" cx="328" cy="92" r="1.2000000000000002"/><circle fill="white" cx="485" cy="223" r="1.75"/><circle fill="white" cx="642" cy="189" r="0.65"/><circle fill="white" cx="139" cy="229" r="1.2000000000000002"/><circle fill="white" cx="296" cy="104" r="1.75"/><circle fill="white" cx="453" cy="53" r="0.65"/><circle fill="white" cx="610" cy="76" r="1.2000000000000002"/><circle fill="white" cx="107" cy="173" r="1.75"/><circle fill="white" cx="264" cy="105" r="0.65"/><circle fill="white" cx="421" cy="111" r="1.2000000000000002"/><circle fill="white" cx="578" cy="191" r="1.75"/><circle fill="white" cx="75" cy="106" r="0.65"/><circle fill="white" cx="232" cy="95" r="1.2000000000000002"/><circle fill="white" cx="389" cy="158" r="1.75"/><circle fill="white" cx="546" cy="56" r="0.65"/><circle fill="white" cx="43" cy="28" r="1.2000000000000002"/><circle fill="white" cx="200" cy="74" r="1.75"/><circle fill="white" cx="357" cy="194" r="0.65"/><circle fill="white" cx="514" cy="149" r="1.2000000000000002"/><circle fill="white" cx="11" cy="178" r="1.75"/><circle fill="white" cx="168" cy="42" r="0.65"/><circle fill="white" cx="325" cy="219" r="1.2000000000000002"/><circle fill="white" cx="482" cy="231" r="1.75"/><circle fill="white" cx="639" cy="78" r="0.65"/><circle fill="white" cx="136" cy="238" r="1.2000000000000002"/><circle fill="white" cx="293" cy="233" r="1.75"/><circle fill="white" cx="450" cy="63" r="0.65"/><circle fill="white" cx="607" cy="206" r="1.2000000000000002"/><circle fill="white" cx="104" cy="184" r="1.75"/><circle fill="white" cx="261" cy="236" r="0.65"/><circle fill="white" cx="418" cy="123" r="1.2000000000000002"/><circle fill="white" cx="575" cy="84" r="1.75"/><circle fill="white" cx="72" cy="119" r="0.65"/><circle fill="white" cx="229" cy="228" r="1.2000000000000002"/><circle fill="white" cx="386" cy="172" r="1.75"/><circle fill="white" cx="543" cy="190" r="0.65"/><circle fill="white" cx="40" cy="43" r="1.2000000000000002"/><circle fill="white" cx="197" cy="209" r="1.75"/><circle fill="white" cx="354" cy="210" r="0.65"/><circle fill="white" cx="511" cy="46" r="1.2000000000000002"/><circle fill="white" cx="8" cy="195" r="1.75"/><circle fill="white" cx="165" cy="179" r="0.65"/><circle fill="white" cx="322" cy="237" r="1.2000000000000002"/><circle fill="white" cx="479" cy="130" r="1.75"/><path fill="url(#mist)" d="M0 0h660v240H0z"/></svg>
+
+<div>
+<small>TabPFN 3.5 &nbsp; / &nbsp; Factory simulation</small>
+<h1>Tinsel Ridge Toyworks</h1>
+<p>At 10 a.m. the loading dock opens. The belts ice up. Can TabPFN keep five toy lines moving without a thermometer?</p></div></article>
+<main>
+<nav role="tablist" aria-label="Page sections">
+<button class="on" role="tab" aria-selected="true" aria-controls="floor" id="tab-floor">Factory floor</button>
+<button role="tab" aria-selected="false" aria-controls="how" id="tab-how">How it works</button>
+<button role="tab" aria-selected="false" aria-controls="results" id="tab-results">Results</button></nav>
+<section id="floor" role="tabpanel" aria-labelledby="tab-floor">
+<div class="controls">
+<span class="clock" id="clock">06:00</span>
+<button id="play" aria-label="Play or pause the replay">Pause</button>
+<button data-rate="2" aria-pressed="false" aria-label="Speed 1×, two shift minutes per second">1×</button>
+<button data-rate="8" class="on" aria-pressed="true" aria-label="Speed 4×">4×</button>
+<button data-rate="32" aria-pressed="false" aria-label="Speed 16×">16×</button>
+<button id="snap">Jump to cold snap</button>
+<button id="ghostBtn" class="on" aria-pressed="true">Show baseline ✓</button></div>
+<div class="time">06:00<input type="range" id="scrub" aria-label="Shift time" min="0" max="959" value="0">21:59</div>
+<div class="band" aria-live="off">
+<div><strong id="headline"></strong>
+<p id="story"></p></div>
+<div class="stats">
+<div>Dock air<b id="temp"></b></div>
+<div>Adaptive<b id="live"></b></div>
+<div>Frozen<b id="base"></b></div></div></div>
+<div class="row">
+<div>
+<select id="line" aria-label="Production line"></select>
+<button id="all">All five lines</button></div><span id="product"></span></div>
+<div class="muted onlyPhone">Swipe across the conveyor to see the packing arm.</div>
+<div class="scroll" id="belt">
+<canvas role="img" id="focus" width="2200" height="508" aria-label="Selected line with moving toys, machine sensors and packing arm"></canvas></div>
+<div id="wrap" class="scroll" hidden>
+<canvas role="img" id="c" width="1600" height="1010" aria-label="All five assembly lines and their equipment effectiveness"></canvas></div>
+<div id="machines">
+<div class="scroll">
+<table>
+<thead>
+<tr><th>Machine</th><th>Status</th><th>Vibration</th><th>Motor temp.</th><th>Stop risk<span class="thnote">forecast</span></th></tr></thead>
+<tbody id="rows"></tbody></table></div></div>
+<div id="note"></div>
+<details>
+<summary>Reading the factory floor</summary>
+<p>Each toy represents several units. The animation illustrates the recorded counts. Red status labels flag stopped machines. Red sensor outlines in the full view flag higher stop risk. Misshapen toys go to the misfit bin. The yellow arm stacks finished cases.</p>
+<p>After 10 a.m., the blue outlines show the frozen controller’s output. The baseline switch hides those outlines. Both totals stay visible for comparison.</p>
+<p>Vibration and motor temperature are sensor readings from the recording. Stop risk is a TabPFN forecast: the chance that the machine stops for a fault within ten minutes at its current speed. The dock air temperature is shown for you; the controller never sees it.</p>
+<p>In the five-line view, overall equipment effectiveness (OEE) combines time running, production speed and the share of toys that pass inspection.</p></details></section>
+<section hidden class="read" id="how" role="tabpanel" aria-labelledby="tab-how">
+<small>Inside the control loop</small>
+<h2>Speed up, slow down or stop for service?</h2>
+<p>Every two simulated minutes, TabPFN scores 108 options in one call. The controller uses those predictions to set five belt speeds and decide which machines to service.</p>
+<ol>
+<li><b>Read the machines.</b> Each of 18 programmable logic controllers reports machine conditions, including vibration, motor current and temperature. The controller can’t see the dock temperature shown in the replay.</li>
+<li><b>Compare six choices per machine.</b> For five speeds and a short service stop, TabPFN estimates lost output and fault risk over ten minutes, plus lost output over an hour.</li>
+<li><b>Act on the forecast.</b> Pick a speed for each line to maximize good toys. Stop for service when the predicted hour of lost output outweighs the cost of stopping now.</li>
+<li><b>Learn from the next batch.</b> Once outcomes are known, the adaptive controller replaces old examples with new ones. The frozen controller keeps its earlier examples. The model weights stay fixed.</li></ol>
+<details>
+<summary>Training and replay details</summary>
+<p>The initial context uses 3,000 machine records sampled from the first 16 of 20 simulated days on four lines. Aurora Sleds was left out of the initial sample. TabPFN 3.5 Fast ran on a CPU, with no GPU. This page plays back recorded decisions offline.</p>
+<a href="https://github.com/WeBuildDatabases/tabby-toyworks#run-it">Reproduce the simulation</a></details></section>
+<section hidden class="read" id="results" role="tabpanel" aria-labelledby="tab-results">
+<small>Preliminary results · Two simulation runs</small>
+<h2>Updating the examples helped after the freeze</h2>
+<p>From 10 a.m. to the end of the shift, adaptive TabPFN averaged <b>4,961 more good toys</b> than frozen TabPFN, about 13% more. A hand-tuned rule still finished first.</p>
+<h3>Good toys after the cold snap</h3>
+<div id="chart"></div>
+<p class="muted">Mean output from the published benchmark, seeds 100 and 101. Bars start at zero.</p>
+<div class="comparison"><b>Why the replay totals differ</b>
+<p id="difference"></p>
+<a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/replay_vs_benchmark.md">How we checked</a></div>
+<details>
+<summary>Normal weather and full benchmark</summary>
+<p>With no cold snap, the hand-tuned rule averaged 76,310 good toys across a full shift. Frozen TabPFN averaged 74,836 and fixed speed averaged 74,286. The adaptive version wasn’t reported for normal weather.</p>
+<a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/closed_loop.md">View results by seed</a></details></section>
+<footer>Recorded simulation &nbsp; · &nbsp; 
+<a href="https://github.com/WeBuildDatabases/tabby-toyworks">Code and README ↗</a>
+<a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/toyworks/controller.py">Controller ↗</a></footer></main>
 <script>
 const W = 1600, H = 1010;
 const cv = document.getElementById("c"), g = cv.getContext("2d");
-const DPR = Math.min(2, window.devicePixelRatio || 1);
+const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // at least 2x so the floor stays sharp
 cv.width = W * DPR; cv.height = H * DPR; g.scale(DPR, DPR);
 
 const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, PAL_X = 1300, PANEL_X = 1420;
 const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
 const CAUSES = ["", "bearing", "jam", "over-temp", "micro-stop"];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let T = null, minute = 0, rate = 8, playing = true, showGhost = true, last = performance.now();
 const lanes = [];
 
-fetch("trace.json").then(r => r.json()).then(d => { T = d; init(); requestAnimationFrame(frame); });
+
 
 function init() {
   document.getElementById("scrub").max = T.meta.minutes - 1;
@@ -70,8 +246,8 @@ function init() {
 }
 
 function reset(m) {
-  minute = m;
-  lanes.forEach(l => { l.toys = []; l.bin = []; l.binN = 0; l.ghostBin = 0; });
+  minute = Math.min(T.meta.minutes-1,Math.max(0,Math.floor(m)));m=minute;document.getElementById("scrub").value=m;
+  lanes.forEach(l => { l.carry=0;l.gcarry=0;l.arm=0;l.toys = []; l.bin = []; l.binN = 0; l.ghostBin = 0; });
   for (let t = 0; t < m; t++) lanes.forEach(l => { l.binN += misAt(l, t); });
 }
 function misAt(l, t) { return l.work.concat([l.pal]).reduce((a, m) => a + T.mis[t][m.id], 0); }
@@ -93,7 +269,7 @@ function spawn(l, t, dt) {
       const m = ms[Math.floor(Math.random() * ms.length)];
       look = m ? (T.look[t][m.id] || 2) : 2;
     }
-    l.toys.push({ x: BELT_X0 + Math.random() * 6, look, ghost: false, off: 0, vy: 0 });
+    l.toys.push({ detail: (l.detail=!l.detail), x: BELT_X0 + Math.random() * 6, look, ghost: false, off: 0, vy: 0 });
   }
   if (showGhost && t >= T.meta.cold_at) {
     l.gcarry += T.ghost_good[t][l.li] / per * dt;
@@ -125,7 +301,7 @@ function advance(dtMin) {
 
 // ---------- drawing ----------
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = Math.max(0,Math.min(0.1, (now - last) / 1000)); last = now;
   if (playing && T) {
     const step = rate * dt;
     advance(step);
@@ -149,8 +325,10 @@ function draw() {
   lanes.forEach(l => drawLane(l, t));
   drawPanel(t);
   drawBottom(t, amb, cold);
-  if (cold > 0.05) drawSnow(cold);
-  if (T.explore[t]) banner("Tabby's predictions are off: new outcomes are joining its table");
+  if (cold > 0.05) drawSnow(cold); refresh(t);
+  // T.explore marks minutes when the live controller noticed its predictions were off (export_trace.py).
+  // This recorded run explores nothing (explore=0, surprise_explore=False), so the copy says "predictions are off".
+  if (T.explore[t]) banner("Predictions are off: new outcomes are joining TabPFN's table");
 }
 
 function drawLane(l, t) {
@@ -190,16 +368,17 @@ function drawMachine(m, t, by) {
   const x = m.x - 45, y = by - 52;
   g.fillStyle = st === 2 ? "#f6d5d2" : st === 1 ? "#e4e2dd" : "#dfe9e2";
   g.strokeStyle = st === 2 ? "#b3261e" : "#7b8794"; g.lineWidth = 1.5;
-  rr(x, y, 90, 46, 6); g.fill(); g.stroke();
-  g.fillStyle = "#1d2433"; g.font = "600 11.5px system-ui"; g.textAlign = "center";
+  g.font = "600 12px system-ui"; const bw = Math.max(90, g.measureText(m.name).width + 16);   // widen for long names
+  rr(m.x - bw / 2, y, bw, 46, 6); g.fill(); g.stroke();
+  g.fillStyle = "#1d2433"; g.font = "600 12px system-ui"; g.textAlign = "center";
   g.fillText(m.name, m.x, y + 18);
-  g.font = "11px system-ui"; g.fillStyle = st === 2 ? "#b3261e" : "#5b6473";
+  g.font = "12px system-ui"; g.fillStyle = st === 2 ? "#b3261e" : "#5b6473";
   g.fillText(st === 2 ? `stopped: ${CAUSES[cause]}` : st === 1 ? "waiting" : "running", m.x, y + 34);
   // PLC card
-  const cy = y - 50, glow = risk > 0.35 ? "#b3261e" : risk > 0.15 ? "#c77700" : "#9aa5b1";
+  const cy = y - 44, glow = risk > 0.35 ? "#b3261e" : risk > 0.15 ? "#c77700" : "#9aa5b1";
   g.fillStyle = "#fff"; g.strokeStyle = glow; g.lineWidth = risk > 0.15 ? 2.5 : 1;
   rr(x - 6, cy, 102, 44, 5); g.fill(); g.stroke();
-  g.fillStyle = "#5b6473"; g.font = "10px ui-monospace, Consolas, monospace"; g.textAlign = "left";
+  g.fillStyle = "#5b6473"; g.font = "11px ui-monospace, Consolas, monospace"; g.textAlign = "left";
   g.fillText(`PLC-${String(m.id + 101)}`, x, cy + 12);
   g.fillText(`vib ${T.vib[t][m.id].toFixed(1)}`, x, cy + 25);
   g.fillText(`${T.temp[t][m.id].toFixed(0)}°C`, x + 52, cy + 25);
@@ -230,8 +409,9 @@ function drawPalletizer(l, t, by) {
   g.beginPath(); g.moveTo(base.x, base.y); g.lineTo(jx, jy); g.lineTo(ex, ey); g.stroke(); g.lineCap = "butt";
   g.fillStyle = "#3b3f48"; g.beginPath(); g.arc(base.x, base.y, 9, 0, 7); g.fill();
   // card
-  g.fillStyle = "#1d2433"; g.font = "600 11px system-ui"; g.fillText("Palletizer", PAL_X - 10, l.y + 22);
-  g.font = "10px ui-monospace, Consolas, monospace"; g.fillStyle = st === 2 ? "#b3261e" : "#5b6473";
+  g.fillStyle = "rgba(255,254,249,.88)"; g.fillRect(PAL_X - 14, l.y + 9, 104, 58);   // keep the card readable over the arm
+  g.fillStyle = "#1d2433"; g.font = "600 12px system-ui"; g.fillText("Palletizer", PAL_X - 10, l.y + 22);
+  g.font = "11px ui-monospace, Consolas, monospace"; g.fillStyle = st === 2 ? "#b3261e" : "#5b6473";
   g.fillText(st === 2 ? `STOPPED: ${CAUSES[T.cause[t][m.id]]}` : `PLC-${m.id + 101}  risk ${(risk * 100).toFixed(0)}%`, PAL_X - 10, l.y + 36);
   g.fillStyle = "#1d2433"; g.fillText(`${Math.round(goodSoFar).toLocaleString()} toys`, PAL_X - 10, l.y + 50);
   g.fillText(`${Math.floor(cases / 12)} pallets`, PAL_X - 10, l.y + 63);
@@ -241,23 +421,85 @@ function drawBin(l, x, y) {
   g.fillStyle = "#e9e3d6"; g.strokeStyle = "#8d8577"; g.lineWidth = 1.2;
   g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x + 40, y); g.lineTo(x + 34, y + 24); g.lineTo(x - 44, y + 24); g.closePath(); g.fill(); g.stroke();
   l.bin.forEach((look, k) => drawToy(l.li, x - 40 + (k % 9) * 9, y + 8 + Math.floor(k / 9) * 8, look, false, 0.55));
-  g.fillStyle = "#5b6473"; g.font = "11px system-ui"; g.textAlign = "right";
+  g.fillStyle = "#5b6473"; g.font = "12px system-ui"; g.textAlign = "right";
   g.fillText(`Misfit Bin · ${Math.round(l.binN).toLocaleString()}`, x - 58, y + 16); g.textAlign = "left";
 }
 
-function drawToy(li, x, y, look, ghost, s = 1) {
-  g.save(); g.translate(x, y); g.scale(s, s);
-  if (ghost) g.globalAlpha = 0.28;
-  if (look === 1) g.rotate(0.45);
-  if (look === 2) g.scale(1.35, 0.55);
-  const dull = look === 3, col = c => dull ? "#a9a39a" : c;
-  if (li === 0) { g.fillStyle = col("#c0392b"); g.fillRect(-5, -6, 10, 14); g.fillStyle = "#222"; g.fillRect(-5, -12, 10, 6); g.fillStyle = "#f1d1b5"; g.fillRect(-4, -6, 8, 4); }
-  if (li === 1) { g.fillStyle = col("#e0a100"); g.beginPath(); g.moveTo(-7, 6); g.quadraticCurveTo(-6, -9, 0, -9); g.quadraticCurveTo(6, -9, 7, 6); g.fill(); g.fillStyle = "#333"; g.beginPath(); g.arc(-4, 8, 2.5, 0, 7); g.arc(4, 8, 2.5, 0, 7); g.fill(); }
-  if (li === 2) { g.fillStyle = col("#9b6b43"); const ey = dull ? 0 : -8; g.beginPath(); g.arc(0, 0, 8, 0, 7); g.arc(-6, ey, 3.5, 0, 7); g.arc(6, ey, 3.5, 0, 7); g.fill(); g.fillStyle = "#222"; const wob = look === 1 ? 2 : 0; g.fillRect(-3 + wob, -2, 2, 2); g.fillRect(2, -2 - wob, 2, 2); }
-  if (li === 3) { ["#d35400", "#27ae60", "#2980b9"].forEach((c, k) => { g.fillStyle = col(c); g.fillRect(-6 + (k % 2) * 4, 4 - k * 6, 8, 6); }); }
-  if (li === 4) { g.fillStyle = col("#b3261e"); g.fillRect(-9, -4, 18, 5); g.strokeStyle = "#555"; g.lineWidth = 2; g.beginPath(); g.moveTo(-10, 4); g.lineTo(8, 4); g.quadraticCurveTo(12, 4, 11, 0); g.stroke(); }
-  if (ghost) { g.globalAlpha = 0.5; g.strokeStyle = "#3a78b5"; g.lineWidth = 1; g.strokeRect(-9, -10, 18, 20); }
-  g.restore();
+function paintToy(c,i,x,y,look,ghost,size){
+ c.save();c.translate(x,y);c.scale(size,size);c.lineJoin='round';c.lineCap='round'
+ if(look===1)c.rotate(.36)
+ if(look===2)c.scale(1.2,.62)
+ const ink='#25352f',red='#bf2927',gold='#ffc54b',white='#fff8da'
+ function shape(color,path,w=1.3){c.fillStyle=ghost?'#dfedf6':look===3?'#bbb5a8':color;c.strokeStyle=ghost?'#356899':ink;c.lineWidth=w;c.fill(path);if(w)c.stroke(path)}
+ function rect(col,x,y,w,h,r=1,stroke=1.2){let p=new Path2D();p.roundRect(x,y,w,h,r);shape(col,p,stroke)}
+ function dot(col,x,y,r,w=1){let p=new Path2D();p.arc(x,y,r,0,7);shape(col,p,w)}
+ function line(col,w,...a){c.strokeStyle=ghost?'#356899':col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);for(let k=2;k<a.length;k+=2)c.lineTo(a[k],a[k+1]);c.stroke()}
+ if(i===0){
+ for(const x of [-6,1])rect(ink,x,-9,5,9)
+ rect(red,-10,-22,20,15,3);rect(white,-9,-12,18,3,0,0)
+ rect('#ffd3a6',-7,-33,14,12,3);rect(ink,-9,-42,18,12,2);rect(gold,-9,-33,18,3,0,0)
+ dot(gold,0,-37,2,0);for(const x of [-3,3]){dot(ink,x,-27,1,0);dot(gold,x,-17,1.5,0)}
+ line(ink,1.5,-4,-23,0,-24,4,-23)
+ }else if(i===1){
+ for(const x of [-10,9]){dot(ink,x,-5,5);dot(red,x,-5,2,0)}
+ shape(gold,new Path2D('M-18 -24 Q-10 -17 -3 -20 C-8 -38 15 -41 15 -25 Q15 -20 11 -18 Q18 -5 -4 -8 Q-18 -7 -18 -24Z'))
+ shape('#ef7427',new Path2D('M13 -27L22 -24L13 -21Z'));dot(ink,8,-29,2,0)
+ shape('#ed9323',new Path2D('M-11 -19Q0 -25 4 -16 Q-3 -9 -11 -19Z'),.8)
+ }else if(i===2){
+ const fur='#bb713e',cream='#ffda96'
+ dot(fur,0,-13,11);dot(cream,0,-11,6,0)
+ for(const k of [-1,1]){dot(fur,k*10,-33+(look===3?7:0),6);dot(cream,k*10,-33+(look===3?7:0),3,0);dot(fur,k*12,-15,5);dot(fur,k*8,-5,5)}
+ dot(fur,0,-26,12);dot(cream,0,-22,6,0);dot(ink,0,-24,2.3,0)
+ for(const k of [-1,1]){dot(ink,k*5,-28,1.7,0);rect(red,k*4-4,-18,8,5,2)}
+ dot('#eead3b',0,-16,2,0)
+ }else if(i===3){
+ for(const [j,k,col] of [[-16,-16,red],[0,-16,'#22735f'],[-8,-32,'#de9224']]){rect(col,j,k,16,16,2);rect(white,j+3,k+3,10,10,1,0);dot(col,j+8,k+8,3,0)}
+ }else{
+ line(ink,2.5,-20,-1,16,-1,21,-5,21,-8)
+ for(const k of [-12,11])line(ink,2.5,k,-10,k,-1)
+ rect(red,-19,-17,37,8,3);rect(red,-20,-29,6,17,3)
+ rect('#167259',-11,-30,22,13,1);rect(gold,-2,-30,4,13,0,0);line(gold,2,-8,-35,0,-30,7,-35)
+ }
+ c.restore()
+}
+function drawToy(li,x,y,look,ghost,s=1){paintToy(g,li,x,y+9*s,look,ghost,s*.61)}
+function detailLane(l,t){
+ const c=el('focus').getContext('2d'),i=l.li,running=T.run[t][i],machs=[...l.work,l.pal]
+ c.save();c.scale(2,2)
+ function box(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+ function label(str,x,y,sz=16,col='#163f33',wt=600){c.fillStyle=col;c.font=wt+' '+sz+'px "Segoe UI", Arial';c.textAlign='center';c.fillText(str,x,y)}
+ box(0,0,1100,254,'#f5f1e6')
+ box(0,190,1100,64,'#e1e8df')
+ const ms=machs.length,spacing=1080/ms
+ machs.forEach((m,j)=>{
+  const x=10+(j+.5)*spacing,id=m.id,st=T.state[t][id],risk=T.risk[t][id],alert=st===2,accent=alert?'#a22b23':st?'#62675e':'#1b614b'
+  box(x-10,69,20,43,'#8c9d91');box(x-29,105,58,15,accent,3)
+  box(x-spacing/2+6,10,spacing-12,84,'#fffef9',5);box(x-spacing/2+6,10,spacing-12,4,accent)
+  label(m.name,x,37,18)
+  label(alert?'Stopped · '+CAUSES[T.cause[t][id]]:st===1?'Waiting':'Running',x,60,15,accent)
+  label('Stop risk  '+Math.round(100*risk)+'%',x,82,15,risk>.35?'#a32b29':'#405852',500)
+ })
+ box(0,177,984,22,'#25433e',4)
+ for(let x=(running?minute*95*T.speed[t][i]:0)%32-32;x<980;x+=32){box(x,180,24,13,'#52726a',3);box(x+7,182,7,7,'#d8e3da',4)}
+ const path=x=>22+(x-BELT_X0)*.89
+ if(showGhost&&t>=T.meta.cold_at){
+  label('Frozen baseline',93,232,16,'#325d82')
+  box(178,242,673,3,'#849eae')
+  for(const p of l.toys)if(p.ghost&&p.x<1190)paintToy(c,i,195+(p.x-230)*.66,240,0,true,.69)
+ }else label('Toys move from left to right  →',182,232,16)
+ for(const p of l.toys)if(!p.ghost){
+  if(p.detail!==false&&!p.off)paintToy(c,i,path(p.x),176,p.look,false,1.19)
+  else if(p.off&&p.off<.55)paintToy(c,i,path(DIVERT_X)+p.off*110,176+(p.y0||0)*4+p.off*80,p.look,false,.97)
+ }
+ box(860,203,121,45,'#b9a27d',5);box(856,202,129,6,'#7e603f',2)
+ label('Misfits  '+fmt(l.binN),920,232,15,'#271e12')
+ const phase=(Math.sin(l.arm)+1)/2
+ c.strokeStyle=T.state[t][l.pal.id]===2?'#a62b21':'#cb7e14';c.lineWidth=11;c.lineCap='round'
+ c.beginPath();c.moveTo(1018,191);c.lineTo(1002,134);c.lineTo(949+phase*116,152);c.stroke()
+ for(const [x,y] of [[1018,191],[1002,134],[949+phase*116,152]])box(x-7,y-7,14,14,'#213e35',7)
+ box(994,194,47,8,'#213e35');box(1008,237,82,8,'#78593b')
+ for(let j=0;j<4;j++)box(1010+(j%2)*38,222-Math.floor(j/2)*16,36,15,'#bb8752',2)
+ c.restore()
 }
 
 function drawPanel(t) {
@@ -269,7 +511,7 @@ function drawPanel(t) {
     g.fillStyle = "#1d2433"; g.font = "600 12px system-ui"; g.fillText("OEE so far", x, y + 4);
     [["Availability", A], ["Performance", P], ["Quality", Q], ["OEE", O]].forEach(([n, v], k) => {
       const yy = y + 16 + k * 24;
-      g.fillStyle = "#5b6473"; g.font = "11px system-ui"; g.fillText(n, x, yy + 9);
+      g.fillStyle = "#5b6473"; g.font = "12px system-ui"; g.fillText(n, x, yy + 9);
       g.fillStyle = "#e6e2d8"; g.fillRect(x + 78, yy, 70, 11);
       g.fillStyle = k === 3 ? "#1d2433" : "#2e7d4f"; g.fillRect(x + 78, yy, 70 * Math.min(1, v), 11);
       g.fillStyle = "#1d2433"; g.fillText(`${(v * 100).toFixed(0)}%`, x + 152, yy + 9);
@@ -306,13 +548,13 @@ function drawBottom(t, amb, cold) {
   g.strokeStyle = "#d9d0bf"; g.beginPath(); g.moveTo(cx, cy + ch / 2); g.lineTo(cx + cw, cy + ch / 2); g.stroke();
   g.strokeStyle = "#2e7d4f"; g.lineWidth = 2; g.beginPath();
   sl.forEach((v, i) => { const xx = cx + i / n * cw, yy = cy + ch / 2 - (v - sg[i]) / mx * ch / 2; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }); g.stroke(); g.lineWidth = 1;
-  g.fillStyle = "#5b6473"; g.font = "11px system-ui"; g.fillText("live minus ghost, good toys", cx, cy - 6);
+  g.fillStyle = "#5b6473"; g.font = "12px system-ui"; g.fillText("live minus ghost, good toys", cx, cy - 6);
 }
 
 const flakes = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.5, v: 20 + Math.random() * 40 }));
 function drawSnow(cold) {
   g.fillStyle = `rgba(255,255,255,${0.85 * cold})`;
-  flakes.forEach(f => { f.y += f.v / 60; f.x += Math.sin(f.y / 40) * 0.4; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); });
+  flakes.forEach(f => { if (!reduceMotion) { f.y += f.v / 60; f.x += Math.sin(f.y / 40) * 0.4; } if (f.y > H) { f.y = -5; f.x = Math.random() * W; } g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); });
 }
 function banner(text) {
   const by0 = LANE0 + 5 * LANE_H + 14; g.fillStyle = "rgba(29,36,51,.92)"; rr(W - 700, by0, 670, 26, 13); g.fill();
@@ -324,12 +566,44 @@ function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 // ---------- controls ----------
 function setPlay() { const b = document.getElementById("play"); b.textContent = playing ? "Pause" : "Play"; b.classList.toggle("on", playing); }
 document.getElementById("play").onclick = () => { if (minute >= T.meta.minutes - 1) reset(0); playing = !playing; setPlay(); };
-document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => x.classList.toggle("on", x === b)); });
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
 document.getElementById("scrub").oninput = e => reset(+e.target.value);
 document.getElementById("snap").onclick = () => { reset(Math.max(0, T.meta.cold_at - 20)); playing = true; setPlay(); };
-document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Ghost twin on" : "Ghost twin off"; e.target.classList.toggle("on", showGhost); };
+document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Show baseline ✓" : "Show baseline"; e.target.classList.toggle("on", showGhost); e.target.setAttribute("aria-pressed", showGhost); };
 // hooks for the video recorder
 window.__seek = m => { reset(m); }; window.__pause = () => { playing = false; setPlay(); };
+// Published benchmark: mean good toys after the cold snap, seeds 100 and 101, from results/closed_loop.md.
+// Quoted, not computed: this page replays one recorded run and cannot reproduce the benchmark.
+const SEED100=[40731,38837];   // seed 100 adaptive and frozen, results/closed_loop.md
+const BENCHMARK=[['Hand-tuned rule',44006,'leader'],['Fixed speed',43106,''],['Adaptive TabPFN',42395,'feature'],['Frozen TabPFN',37434,'']];
+const el=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-US'),deg=c=>Math.round(c*1.8+32)+'°F',sum=a=>a.reduce((x,y)=>x+y,0)
+let previous='',totals=[],full=false;
+function start(){
+const sections=document.querySelectorAll('main section'),tabs=document.querySelectorAll('nav button')
+tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-selected',i===j);sections[j].hidden=i!==j});if(i){playing=false;setPlay()}})
+T.meta.lines.forEach((l,i)=>el('line').add(new Option(l.name,i)))
+let a=0,b=0;T.good.forEach((row,i)=>{if(i>=T.meta.cold_at){a+=sum(row);b+=sum(T.ghost_good[i])}totals.push([a,b])})
+el('difference').textContent='This replay of seed '+T.meta.seed+' totals '+fmt(a)+' adaptive and '+fmt(b)+' frozen good toys after 10 a.m. The benchmark lists '+fmt(SEED100[0])+' and '+fmt(SEED100[1])+' for the same seed. Both runs used the same code, data and settings. The replay was recorded with the default number of CPU threads and the benchmark with one thread. Tiny rounding differences in TabPFN\'s arithmetic changed one belt-speed decision at 11:42, and the two runs drifted apart from there. Recording the replay again with one thread reproduces the benchmark exactly. The chart above uses the published benchmark.'
+BENCHMARK.forEach(([name,n,k])=>el('chart').insertAdjacentHTML('beforeend','<div class="bar '+k+'"><span>'+name+'</span><div><i style="width:'+n/450+'%"></i></div><b>'+fmt(n)+'</b></div>'))
+el('all').onclick=()=>{full=!full;el('wrap').hidden=!full;el('belt').hidden=el('machines').hidden=full;el('line').hidden=full;el('product').hidden=full;el('all').textContent=full?'Focus on one line':'All five lines'}
+if(reduceMotion)playing=false;   // no autoplay; every reading still updates when you play or scrub
+init();setPlay();el('note').textContent='Recorded shift · TabPFN 3.5 · Seed '+T.meta.seed+' · Each toy represents several units and shows the product family. The sensor table uses °F. The full floor shows °C.'
+requestAnimationFrame(frame)
+}
+function refresh(t){
+const i=+el('line').value,l=lanes[i],L=T.meta.lines[i],cs=T.meta.cold_at;
+detailLane(l,t)
+if(previous===t+'-'+i)return;previous=t+'-'+i
+const [a,b]=totals[t],diff=Math.round(a-b);
+el('temp').textContent=deg(T.ambient[t]);el('live').textContent=t<cs?'—':fmt(a);el('base').textContent=t<cs?'—':fmt(b)
+el('headline').textContent=t<cs?'The dock is closed.':diff===0?'Both controllers are even.':fmt(Math.abs(diff))+' '+(diff>0?'more':'fewer')+' good toys with adaptive TabPFN'
+el('story').textContent=t<cs?'Every two simulated minutes, TabPFN compares 108 options to set belt speeds and schedule service. Output comparison starts at 10 a.m.':(T.explore[t]?'Predictions are off, so new outcomes are joining the table. ':'')+'Good toys across all five lines since 10 a.m. Only the adaptive controller gets new examples.'
+el('product').textContent=L.toys[T.sku[t][i]]+'  ·  '+(T.co[t][i]?'Changeover':T.run[t][i]?'Belt at '+Math.round(T.speed[t][i]*100)+'%':'Line stopped')+'  ·  '+fmt(l.binN)+' misfits'
+el('rows').innerHTML=[...l.work,l.pal].map(m=>{let j=m.id,st=T.state[t][j];return '<tr><td>'+m.name+'</td><td class="'+(st===2?'bad':'')+'">'+(st===2?'Stopped: '+CAUSES[T.cause[t][j]]:st===1?'Waiting':'Running')+'</td><td>'+T.vib[t][j].toFixed(1)+'</td><td>'+deg(T.temp[t][j])+'</td><td>'+Math.round(T.risk[t][j]*100)+'%</td></tr>'}).join('')
+}
+
+// ---------- data: the recorded run, exported by scripts/export_trace.py ----------
+fetch("trace.json").then(r => r.json()).then(d => { T = d; start(); })
+  .catch(e => { document.getElementById("note").textContent = "Could not load trace.json (" + e + "). Serve the docs folder over HTTP."; });
 </script>
-</body>
 </html>
