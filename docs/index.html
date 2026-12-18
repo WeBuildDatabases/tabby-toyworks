@@ -198,18 +198,18 @@ td,th{font-size:13px}
 <p>The initial context uses 3,000 machine records sampled from the first 16 of 20 simulated days on four lines. Aurora Sleds was left out of the initial sample. TabPFN 3.5 Fast ran on a CPU, with no GPU. This page plays back recorded decisions offline.</p>
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks#run-it">Reproduce the simulation</a></details></section>
 <section hidden class="read" id="results" role="tabpanel" aria-labelledby="tab-results">
-<small>Preliminary results · Two simulation runs</small>
+<small>Benchmark · Five seeds</small>
 <h2>Updating the examples helped after the freeze</h2>
-<p>From 10 a.m. to the end of the shift, adaptive TabPFN averaged <b>4,961 more good toys</b> than frozen TabPFN, about 13% more. A hand-tuned rule still finished first.</p>
+<p>From 10 a.m. to the end of the shift, adaptive TabPFN averaged <b>5,130 more good toys</b> than frozen TabPFN, about 14% more, and came out ahead on all five seeds. That brought it level with fixed speed. A hand-tuned rule still finished first.</p>
 <h3>Good toys after the cold snap</h3>
 <div id="chart"></div>
-<p class="muted">Mean output from the published benchmark, seeds 100 and 101. Bars start at zero.</p>
+<p class="muted">Mean output from the published benchmark, seeds 100 to 104. Bars start at zero.</p>
 <div class="comparison"><b>Why the replay totals differ</b>
 <p id="difference"></p>
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/replay_vs_benchmark.md">How we checked</a></div>
 <details>
 <summary>Normal weather and full benchmark</summary>
-<p>With no cold snap, the hand-tuned rule averaged 76,310 good toys across a full shift. Frozen TabPFN averaged 74,836 and fixed speed averaged 74,286. The adaptive version wasn’t reported for normal weather.</p>
+<p>With no cold snap (seeds 100 and 101), the hand-tuned rule averaged 76,310 good toys across a full shift. Frozen TabPFN averaged 74,836 and fixed speed averaged 74,286. The adaptive version wasn’t reported for normal weather.</p>
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/closed_loop.md">View results by seed</a></details></section>
 <footer>Recorded simulation &nbsp; · &nbsp; 
 <a href="https://github.com/WeBuildDatabases/tabby-toyworks">Code and README ↗</a>
@@ -572,10 +572,10 @@ document.getElementById("snap").onclick = () => { reset(Math.max(0, T.meta.cold_
 document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Show baseline ✓" : "Show baseline"; e.target.classList.toggle("on", showGhost); e.target.setAttribute("aria-pressed", showGhost); };
 // hooks for the video recorder
 window.__seek = m => { reset(m); }; window.__pause = () => { playing = false; setPlay(); };
-// Published benchmark: mean good toys after the cold snap, seeds 100 and 101, from results/closed_loop.md.
+// Published benchmark: mean good toys after the cold snap, seeds 100 to 104, from results/closed_loop.md.
 // Quoted, not computed: this page replays one recorded run and cannot reproduce the benchmark.
 const SEED100=[40731,38837];   // seed 100 adaptive and frozen, results/closed_loop.md
-const BENCHMARK=[['Hand-tuned rule',44006,'leader'],['Fixed speed',43106,''],['Adaptive TabPFN',42395,'feature'],['Frozen TabPFN',37434,'']];
+const BENCHMARK=[['Hand-tuned rule',44066,'leader'],['Fixed speed',42879,''],['Adaptive TabPFN',42844,'feature'],['Frozen TabPFN',37714,'']];
 const el=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-US'),deg=c=>Math.round(c*1.8+32)+'°F',sum=a=>a.reduce((x,y)=>x+y,0)
 let previous='',totals=[],full=false;
 function start(){
