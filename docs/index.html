@@ -149,8 +149,8 @@ td,th{font-size:13px}
 <div class="controls">
 <span class="clock" id="clock">06:00</span>
 <button id="play" aria-label="Play or pause the replay">Pause</button>
-<button data-rate="2" aria-pressed="false" aria-label="Speed 1×, two shift minutes per second">1×</button>
-<button data-rate="8" class="on" aria-pressed="true" aria-label="Speed 4×">4×</button>
+<button data-rate="2" class="on" aria-pressed="true" aria-label="Speed 1×, two shift minutes per second">1×</button>
+<button data-rate="8" aria-pressed="false" aria-label="Speed 4×">4×</button>
 <button data-rate="32" aria-pressed="false" aria-label="Speed 16×">16×</button>
 <button id="snap">Jump to cold snap</button>
 <button id="ghostBtn" class="on" aria-pressed="true">Show baseline ✓</button></div>
@@ -224,7 +224,7 @@ const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, 
 const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
 const CAUSES = ["", "bearing", "jam", "over-temp", "micro-stop"];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let T = null, minute = 0, rate = 8, playing = true, showGhost = true, last = performance.now();
+let T = null, minute = 0, rate = 2, playing = true, showGhost = true, last = performance.now();
 const lanes = [];
 
 
