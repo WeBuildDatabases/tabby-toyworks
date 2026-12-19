@@ -218,7 +218,16 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
  #tourNote{grid-column:1/-1}
  .pace{font-size:12px}.track #freeze{font-size:12px}
 }
-@media(max-width:720px){#decision .info>div:first-child strong:before{content:"01　";color:#f3ce87;font-size:11px} .controls{grid-template-columns:1.1fr 1.1fr 1.3fr 1fr 1fr}}@media(max-width:720px){#decision .info>div:first-child strong:before{content:"01　";color:#f3ce87;font-size:11px} .controls{grid-template-columns:1.1fr 1.1fr 1.3fr 1fr 1fr}}</style>
+@media(max-width:720px){#decision .info>div:first-child strong:before{content:"01　";color:#f3ce87;font-size:11px} .controls{grid-template-columns:1.1fr 1.1fr 1.3fr 1fr 1fr}}@media(max-width:720px){#decision .info>div:first-child strong:before{content:"01　";color:#f3ce87;font-size:11px} .controls{grid-template-columns:1.1fr 1.1fr 1.3fr 1fr 1fr}}#coach{background:#fbf3df;border-left:4px solid #a23129;padding:14px 22px 16px;color:#153d34;display:grid;gap:6px}
+#coach[hidden]{display:none}
+#coach small{font:600 11px/1.2 "Segoe UI",Arial;letter-spacing:.12em;text-transform:uppercase;color:#a23129}
+#coach p{margin:0;font-size:17px;line-height:1.45;max-width:62em}
+#coach p.fine{font-size:13px;color:#4b625b}
+#coach .why{border-top:1px solid #e3d6b8;padding-top:8px;margin-top:4px}
+#coach button{justify-self:start;margin-top:4px}
+#decision[data-hl="1"] .info>div:nth-child(1),#decision[data-hl="2"] .info>div:nth-child(2),#decision[data-hl="23"] .info>div:nth-child(2),#decision[data-hl="23"] .info>div:nth-child(3){box-shadow:inset 0 -3px 0 #f3ce87}
+@media(max-width:600px){#coach{padding:12px 14px}#coach p{font-size:15px}}
+</style>
 <header><div><b>✳　Tinsel Ridge Toyworks</b><span>Give Tabby Limbs　 /　 2026</span></div></header><article><svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
 <linearGradient id="night" x2="0" y2="1"><stop stop-color="#163e46"/><stop offset=".65" stop-color="#83a6ac"/><stop offset="1" stop-color="#efcea4"/></linearGradient>
 <linearGradient id="fog"><stop stop-color="#102f30"/><stop offset=".38" stop-color="#102f30" stop-opacity="0"/></linearGradient>
@@ -249,7 +258,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <div class="scroll" id="belt">
 <canvas role="img" id="focus" width="2200" height="508" aria-label="Selected line with moving toys, machine sensors and packing arm"></canvas></div>
 <div id="wrap" class="scroll" hidden>
-<canvas role="img" id="c" width="1600" height="1010" aria-label="All five assembly lines and their equipment effectiveness"></canvas></div><div id="decision"></div><div class="controls">
+<canvas role="img" id="c" width="1600" height="1010" aria-label="All five assembly lines and their equipment effectiveness"></canvas></div><div id="decision"></div><div id="coach" hidden aria-live="polite"></div><div class="controls">
 <span class="clock" id="clock">06:00</span>
 <button id="play" aria-label="Play or pause the replay">Pause</button>
 <button id="tour" class="on" aria-pressed="true" title="Plays the whole shift in about a minute, slowing down around the cold snap">1-min tour</button>
@@ -410,7 +419,7 @@ function advance(dtMin) {
 }
 
 // ---------- drawing ----------
-let stopAt=null,lastKey='';document.fonts.ready.then(()=>{lastKey=''});function frame(now) {
+let stopAt=null,lastKey='',coach=null;document.fonts.ready.then(()=>{lastKey=''});function frame(now) {
   const dt = Math.max(0,Math.min(0.1, (now - last) / 1000)); last = now;
   if (playing && T) {
     if (tour) { const c = tourChapter(minute); rate = c.rate; if (c.label !== tourLabel) { tourLabel = c.label; el("tourNote").textContent = "Tour: " + c.label; } }
@@ -419,7 +428,7 @@ let stopAt=null,lastKey='';document.fonts.ready.then(()=>{lastKey=''});function 
     const before = Math.floor(minute);
     minute = Math.min(T.meta.minutes - 1, minute + step);
     for (let t = before; t < Math.floor(minute); t++) lanes.forEach(l => { l.binN += misAt(l, t); });
-    if(stopAt!==null&&minute>=stopAt){stopAt=null;playing=false;setPlay();el('tourNote').textContent='Paused at a speed change. Play to continue or skip to the next change.'}
+    if(stopAt!==null&&minute>=stopAt){stopAt=null;playing=false;setPlay();el('tourNote').textContent='Paused at a speed change. Play to continue or skip to the next change.';if(coach){coach.phase='pause';renderCoach()}}
     if (minute >= T.meta.minutes - 1) playing = false, setPlay();
     document.getElementById("scrub").value = Math.floor(minute);
   }
@@ -769,7 +778,7 @@ el('product').textContent=L.toys[T.sku[t][i]]+'  ·  '+(T.co[t][i]?'Changeover':
 {let run=0,toys=0,good=0;for(let k=0;k<=t;k++){run+=T.run[k][i];toys+=T.toys[k][i];good+=T.good[k][i]}
 const A=run/(t+1),P=run?toys/(L.rate*1.1*run):0,Q=toys?good/toys:0,pc=v=>Math.round(v*100)+'%';   // same formula as the five-line panel and toyworks/oee.py
 el('oee').innerHTML='<span class="oeeh">OEE so far</span>'+[['Availability',A,'time running'],['Performance',P,'speed vs 110% nameplate'],['Quality',Q,'toys that pass'],['OEE',A*P*Q,'all three multiplied']].map(([n,v,h])=>'<div'+(n==='OEE'?' class="total"':'')+'>'+n+'<b>'+pc(v)+'</b><small>'+h+'</small></div>').join('')}
-drawThink(t,i);
+drawThink(t,i);if(coach)renderCoach();
 el('rows').innerHTML=[...l.work,l.pal].map(m=>{let j=m.id,st=T.state[t][j];return '<tr><td>'+m.name+'</td><td class="'+(st===2?'bad':'')+'">'+(st===2?'Stopped: '+CAUSES[T.cause[t][j]]:st===1?'Waiting':'Running')+'</td><td>'+T.vib[t][j].toFixed(1)+'</td><td>'+deg(T.temp[t][j])+'</td><td>'+Math.round(T.risk[t][j]*100)+'%</td></tr>'}).join('')
 }
 
@@ -792,33 +801,77 @@ function setup(){
  
  el('runRows').innerHTML=Object.entries(BENCH_BY_SEED).map(([id,[a,b]])=>'<tr class="'+(+id===T.meta.seed?'selected':'')+'"><td>'+id+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>+'+fmt(a-b)+'</td></tr>').join('')
  
- const rail=el('rail'),line=el('line');line.addEventListener('change',()=>{stopAt=null})
+ const rail=el('rail'),line=el('line');line.addEventListener('change',()=>{stopAt=null;endCoach()})
  T.meta.lines.forEach((l,i)=>{
  const b=document.createElement('button');b.innerHTML='<canvas width="110" height="100"></canvas><span>'+l.name+'</span>';b.setAttribute('aria-pressed',i===0)
  b.dataset.short=['Guards','Ducks','Bears','Blocks','Sleds'][i];b.setAttribute('aria-label',l.name);rail.append(b);paintToy(b.children[0].getContext('2d'),i,55,92,0,false,1.85)
  b.onclick=()=>{if(full)el('all').click();line.value=i;previous='';draw()}
  })
- document.addEventListener('click',e=>{if((stopAt!==null||el('tourNote').textContent.startsWith('Paused'))&&e.target.closest('button,input')){stopAt=null;el('tourNote').textContent=''}},true)
- el('scrub').addEventListener('input',()=>{stopAt=null;el('tourNote').textContent=''})
+ document.addEventListener('click',e=>{if(coach&&e.target.closest('button,input')&&!e.target.closest('#coach'))endCoach();if((stopAt!==null||el('tourNote').textContent.startsWith('Paused'))&&e.target.closest('button,input')){stopAt=null;el('tourNote').textContent=''}},true)
+ el('scrub').addEventListener('input',()=>{stopAt=null;el('tourNote').textContent='';endCoach()})
  el('watch').onclick=()=>{
  el('tab-floor').click();if(full)el('all').click()
  const i=+line.value
  const at=T.speed.findIndex((v,t)=>t>T.meta.cold_at&&t%T.decide_every===0&&T.run[t][i]&&v[i]!==T.speed[t-1][i]&&SPEED_STEPS.includes(v[i]))
  if(at<0){el('snap').click();return}
- rate=1;setTour(false);stopAt=at;previewAt(at-8);playing=true;setPlay()
+ rate=0.4;setTour(false);stopAt=at;coach={at,i,phase:'lead',step:0};previewAt(at-8);playing=true;setPlay();renderCoach()
  el('tourNote').textContent='Watch the belt setting. Replay pauses at '+hhmm(at)+'.'
  rail.scrollIntoView({block:'start'})
  }
  el('score').onclick=()=>{el('tab-results').click();document.querySelector('nav').scrollIntoView()}
  el('all').addEventListener('click',()=>{previous='';draw()})
  el('ghostBtn').addEventListener('click',()=>{previous='';draw()})
+ el('coach').onclick=e=>{if(e.target.dataset.coach==='next'&&coach){coach.step=1;renderCoach()}}
  el('decision').onclick=e=>{
  if(!e.target.closest('button'))return
  let i=+line.value
  const changes=T.speed.map((v,t)=>t).filter(t=>t>T.meta.cold_at&&t%T.decide_every===0&&T.run[t][i]&&T.speed[t][i]!==T.speed[t-1][i]&&SPEED_STEPS.includes(T.speed[t][i]))
  const next=changes.find(t=>t>Math.floor(minute))??changes[0]
- if(next!=null){rate=1;setTour(false);playing=false;reset(next);for(minute=next-18;minute<next;minute+=.5)advance(.5);minute=next;setPlay();previous='';draw()}
+ if(next!=null){rate=1;setTour(false);playing=false;coach={at:next,i,phase:'pause',step:0};reset(next);for(minute=next-18;minute<next;minute+=.5)advance(.5);minute=next;setPlay();previous='';draw();renderCoach()}
  }
+}
+// Plain-language callouts for "Watch a decision". Every number is read from the trace.
+let coachHTML='',forecastCheck=null
+function lineForecast(P,li,t,s){const L=T.meta.lines[li],j=SPEED_STEPS.indexOf(s),d=Math.floor(t/(T.decide_every||2));if(j<0)return null;return L.rate*(10*s-lanes[li].work.concat([lanes[li].pal]).reduce((a,m)=>a+P[d][m.id][j],0))}
+function checkForecasts(){
+ // After 10:00 in this recording: forecast at the chosen speed minus good toys recorded over the next 10 minutes, per line and decision
+ const r={a:[],g:[]},N=T.meta.minutes,e=T.decide_every||2
+ for(let t=T.meta.cold_at;t+10<=N;t+=e)for(let li=0;li<T.meta.lines.length;li++){
+  const fa=lineForecast(T.pred_live,li,t,T.speed[t][li]),fg=lineForecast(T.pred_ghost,li,t,T.ghost_speed[t][li])
+  let ga=0,gg=0;for(let k=t;k<t+10;k++){ga+=T.good[k][li];gg+=T.ghost_good[k][li]}
+  if(fa!=null)r.a.push(fa-ga);if(fg!=null)r.g.push(fg-gg)}
+ const m=a=>a.reduce((x,y)=>x+y,0)/a.length,mae=a=>m(a.map(Math.abs))
+ return {ab:m(r.a),gb:m(r.g),am:mae(r.a),gm:mae(r.g)}
+}
+function endCoach(){if(!coach)return;coach=null;if(rate<1)rate=1;renderCoach()}
+function renderCoach(){
+ const box=el('coach'),panel=el('decision')
+ let html='',hl=''
+ if(coach&&!full&&T.pred_live){
+  const {at,i}=coach,L=T.meta.lines[i],pc=x=>+(x*100).toFixed(1)+'%',left=at-minute
+  const step=(n,txt)=>'<small>'+n+'</small><p>'+txt+'</p>'
+  if(coach.phase==='lead'){
+   if(left>5.5)html=step('Watch a decision · 1 of 5','At 10:00 a loading dock opened. Cold air now makes fast belts produce misfits. No sensor measures the cold.')
+   else if(left>3){html=step('Watch a decision · 2 of 5','Every 2 minutes, TabPFN reads all of '+L.name+'’s machine sensors. Card 01 shows one of them as an example. It is not the cause.');hl='1'}
+   else{html=step('Watch a decision · 3 of 5','TabPFN predicts how many good toys each of 5 belt speeds would make in the next 10 minutes. Card 02 is a prediction, not a result.');hl='2'}
+  }else{
+   const s=T.speed[at][i],o=T.speed[at-1][i],fn=lineForecast(T.pred_live,i,at,s),fo=lineForecast(T.pred_live,i,at,o)
+   const gs=T.ghost_speed[at][i],gp=T.ghost_speed[at-1][i],fg=lineForecast(T.pred_ghost,i,at,gs)
+   if(coach.step===0){
+    html=step('Watch a decision · 4 of 5',hhmm(at)+': TabPFN forecasts <b>'+fmt(fn)+' good toys at '+pc(s)+'</b>, against '+fmt(fo)+' if the belt stays at '+pc(o)+'. So the controller moves the belt one step, to '+pc(s)+'.')+'<button data-coach="next">Why it matters　→</button>';hl='23'
+   }else{
+    forecastCheck=forecastCheck||checkForecasts();const B=Object.fromEntries(BENCHMARK.map(([n,v])=>[n,v]))
+    const sameWay=Math.sign(gs-gp)===Math.sign(s-o)
+    html=step('Watch a decision · 5 of 5',sameWay?'The frozen copy forecasts '+fmt(fg)+' good toys at '+pc(gs)+' here too. The two don’t always disagree.':'The same model, still using only its examples from before 10:00, forecasts '+fmt(fg)+' good toys at '+pc(gs)+' for its twin line, so it '+(gs===gp?'stays':'moves')+' there. Adaptive TabPFN forecasts '+fmt(lineForecast(T.pred_live,i,at,gs))+' at that speed. The frozen copy has no examples from the cold yet.')
+     +'<p class="fine">The twin is a separate simulation and its machines differ, so one decision’s results can’t be compared directly.</p>'
+     +'<p class="why">Checked against this recorded shift after 10:00, the adaptive forecasts ran '+fmt(forecastCheck.ab)+' good toys high per line every 10 minutes on average, the frozen ones '+fmt(forecastCheck.gb)+' high. A typical miss was '+fmt(forecastCheck.am)+' for adaptive and '+fmt(forecastCheck.gm)+' for frozen.</p>'
+     +'<p><b>Why TabPFN:</b> it picked up a change nobody measured just from fresh results added to its example table, with no retraining. Across five simulated runs, that made '+fmt(B['Adaptive TabPFN']-B['Frozen TabPFN'])+' more good toys after 10 a.m. than the same model stuck on old examples.</p>'
+     +'<p class="fine">It roughly matched a fixed belt speed ('+fmt(B['Adaptive TabPFN'])+' against '+fmt(B['Fixed speed'])+') and still trailed the hand-tuned rule ('+fmt(B['Hand-tuned rule'])+'). See Results.</p>'
+   }
+  }
+ }
+ if(html!==coachHTML){coachHTML=html;box.innerHTML=html;box.hidden=!html}
+ if(panel.dataset.hl!==hl)panel.dataset.hl=hl
 }
 function explain(t,i,A,ids){
  Array.from(el('rail').children).forEach((b,j)=>b.setAttribute('aria-pressed',!full&&i===j))
