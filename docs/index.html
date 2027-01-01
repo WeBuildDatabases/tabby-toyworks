@@ -2,239 +2,94 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tinsel Ridge Toyworks | Winter Almanac</title>
-
+<title>Tinsel Ridge Toyworks | Too hot to run?</title>
 <style>
-/* design tokens */
-:root{--ivory:#fffef9;--evergreen:#153d34;--evergreen-deep:#123e34;--evergreen-button:#153e34;--cranberry-deep:#982e29;--cranberry:#a23129;--sage:#eaf1ed;--rule:#cdd9d0}
+:root{--ivory:#fffef9;--ever:#153d34;--ever2:#123e34;--cran:#a23129;--cran2:#982e29;--gold:#f3ce87;--sage:#eaf1ed;--rule:#cdd9d0;--sky:#356899}
 @font-face{font-family:Caslon;src:url(fonts/libre-caslon-text-bold.woff2) format("woff2");font-weight:700}
-
 *{box-sizing:border-box}
-body{margin:0;color:var(--evergreen);background:var(--ivory);font:16px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-header{background:var(--evergreen-deep);color:#fffaf1;border-top:5px solid var(--cranberry-deep)}
-header div,main,article>div,footer{width:91%;max-width:1170px;margin:auto}
-header div,nav,.row,.controls,.time{display:flex;align-items:center;gap:12px}
-header div{justify-content:space-between;padding:14px 0}
-header b{font:700 22px Caslon,Georgia}
-header span{color:#ffdc99;font-size:14px}
+body{margin:0;color:var(--ever);background:var(--ivory);font:17px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ever2);color:#fffaf1;border-top:5px solid var(--cran2)}
+.wrap{width:91%;max-width:1170px;margin:auto}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+header b{font:700 22px Caslon,Georgia}header span{color:#ffdc99;font-size:14px}
 article{position:relative;background:#f9f5e8;overflow:hidden}
-article>div{position:relative;padding:35px 0}
+article .wrap{position:relative;padding:38px 0 42px}
 article svg{position:absolute;right:0;bottom:0;height:100%;width:52%}
-h1,h2,h3{font:700 30px/1.14 Caslon,Georgia;margin:9px 0;letter-spacing:-.04em}
-h1{font-size:clamp(34px,3.6vw,56px)}
-article p{font-size:18px;max-width:48%;margin:0}
-small{color:#9f302a;font:700 12px Arial;letter-spacing:1.7px;text-transform:uppercase}
-nav{gap:30px;border-bottom:1px solid var(--rule)}
-button,select{border:1px solid #9fb3aa;background:var(--ivory);border-radius:4px;padding:9px 14px;cursor:pointer;font:600 15px "Segoe UI",Arial;color:inherit;min-height:42px}
+h1,h2,h3{font:700 30px/1.14 Caslon,Georgia;margin:8px 0;letter-spacing:-.03em}
+h1{font-size:clamp(36px,4vw,60px)}
+h3{font-size:22px}
+article p{font-size:19px;max-width:47%;margin:10px 0 0}
+small{color:#9f302a;font:700 12px Arial;letter-spacing:1.6px;text-transform:uppercase}
+button,select{border:1px solid #9fb3aa;background:var(--ivory);border-radius:4px;padding:9px 16px;cursor:pointer;font:600 15px "Segoe UI",Arial;color:inherit;min-height:42px}
 button:hover{background:#edf2e9}
-button.on,#play{background:var(--evergreen-button);color:white;border-color:var(--evergreen-button)}
-nav button,nav button.on{background:none;color:#173d32;border:0;border-bottom:3px solid transparent;border-radius:0;padding:16px 0}
-nav button.on{color:#982925;border-color:#982925}
+button.primary{background:var(--cran);border-color:var(--cran);color:#fff}button.primary:hover{background:#84251c}
+button.on{background:var(--ever);color:#fff;border-color:var(--ever)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d68c29;outline-offset:3px}
-section{padding:24px 0}
-#snap{background:var(--cranberry);border-color:var(--cranberry);color:white}
-#snap:hover{background:#84251c}
-.controls{flex-wrap:wrap;gap:8px}
-.clock{font:bold 24px Consolas,monospace;letter-spacing:-1px;margin-right:6px}
-.time{margin:14px 0 24px;font-size:14px}
-#scrub{min-width:0;flex:1;accent-color:var(--cranberry);cursor:pointer}
-#ghostBtn{margin-left:auto}
-.band{background:var(--sage);padding:16px 22px;display:flex;justify-content:space-between;gap:24px;align-items:center;border-top:2px solid #24644d}
-.band strong{font:700 23px Caslon,Georgia}
-.band p,p{margin:6px 0}
-.stats{display:flex;gap:30px}
-.stats div{white-space:nowrap;font-size:14px}
-.stats b{display:block;font:700 24px Caslon,Georgia}
-.row{justify-content:space-between;flex-wrap:wrap;margin:18px 0 10px}
-.muted,footer,#note{color:#506862;font-size:14px}
-.scroll{overflow:auto}
+button:disabled{opacity:.45;cursor:default}
+.hero-cta{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+section{padding:34px 0;border-top:1px solid var(--rule)}
 canvas{width:100%;display:block}
-#focus{min-width:830px;background:#f3eddf}
-#c{min-width:1100px}
-.comparison{border-left:4px solid #ae3427;padding:10px 18px;margin:20px 0;background:#faf4e8}
-footer,details{padding:18px 0;border-top:1px solid #ccd8cf}
-summary{cursor:pointer;font-weight:bold}
-a{color:inherit;text-underline-offset:3px}
-footer a{display:inline-block;margin-right:18px}
-table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}
-th,td{padding:10px 8px;border-bottom:1px solid #dae1da}
-th:first-child,td:first-child{text-align:left}
-th{font-weight:600}
-.read{max-width:880px;margin:auto}
-.read p{max-width:72ch;margin:14px 0}
-.read h3{font-size:23px;margin-top:28px}
-.read li{margin:16px 0}
-.bar{display:grid;grid-template-columns:215px 1fr 65px;align-items:center;gap:15px;margin:20px 0}
-.bar i{display:block;background:#79938b;height:16px}
-.bar div{background:#eef1eb}
-.bar b{text-align:right}
-.bar.feature i{background:#9c3028}
-.bar.leader i{background:#174c40}
-#machines{margin-top:18px}
-#machines td{white-space:nowrap}
-.bad{color:var(--cranberry)}
-#all{margin-left:4px}
-#note{padding:12px 0}
-.onlyPhone{display:none}
-[hidden]{display:none!important}
-.think{padding:14px 4px 4px;border-bottom:1px solid var(--rule)}
-.think canvas{max-width:560px}
-.think p{margin:4px 0 8px}
-#tourNote{font-size:14px;margin-left:6px}
-.oee{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:flex-end;padding:14px 4px 4px;border-bottom:1px solid var(--rule)}
-.oeeh{font-weight:600;width:100%;font-size:15px}
-.oee div{font-size:14px;white-space:nowrap}
-.oee b{display:block;font:700 26px Caslon,Georgia}
-.oee small{display:block;color:#506862;font:13px "Segoe UI",Arial;letter-spacing:0;text-transform:none}
-.oee .total b{color:var(--cranberry)}
-.thnote{display:block;font-weight:400;font-size:12px}
-
-@media(max-width:900px){
-  .band{display:block}
-.stats{margin-top:14px;gap:18px;flex-wrap:wrap}
-#ghostBtn{margin-left:0}
-article p{font-size:15px}
-article svg{width:48%}
-header b{font-size:19px}
-}
-
-@media(max-width:700px){
-  article>div{padding:15px 0 26vw}
-article svg{height:26vw;width:100%}
-article p{max-width:100%}
-h1{font-size:clamp(26px,7.3vw,39px)}
-h2{font-size:25px}
-nav{justify-content:space-between;gap:4px}
-nav button{font-size:14px}
-header span{font-size:11px}
-header b{font-size:16px}
-button,select{font-size:14px;padding:8px}
-section{padding:16px 0}
-.band{padding:14px}
-.band strong,.stats b{font-size:19px}
-.stats div{font-size:12px}
-.stats{gap:14px}
-.clock{font-size:20px}
-#snap,#ghostBtn{flex:auto}
-.time{margin:8px 0 14px}
-.onlyPhone{display:block}
-.bar{grid-template-columns:1fr auto;gap:5px}
-.bar div{grid-row:2;grid-column:1/-1}
-td,th{font-size:13px}
-.row{gap:6px}
-.controls{gap:6px}
-}
-
-#focus{min-width:950px}
-#c{min-width:1480px}
-#machines td,#machines th{font-size:16px;padding:12px 9px}
-#machines th{color:#37584f;background:#f0f4ef}
-.muted,footer,#note{font-size:15px;color:#405a53}
-.band p{line-height:1.5}
-#product{font-weight:600}
-.stats div{font-size:15px}
-.desk{color:inherit}
-
-@media(max-width:700px){
-  .stats div{font-size:13px}
-#machines td,#machines th{font-size:14px;padding:10px 6px}
-#product,.muted,#note{font-size:14px}
-}
-header{background:#102f30;border:0;border-bottom:1px solid #ffffff2b}
-header div{padding:15px 0}header b{font-size:19px}header span{color:#ffdf9d}
-article{background:#102f30;color:#fff9e8}article svg{width:57%;height:100%;right:0;bottom:0;position:absolute;display:block}
-article>div{padding:26px 0 30px}article small{color:#f7cd87}article p{color:#f4f5eb;font-size:17px;line-height:1.45;max-width:min(44%,490px)}
-article h1{font-size:clamp(39px,4vw,61px);line-height:1.06;margin:12px 0}
-article button{margin-top:19px;padding:12px 17px;background:#b33228;border:1px solid #dd6953;color:white}
-article #score{background:transparent;border-color:transparent;color:#ffdf9d}
-article button:hover,article #score:hover{background:#fff4da;color:#102f30}
-main{padding-top:0}nav{margin:0;gap:32px}nav button{padding:16px 0;font-size:16px}
-#rail{display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px;scroll-margin:10px}
-#rail button{display:flex;justify-content:center;gap:8px;align-items:center;padding:7px 3px;border:0;border-bottom:2px solid #c4d1c7;border-radius:0;font-size:15px}
-#rail button[aria-pressed=true]{background:#f6eedc;border-color:#a43028;color:#85251f}
-#rail canvas{width:43px;height:40px;min-width:0;background:transparent}
-#rail button:hover{background:#edece3;color:#143d35}
-#line{display:none}.row{margin:8px 0;flex-direction:row-reverse}#all{padding:5px 11px;font-size:14px}
-#decision:not([hidden]){display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;background:#123b36;padding:16px 24px;color:white;gap:10px}
-#decision small,#decision strong,#decision span{display:block}#decision small{color:#f3ce87;font-size:11px}
-#decision strong{font:700 22px Georgia;margin:3px 0}#decision span{font-size:14px;color:#eff6ed}
-#decision button{color:#fffbe9;border-color:#91a79c;background:transparent}#decision button:hover{background:#276153}
-.controls{margin:14px 0 5px}.controls button{padding:7px 12px}#tourNote{order:9;flex-basis:100%;font-size:14px}
-.time{margin:8px 0 16px}.band{border:0;background:#f5efe1}.read{max-width:860px;margin:32px auto}
-#focus{min-width:850px}#belt{border-radius:0}.think{margin:20px 0}
-@media(max-width:970px){#rail button{flex-direction:column;font-size:13px}#decision:not([hidden]){grid-template-columns:repeat(3,1fr)}#decision button{grid-column:1/-1}article svg{width:53%}article p{max-width:49%}}
-@media(max-width:720px){header b{font-size:16px}header span{font-size:10px;max-width:90px;text-align:right}
-article{padding:0 0 143px}article svg{width:100%;height:155px;mask-image:linear-gradient(transparent,#000 22%)}article>div{padding:18px 0 6px}article p{max-width:100%;font-size:15px}article h1{font-size:36px}article button{padding:10px;font-size:14px;margin-top:12px}
-nav{gap:16px;justify-content:space-between}nav button{font-size:14px;padding:12px 0}
-#rail button{font-size:11px;line-height:1.25;gap:3px;min-width:0;overflow-wrap:anywhere}#rail button span{display:none}#rail button:after{content:attr(data-short)}
-#rail canvas{width:40px;height:37px}#decision:not([hidden]){padding:12px;grid-template-columns:1fr 1fr}#decision div:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff40;padding-bottom:8px}#decision strong{font-size:17px}#decision small{font-size:10px;letter-spacing:.7px}#decision span{font-size:13px}.row{justify-content:space-between;flex-direction:column-reverse;align-items:start}#product{font-size:13px}.controls button{font-size:13px;padding:8px}#rail{margin-top:8px}
-}
-.info{display:contents}#decision .info:first-child{padding:0;border:none}#runs table{min-width:320px}#runs td,#runs th{text-align:right;padding:9px;font-size:14px}#runs tr.selected{background:#f7efd9}#runs td:last-child{font-weight:bold;color:#165144}.pace{font-size:14px;color:#385850}.pitch{margin:30px 0;padding:20px 0;border-block:1px solid #b4c7ba}.pitch p{max-width:80ch}.pitch h2{font-size:clamp(23px,3vw,32px)}@media(max-width:500px){article button{padding:10px 7px;font-size:13px}}body{background:#fffdf7}
-article p{max-width:min(43%,470px);text-wrap:pretty}
-article button{min-height:44px}article #watch{background:#ab3027;border-color:#d46851;padding-inline:21px}article #watch:hover{background:#93241d;color:#fff}
-button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #cd8120;outline-offset:3px}
-#rail button{padding-block:10px}#rail button[aria-pressed=true]{box-shadow:inset 0 -1px #a43028}
-#product{font-weight:500}#all{border:0;text-decoration:underline;text-underline-offset:4px;background:transparent;color:#225249}
-#decision{font-variant-numeric:tabular-nums}#decision .info>div{padding:0 12px;border-left:1px solid #ffffff38}
-#decision .info>div:first-child{border:0;padding-left:0}
-#decision button{color:#ffe1a8;border-color:#f2d09c99}
-.controls{margin:16px 0 4px;gap:7px}
-.controls .clock{font:700 24px Georgia;padding-right:10px}
-.controls button{min-height:38px;font-size:14px}
-.controls #play{min-width:76px}
-#ghostBtn{margin-left:auto}
-#tourNote:not(:empty){font-size:14px;line-height:1.5;color:#823026;font-weight:600}
-#tourNote:empty{display:none}
-.time{margin:6px 0 40px}
-.track{flex:1;position:relative;display:flex;align-items:center}
-.track #scrub{width:100%;margin:0;cursor:pointer}
-.track #freeze{position:absolute;left:calc(25% + 4px);top:100%;transform:translateX(-50%);padding:6px 0;border:0;color:#942c24;background:none;font-size:13px;white-space:nowrap}
-#freeze:hover{text-decoration:underline}
-#freeze:before{content:'';position:absolute;left:50%;height:6px;width:2px;background:#942c24;top:0}
-.pace{font-size:13px;color:#425e54;margin:6px 0}
-.band{border-left:4px solid #b18b4e}.pitch{padding:25px 0 12px;border:0;margin:12px 0 24px}.pitch p{max-width:76ch;line-height:1.65}
-.read h2{font-size:clamp(27px,3.3vw,43px);text-wrap:balance}
-.read p,.read li{line-height:1.65}
-@media(max-width:970px){#decision .info>div{padding:0 5px}#decision strong{font-size:18px}}
-@media(max-width:720px){
- article p{max-width:100%}article #watch{padding-inline:13px}article #score{margin-left:5px}
- article>div{padding-bottom:10px}header span{font-size:11px}
- #rail button{padding-block:6px}#rail{margin-top:4px}
- .row{flex-direction:row-reverse;align-items:center;flex-wrap:nowrap;margin:4px 0}
- #all{white-space:nowrap;padding:8px 0;font-size:13px}
- #product{font-size:12px}.onlyPhone{font-size:12px;color:#44665c;margin-bottom:5px}
- #decision:not([hidden]){gap:9px;padding:12px}
- #decision .info>div{border:0;padding:0;align-self:start}
- #decision .info>div:first-child{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:0 0 7px;border-bottom:1px solid #ffffff40}
- #decision .info>div:first-child small{display:none}
- #decision .info>div:first-child strong{font:600 14px "Segoe UI",Arial}
- #decision button{min-height:39px}
- .controls{display:grid;grid-template-columns:1.3fr 1.3fr repeat(3,1fr);gap:5px;margin-top:10px}
- .controls .clock{font-size:19px;padding:0}.controls button{padding:6px 2px;font-size:13px}
- #play{grid-column:2}.controls #play{min-width:0}
- #tour{grid-column:1/3;grid-row:2}
- #snap{grid-column:3;grid-row:2;font-size:12px}
- #ghostBtn{grid-column:4/6;grid-row:2;width:100%}
- #tourNote{grid-column:1/-1}
- .pace{font-size:12px}.track #freeze{font-size:12px}
-}
-@media(max-width:720px){#decision .info>div:first-child strong:before{content:"01　";color:#f3ce87;font-size:11px} .controls{grid-template-columns:1.1fr 1.1fr 1.3fr 1fr 1fr}}@media(max-width:720px){#decision .info>div:first-child strong:before{content:"01　";color:#f3ce87;font-size:11px} .controls{grid-template-columns:1.1fr 1.1fr 1.3fr 1fr 1fr}}#coach{background:#fbf3df;border-left:4px solid #a23129;padding:14px 22px 16px;color:#153d34;display:grid;gap:6px}
-#coach[hidden]{display:none}
-#coach small{font:600 11px/1.2 "Segoe UI",Arial;letter-spacing:.12em;text-transform:uppercase;color:#a23129}
-#coach p{margin:0;font-size:17px;line-height:1.45;max-width:62em}
-#coach p.fine{font-size:13px;color:#4b625b}
-#coach .why{border-top:1px solid #e3d6b8;padding-top:8px;margin-top:4px}
-#coach button{justify-self:start;margin-top:4px}
-#decision[data-hl="1"] .info>div:nth-child(1),#decision[data-hl="2"] .info>div:nth-child(2),#decision[data-hl="23"] .info>div:nth-child(2),#decision[data-hl="23"] .info>div:nth-child(3){box-shadow:inset 0 -3px 0 #f3ce87}
-@media(max-width:600px){#coach{padding:12px 14px}#coach p{font-size:15px}}
+.stagebox{position:relative;background:#f3eddf;border-radius:6px;overflow:hidden}
+#stage,#floor{aspect-ratio:1200/560}
+.bars{margin-bottom:22px}
+.caption{display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:start;background:var(--ever);color:#fffaf1;padding:20px 26px;border-radius:0 0 6px 6px}
+.caption small{color:var(--gold)}
+.caption h3{color:#fff;margin:4px 0 6px}
+.caption p{margin:0 0 6px;font-size:18px;max-width:46em}
+#mini{width:100%;max-width:760px;margin:8px 0;background:#1b4a3f;border-radius:4px}
+.bars em{font-style:normal;font-size:13px;color:#6b7f78}
+.caption .fine{font-size:14px;color:#cfe0d8}
+.caption .nav{display:flex;gap:8px;align-self:end}
+.caption button{background:transparent;color:#fffaf1;border-color:#8fb0a3}
+.caption button.primary{background:var(--cran);border-color:var(--cran)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.choices button{background:#fffaf1;color:var(--ever)}
+.choices button.picked{outline:3px solid var(--gold)}
+.reveal{margin:10px 0 4px;border-collapse:collapse;font-size:15px;background:#1b4a3f;min-width:min(560px,100%)}
+.reveal th,.reveal td{padding:6px 12px;text-align:right;border-bottom:1px solid #2c5e51}
+.reveal th:first-child,.reveal td:first-child{text-align:left}
+.reveal caption{text-align:left;font-size:13px;color:#cfe0d8;padding:0 0 4px;caption-side:top}
+.reveal tr.chosen td{color:var(--gold);font-weight:700}
+.reveal tr.mine td:first-child::after{content:"  ← your pick";color:#fff;font-weight:400}
+.card{background:#fffaf1;border:2px solid var(--cran);border-width:2px 0;padding:14px 22px;font-size:16px}
+.card[hidden]{display:none}
+.card.ok{border-color:#2f7d62}.card.ok b.t{color:#24644d}
+.card b.t{display:block;font:700 21px Caslon,Georgia;color:var(--cran);margin-bottom:6px}
+.card dl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;margin:0}.card dl div{display:block}
+.card dt{font:700 11px Arial;letter-spacing:1.2px;text-transform:uppercase;color:#6b7f78;padding-top:4px}
+.card dd{margin:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.bar .clock{font:700 26px Caslon,Georgia;min-width:70px}
+.bar .grow{flex:1}
+#scrub{width:100%;accent-color:var(--cran)}
+.events{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.events button{min-height:32px;padding:4px 10px;font-size:13px;border-color:#d9b9b5;color:var(--cran)}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.score div{background:var(--sage);padding:12px 14px;border-radius:5px}
+.score b{display:block;font:700 26px Caslon,Georgia}
+.score .me{background:#f7e9d4}
+.score span{font-size:14px;color:#506862}
+.bars .row{display:grid;grid-template-columns:190px 1fr 90px;gap:12px;align-items:center;margin:8px 0}
+.bars i{display:block;height:20px;background:#9fb9ad;border-radius:2px}
+.bars .feature i{background:var(--cran)}.bars .lead i{background:var(--ever)}
+.bars b{text-align:right}
+table.data{border-collapse:collapse;font-size:15px;margin:10px 0}
+table.data th,table.data td{padding:6px 12px;border-bottom:1px solid var(--rule);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+.read p,.read li{max-width:46em}
+.muted{color:#506862;font-size:14px}
+footer{padding:30px 0;color:#506862;font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:820px){.card dl{grid-template-columns:1fr}article svg{position:relative;width:100%;height:210px}article p{max-width:none}.caption{grid-template-columns:1fr}.score{grid-template-columns:1fr 1fr}.card{font-size:15px}.bars .row{grid-template-columns:120px 1fr 70px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
-<header><div><b>✳　Tinsel Ridge Toyworks</b><span>Give Tabby Limbs　 /　 2026</span></div></header><article><svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-<linearGradient id="night" x2="0" y2="1"><stop stop-color="#163e46"/><stop offset=".65" stop-color="#83a6ac"/><stop offset="1" stop-color="#efcea4"/></linearGradient>
-<linearGradient id="fog"><stop stop-color="#102f30"/><stop offset=".38" stop-color="#102f30" stop-opacity="0"/></linearGradient>
-<g id="fir"><path fill="#133936" d="M0 -125L-15 -79 -8 -83 -23 -52 -13 -57 -33 -24 -22 -29 -39 0 0 -6 39 0 23 -30 34 -24 14 -59 24 -52 8 -84 15 -79Z"/><path fill="#dae8dc" d="M0 -125l-14 43 13 -18 14 16ZM-9 -82l-13 29 22 -17 20 13 -19 -26 -3 10ZM-17 -53l-15 28 27 -20 30 11 -24 -21 -10 11Z"/></g>
+<header><div class="wrap"><b>✳　Tinsel Ridge Toyworks</b><span>Give Tabby Limbs　/　2027</span></div></header>
+<article><svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="night" x2="0" y2="1"><stop stop-color="#e9874a"/><stop offset=".6" stop-color="#f4bf7c"/><stop offset="1" stop-color="#fbe4bd"/></linearGradient>
+<linearGradient id="fog"><stop stop-color="#f9f5e8"/><stop offset=".38" stop-color="#f9f5e8" stop-opacity="0"/></linearGradient>
+<g id="fir"><path fill="#133936" d="M0 -125L-15 -79 -8 -83 -23 -52 -13 -57 -33 -24 -22 -29 -39 0 0 -6 39 0 23 -30 34 -24 14 -59 24 -52 8 -84 15 -79Z"/><path fill="#4b7a5c" d="M0 -125l-14 43 13 -18 14 16ZM-9 -82l-13 29 22 -17 20 13 -19 -26 -3 10ZM-17 -53l-15 28 27 -20 30 11 -24 -21 -10 11Z"/></g>
 <g id="win"><rect width="21" height="31" fill="#ffcf72" stroke="#592d25" stroke-width="3"/><path stroke="#7d3928" stroke-width="2" d="M10 0V30M0 14H21"/><path stroke="#fff5d7" stroke-width="4" d="M-3 32H24"/></g></defs>
-<rect width="800" height="330" fill="url(#night)"/><circle cx="318" cy="80" r="42" fill="#ffe4aa"/>
-<path fill="#49737b" d="M0 192L228 91 329 149 489 68 575 112 724 58 820 138V320H0Z"/><path fill="#aec5c3" d="M412 107l77 -39 86 44 -77 -25 -21 11 7 -13Z"/>
+<rect width="800" height="330" fill="url(#night)"/><circle cx="318" cy="80" r="62" fill="#ffd27a" opacity=".45"/><circle cx="318" cy="80" r="44" fill="#fff3cf"/>
+<path fill="#b57a52" d="M0 192L228 91 329 149 489 68 575 112 724 58 820 138V320H0Z"/><path fill="#d9a878" d="M412 107l77 -39 86 44 -77 -25 -21 11 7 -13Z"/>
 <use href="#fir" transform="translate(0 221.00626109540755) scale(0.48919670249647307)"/><use href="#fir" transform="translate(16 225.48425775602658) scale(0.7276701529906924)"/><use href="#fir" transform="translate(32 222.21378992973538) scale(0.3859139208744345)"/><use href="#fir" transform="translate(48 233.6356929715889) scale(0.7515721792909653)"/><use href="#fir" transform="translate(64 239.43712466928974) scale(0.8466880617543067)"/><use href="#fir" transform="translate(80 227.80166199188756) scale(0.6993751921490184)"/><use href="#fir" transform="translate(96 235.77227688989242) scale(0.4367168438081708)"/><use href="#fir" transform="translate(112 238.76930803562016) scale(0.8672071552298531)"/><use href="#fir" transform="translate(128 232.91950726179383) scale(0.5081343989659262)"/><use href="#fir" transform="translate(144 227.73252060391593) scale(0.45336531630291854)"/><use href="#fir" transform="translate(160 229.9887795662455) scale(0.8806306657232952)"/><use href="#fir" transform="translate(176 242.18131428546334) scale(0.7772235939580591)"/><use href="#fir" transform="translate(192 222.9335124068584) scale(0.8219776502062929)"/><use href="#fir" transform="translate(208 244.57191260604742) scale(0.8544574647173085)"/><use href="#fir" transform="translate(224 228.79948548078514) scale(0.6059305013359666)"/><use href="#fir" transform="translate(240 224.25666439172656) scale(0.5815720076668411)"/><use href="#fir" transform="translate(256 230.96239493133612) scale(0.6471208637089565)"/><use href="#fir" transform="translate(272 234.86550766828725) scale(0.6392825704425492)"/><use href="#fir" transform="translate(288 227.11085431003517) scale(0.487119130727192)"/><use href="#fir" transform="translate(304 238.82990842723748) scale(0.7348271062422205)"/><use href="#fir" transform="translate(320 243.63110848033386) scale(0.6077206710144973)"/><use href="#fir" transform="translate(336 224.12832062045499) scale(0.43726722693758424)"/><use href="#fir" transform="translate(352 242.2148598028416) scale(0.5487336097221046)"/><use href="#fir" transform="translate(368 226.30777448104126) scale(0.5409203383505439)"/><use href="#fir" transform="translate(384 239.1679734113477) scale(0.8747341402257951)"/><use href="#fir" transform="translate(400 234.19582230094625) scale(0.529082404876399)"/><use href="#fir" transform="translate(416 236.21954694307388) scale(0.7889796337515487)"/><use href="#fir" transform="translate(432 233.41198344501294) scale(0.5498975107806723)"/><use href="#fir" transform="translate(448 235.2139064097842) scale(0.7522505965501771)"/><use href="#fir" transform="translate(464 223.36648131504955) scale(0.8609098255766602)"/><use href="#fir" transform="translate(480 244.72247386897098) scale(0.4563136422232788)"/><use href="#fir" transform="translate(496 234.03357091407923) scale(0.4891175997660578)"/><use href="#fir" transform="translate(512 235.31368961432656) scale(0.7941994989205615)"/><use href="#fir" transform="translate(528 233.91560577830094) scale(0.8432608444433477)"/><use href="#fir" transform="translate(544 229.21139996788065) scale(0.5660849074663523)"/><use href="#fir" transform="translate(560 221.5656758325946) scale(0.5316998557137325)"/><use href="#fir" transform="translate(576 242.66544023047456) scale(0.5060006531483962)"/><use href="#fir" transform="translate(592 244.7979149556709) scale(0.822255863202622)"/><use href="#fir" transform="translate(608 223.7839630622342) scale(0.6898706141940182)"/><use href="#fir" transform="translate(624 230.21140974816467) scale(0.7122382030308889)"/><use href="#fir" transform="translate(640 233.25384020351518) scale(0.388462929784303)"/><use href="#fir" transform="translate(656 233.69416101867992) scale(0.3980905154513151)"/><use href="#fir" transform="translate(672 240.5977054045525) scale(0.456648580000805)"/><use href="#fir" transform="translate(688 234.97961144753714) scale(0.4912238146358746)"/><use href="#fir" transform="translate(704 245.56630319336722) scale(0.6039985268290614)"/><use href="#fir" transform="translate(720 232.5559027467649) scale(0.7916722835037728)"/><use href="#fir" transform="translate(736 226.81219842695268) scale(0.5991268205906389)"/><use href="#fir" transform="translate(752 243.89086602297186) scale(0.4189190609969287)"/><use href="#fir" transform="translate(768 225.66461644026666) scale(0.8559536358590487)"/><use href="#fir" transform="translate(784 236.45381779570775) scale(0.5317401261903533)"/><use href="#fir" transform="translate(800 225.8431804542631) scale(0.8789114539122261)"/><use href="#fir" transform="translate(816 225.76989719540342) scale(0.7428081281624306)"/><path fill="#cadcd9" d="M0 219Q320 177 800 228V330H0Z"/>
 <g transform="translate(286 134)"><path stroke="#fff8df" opacity=".35" stroke-width="14" fill="none" d="M241 -60Q241 -79 277 -81T345 -126"/><path fill="#963a29" d="M230 -63h23V23H230z"/><path stroke="#fff9e8" stroke-width="7" d="M226 -62h31"/>
 <path fill="#a73e2b" d="M0 26H349V111H0Z"/><path fill="#255050" d="M-17 38L26 -16H311L365 38Z"/><path fill="#f8f4df" d="M-17 30L23 -23H313L365 30Z"/>
@@ -245,310 +100,50 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <circle cx="4" cy="45" r="1.8" fill="#ffe298"/><circle cx="14" cy="45" r="1.8" fill="#ffe298"/><circle cx="24" cy="45" r="1.8" fill="#ffe298"/><circle cx="34" cy="45" r="1.8" fill="#ffe298"/><circle cx="44" cy="45" r="1.8" fill="#ffe298"/><circle cx="54" cy="45" r="1.8" fill="#ffe298"/><circle cx="64" cy="45" r="1.8" fill="#ffe298"/><circle cx="74" cy="45" r="1.8" fill="#ffe298"/><circle cx="84" cy="45" r="1.8" fill="#ffe298"/><circle cx="94" cy="45" r="1.8" fill="#ffe298"/><circle cx="104" cy="45" r="1.8" fill="#ffe298"/><circle cx="114" cy="45" r="1.8" fill="#ffe298"/><circle cx="124" cy="45" r="1.8" fill="#ffe298"/><circle cx="134" cy="45" r="1.8" fill="#ffe298"/><circle cx="144" cy="45" r="1.8" fill="#ffe298"/><circle cx="154" cy="45" r="1.8" fill="#ffe298"/><circle cx="164" cy="45" r="1.8" fill="#ffe298"/><circle cx="174" cy="45" r="1.8" fill="#ffe298"/><circle cx="184" cy="45" r="1.8" fill="#ffe298"/><circle cx="194" cy="45" r="1.8" fill="#ffe298"/><circle cx="204" cy="45" r="1.8" fill="#ffe298"/><circle cx="214" cy="45" r="1.8" fill="#ffe298"/><circle cx="224" cy="45" r="1.8" fill="#ffe298"/><circle cx="234" cy="45" r="1.8" fill="#ffe298"/><circle cx="244" cy="45" r="1.8" fill="#ffe298"/><circle cx="254" cy="45" r="1.8" fill="#ffe298"/><circle cx="264" cy="45" r="1.8" fill="#ffe298"/><circle cx="274" cy="45" r="1.8" fill="#ffe298"/><circle cx="284" cy="45" r="1.8" fill="#ffe298"/><circle cx="294" cy="45" r="1.8" fill="#ffe298"/><circle cx="304" cy="45" r="1.8" fill="#ffe298"/><circle cx="314" cy="45" r="1.8" fill="#ffe298"/><circle cx="324" cy="45" r="1.8" fill="#ffe298"/><circle cx="334" cy="45" r="1.8" fill="#ffe298"/></g>
 <path fill="#e7eee7" d="M0 282Q355 215 800 254V330H0Z"/><path fill="#9bbcc1" d="M429 240Q546 258 414 274T428 330H641Q356 306 500 277T463 240Z"/><use href="#fir" transform="translate(140 287.9759816652983) scale(0.8135040784759932)"/><use href="#fir" transform="translate(156 281.92458160311196) scale(0.6300217092898776)"/><use href="#fir" transform="translate(172 267.5598729157633) scale(1.3270637713196052)"/><use href="#fir" transform="translate(188 279.28860796815184) scale(1.322384566719357)"/><use href="#fir" transform="translate(204 283.6670785973161) scale(0.9778075348552353)"/><use href="#fir" transform="translate(220 289.8794330749099) scale(1.3223087283490733)"/><use href="#fir" transform="translate(236 267.81401804080883) scale(1.215277810483369)"/><use href="#fir" transform="translate(252 286.7679741660915) scale(0.7204644564052414)"/><use href="#fir" transform="translate(268 287.7922693233901) scale(1.198720168384593)"/><use href="#fir" transform="translate(620 284.3996807646005) scale(1.0275321141269673)"/><use href="#fir" transform="translate(636 303.50103264558174) scale(1.4935115111472603)"/><use href="#fir" transform="translate(652 282.31783950995555) scale(1.4556886679635797)"/><use href="#fir" transform="translate(668 301.71672705594295) scale(0.9294904727323402)"/><use href="#fir" transform="translate(684 291.59252971671174) scale(1.6481955099865773)"/><use href="#fir" transform="translate(700 302.26804765698876) scale(1.584140417202907)"/><use href="#fir" transform="translate(716 290.651762971958) scale(1.1803550037068105)"/><use href="#fir" transform="translate(732 306.7928259893287) scale(1.5004772280228684)"/><use href="#fir" transform="translate(748 301.7492985379646) scale(0.8245895249022122)"/><use href="#fir" transform="translate(764 304.0868880264866) scale(1.3495440953152924)"/><use href="#fir" transform="translate(780 301.91691088532883) scale(1.5206669886576323)"/><use href="#fir" transform="translate(796 293.64407766733507) scale(0.8471448799512092)"/><use href="#fir" transform="translate(812 295.4558171562179) scale(0.8432929378181198)"/>
 <path fill="#547c81" d="M0 256Q254 269 402 330H0ZM800 259Q659 275 569 330H800Z"/><use href="#fir" transform="translate(700 350.70112522398176) scale(2.1566463023734497)"/><use href="#fir" transform="translate(716 370.224422925722) scale(2.3478694268958034)"/><use href="#fir" transform="translate(732 349.8246448360498) scale(1.7818793921414202)"/><use href="#fir" transform="translate(748 354.3997391161508) scale(1.3831162891039237)"/><use href="#fir" transform="translate(764 350.36972707760043) scale(2.480586777567206)"/><use href="#fir" transform="translate(780 371.30722070546227) scale(2.259403954338936)"/><use href="#fir" transform="translate(796 372.27340664261646) scale(1.5534756091718915)"/><use href="#fir" transform="translate(812 360.45133576889117) scale(1.9562567078630704)"/><use href="#fir" transform="translate(80 373.7001451061574) scale(1.924262360960367)"/><use href="#fir" transform="translate(96 367.19793043527653) scale(1.5536076332692093)"/><use href="#fir" transform="translate(112 358.98942407499504) scale(1.0560205652173704)"/><use href="#fir" transform="translate(128 355.95082517385055) scale(1.3088974515017575)"/><use href="#fir" transform="translate(144 374.73890395916015) scale(1.128424397031043)"/><use href="#fir" transform="translate(160 357.85085209871215) scale(1.7290187066556042)"/><use href="#fir" transform="translate(176 353.4458908487325) scale(1.2881997430642134)"/><use href="#fir" transform="translate(192 352.5225350048964) scale(1.583799710070621)"/>
-<circle cx="147" cy="156" r="1.7" fill="white" opacity=".76"/><circle cx="650" cy="281" r="1.7" fill="white" opacity=".76"/><circle cx="597" cy="28" r="0.4" fill="white" opacity=".76"/><circle cx="438" cy="26" r="0.7" fill="white" opacity=".76"/><circle cx="170" cy="53" r="0.7" fill="white" opacity=".76"/><circle cx="633" cy="146" r="0.8" fill="white" opacity=".76"/><circle cx="46" cy="128" r="0.5" fill="white" opacity=".76"/><circle cx="376" cy="194" r="1.2" fill="white" opacity=".76"/><circle cx="192" cy="85" r="0.7" fill="white" opacity=".76"/><circle cx="369" cy="102" r="0.8" fill="white" opacity=".76"/><circle cx="363" cy="16" r="0.5" fill="white" opacity=".76"/><circle cx="281" cy="269" r="1.8" fill="white" opacity=".76"/><circle cx="498" cy="201" r="1.5" fill="white" opacity=".76"/><circle cx="488" cy="116" r="1.6" fill="white" opacity=".76"/><circle cx="661" cy="28" r="1.6" fill="white" opacity=".76"/><circle cx="516" cy="120" r="1.6" fill="white" opacity=".76"/><circle cx="308" cy="109" r="1.5" fill="white" opacity=".76"/><circle cx="384" cy="134" r="1.1" fill="white" opacity=".76"/><circle cx="328" cy="217" r="1.7" fill="white" opacity=".76"/><circle cx="218" cy="34" r="1.1" fill="white" opacity=".76"/><circle cx="166" cy="23" r="1.8" fill="white" opacity=".76"/><circle cx="650" cy="226" r="1.6" fill="white" opacity=".76"/><circle cx="777" cy="302" r="0.7" fill="white" opacity=".76"/><circle cx="578" cy="6" r="0.4" fill="white" opacity=".76"/><circle cx="597" cy="90" r="0.7" fill="white" opacity=".76"/><circle cx="293" cy="277" r="1.6" fill="white" opacity=".76"/><circle cx="454" cy="252" r="1.4" fill="white" opacity=".76"/><circle cx="414" cy="8" r="1.3" fill="white" opacity=".76"/><circle cx="358" cy="48" r="1.7" fill="white" opacity=".76"/><circle cx="666" cy="196" r="1.1" fill="white" opacity=".76"/><circle cx="375" cy="106" r="1.1" fill="white" opacity=".76"/><circle cx="491" cy="49" r="0.5" fill="white" opacity=".76"/><circle cx="687" cy="27" r="1.2" fill="white" opacity=".76"/><circle cx="23" cy="68" r="0.9" fill="white" opacity=".76"/><circle cx="110" cy="152" r="1.6" fill="white" opacity=".76"/><circle cx="184" cy="120" r="1.5" fill="white" opacity=".76"/><circle cx="185" cy="217" r="1.2" fill="white" opacity=".76"/><circle cx="37" cy="202" r="0.7" fill="white" opacity=".76"/><circle cx="380" cy="83" r="0.4" fill="white" opacity=".76"/><circle cx="248" cy="89" r="1.0" fill="white" opacity=".76"/><circle cx="223" cy="31" r="1.0" fill="white" opacity=".76"/><circle cx="215" cy="266" r="0.6" fill="white" opacity=".76"/><circle cx="211" cy="66" r="1.0" fill="white" opacity=".76"/><circle cx="606" cy="132" r="1.7" fill="white" opacity=".76"/><circle cx="580" cy="269" r="1.2" fill="white" opacity=".76"/><circle cx="396" cy="190" r="0.7" fill="white" opacity=".76"/><circle cx="424" cy="173" r="0.4" fill="white" opacity=".76"/><circle cx="654" cy="213" r="0.6" fill="white" opacity=".76"/><circle cx="264" cy="301" r="1.8" fill="white" opacity=".76"/><circle cx="655" cy="190" r="1.6" fill="white" opacity=".76"/><circle cx="226" cy="279" r="1.3" fill="white" opacity=".76"/><circle cx="239" cy="75" r="1.0" fill="white" opacity=".76"/><circle cx="749" cy="166" r="1.6" fill="white" opacity=".76"/><circle cx="100" cy="164" r="1.4" fill="white" opacity=".76"/><circle cx="356" cy="104" r="0.5" fill="white" opacity=".76"/><circle cx="185" cy="244" r="0.5" fill="white" opacity=".76"/><circle cx="231" cy="242" r="1.2" fill="white" opacity=".76"/><circle cx="130" cy="283" r="1.0" fill="white" opacity=".76"/><circle cx="454" cy="268" r="1.1" fill="white" opacity=".76"/><circle cx="1" cy="110" r="1.5" fill="white" opacity=".76"/><circle cx="428" cy="157" r="1.6" fill="white" opacity=".76"/><circle cx="460" cy="157" r="1.0" fill="white" opacity=".76"/><circle cx="425" cy="14" r="1.7" fill="white" opacity=".76"/><circle cx="5" cy="68" r="1.3" fill="white" opacity=".76"/><circle cx="117" cy="233" r="0.6" fill="white" opacity=".76"/><circle cx="497" cy="214" r="1.9" fill="white" opacity=".76"/><circle cx="509" cy="18" r="1.5" fill="white" opacity=".76"/><circle cx="209" cy="311" r="0.6" fill="white" opacity=".76"/><circle cx="382" cy="44" r="1.7" fill="white" opacity=".76"/><circle cx="445" cy="72" r="1.8" fill="white" opacity=".76"/><circle cx="44" cy="294" r="1.8" fill="white" opacity=".76"/><circle cx="162" cy="235" r="1.3" fill="white" opacity=".76"/><circle cx="111" cy="134" r="1.1" fill="white" opacity=".76"/><circle cx="725" cy="113" r="0.5" fill="white" opacity=".76"/><circle cx="71" cy="230" r="0.8" fill="white" opacity=".76"/><circle cx="775" cy="36" r="1.8" fill="white" opacity=".76"/><circle cx="764" cy="305" r="0.8" fill="white" opacity=".76"/><circle cx="257" cy="221" r="1.6" fill="white" opacity=".76"/><circle cx="49" cy="253" r="0.8" fill="white" opacity=".76"/><circle cx="103" cy="52" r="1.2" fill="white" opacity=".76"/><circle cx="495" cy="95" r="1.3" fill="white" opacity=".76"/><circle cx="511" cy="94" r="1.6" fill="white" opacity=".76"/><circle cx="120" cy="223" r="0.8" fill="white" opacity=".76"/><circle cx="391" cy="263" r="1.3" fill="white" opacity=".76"/><circle cx="671" cy="191" r="0.9" fill="white" opacity=".76"/><circle cx="42" cy="131" r="1.8" fill="white" opacity=".76"/><circle cx="65" cy="220" r="1.1" fill="white" opacity=".76"/><circle cx="517" cy="243" r="0.6" fill="white" opacity=".76"/><circle cx="111" cy="303" r="0.6" fill="white" opacity=".76"/><circle cx="19" cy="79" r="1.4" fill="white" opacity=".76"/><circle cx="354" cy="9" r="1.4" fill="white" opacity=".76"/><circle cx="423" cy="139" r="1.6" fill="white" opacity=".76"/><circle cx="140" cy="95" r="0.5" fill="white" opacity=".76"/><circle cx="462" cy="5" r="1.5" fill="white" opacity=".76"/><circle cx="661" cy="112" r="0.8" fill="white" opacity=".76"/><circle cx="367" cy="143" r="0.8" fill="white" opacity=".76"/><circle cx="584" cy="232" r="1.4" fill="white" opacity=".76"/><circle cx="402" cy="64" r="1.3" fill="white" opacity=".76"/><circle cx="143" cy="270" r="1.4" fill="white" opacity=".76"/><circle cx="797" cy="3" r="1.5" fill="white" opacity=".76"/><circle cx="765" cy="48" r="1.8" fill="white" opacity=".76"/><circle cx="457" cy="269" r="1.3" fill="white" opacity=".76"/><circle cx="711" cy="1" r="1.2" fill="white" opacity=".76"/><circle cx="489" cy="329" r="1.9" fill="white" opacity=".76"/><circle cx="400" cy="268" r="0.7" fill="white" opacity=".76"/><circle cx="131" cy="124" r="0.5" fill="white" opacity=".76"/><circle cx="2" cy="291" r="1.5" fill="white" opacity=".76"/><circle cx="709" cy="63" r="1.1" fill="white" opacity=".76"/><circle cx="717" cy="102" r="1.6" fill="white" opacity=".76"/><circle cx="89" cy="173" r="0.7" fill="white" opacity=".76"/><circle cx="798" cy="123" r="1.1" fill="white" opacity=".76"/><circle cx="698" cy="82" r="1.3" fill="white" opacity=".76"/><circle cx="794" cy="32" r="1.7" fill="white" opacity=".76"/><circle cx="574" cy="43" r="1.3" fill="white" opacity=".76"/><circle cx="561" cy="30" r="0.7" fill="white" opacity=".76"/><circle cx="215" cy="319" r="1.2" fill="white" opacity=".76"/><circle cx="215" cy="258" r="1.3" fill="white" opacity=".76"/><circle cx="387" cy="303" r="0.5" fill="white" opacity=".76"/><circle cx="700" cy="52" r="0.8" fill="white" opacity=".76"/><circle cx="770" cy="278" r="0.6" fill="white" opacity=".76"/><circle cx="453" cy="120" r="1.8" fill="white" opacity=".76"/><circle cx="635" cy="186" r="1.1" fill="white" opacity=".76"/><circle cx="666" cy="150" r="1.8" fill="white" opacity=".76"/><circle cx="211" cy="254" r="1.0" fill="white" opacity=".76"/><circle cx="359" cy="306" r="1.0" fill="white" opacity=".76"/><circle cx="469" cy="87" r="1.2" fill="white" opacity=".76"/><circle cx="683" cy="229" r="1.4" fill="white" opacity=".76"/><circle cx="392" cy="38" r="0.8" fill="white" opacity=".76"/><circle cx="287" cy="305" r="1.4" fill="white" opacity=".76"/><circle cx="702" cy="132" r="1.4" fill="white" opacity=".76"/><circle cx="640" cy="254" r="1.1" fill="white" opacity=".76"/><circle cx="200" cy="195" r="1.5" fill="white" opacity=".76"/><circle cx="361" cy="148" r="1.5" fill="white" opacity=".76"/><circle cx="82" cy="170" r="0.8" fill="white" opacity=".76"/><circle cx="484" cy="322" r="1.6" fill="white" opacity=".76"/><circle cx="231" cy="154" r="0.8" fill="white" opacity=".76"/><circle cx="381" cy="129" r="0.5" fill="white" opacity=".76"/><circle cx="95" cy="118" r="0.9" fill="white" opacity=".76"/><circle cx="341" cy="230" r="0.8" fill="white" opacity=".76"/><circle cx="433" cy="220" r="0.7" fill="white" opacity=".76"/><circle cx="360" cy="107" r="1.8" fill="white" opacity=".76"/><circle cx="436" cy="321" r="1.3" fill="white" opacity=".76"/><circle cx="586" cy="18" r="1.2" fill="white" opacity=".76"/><circle cx="678" cy="128" r="1.3" fill="white" opacity=".76"/><circle cx="662" cy="124" r="1.6" fill="white" opacity=".76"/><circle cx="86" cy="138" r="1.1" fill="white" opacity=".76"/><circle cx="764" cy="7" r="1.2" fill="white" opacity=".76"/><circle cx="217" cy="74" r="0.5" fill="white" opacity=".76"/><circle cx="608" cy="4" r="0.6" fill="white" opacity=".76"/><circle cx="744" cy="109" r="1.2" fill="white" opacity=".76"/><circle cx="341" cy="55" r="1.6" fill="white" opacity=".76"/><circle cx="731" cy="196" r="1.8" fill="white" opacity=".76"/><circle cx="173" cy="250" r="1.9" fill="white" opacity=".76"/><circle cx="598" cy="304" r="1.1" fill="white" opacity=".76"/><circle cx="782" cy="271" r="0.6" fill="white" opacity=".76"/><circle cx="74" cy="108" r="0.9" fill="white" opacity=".76"/><circle cx="75" cy="81" r="0.8" fill="white" opacity=".76"/><circle cx="778" cy="103" r="1.9" fill="white" opacity=".76"/><circle cx="416" cy="29" r="1.3" fill="white" opacity=".76"/><circle cx="573" cy="319" r="1.0" fill="white" opacity=".76"/><circle cx="432" cy="192" r="1.3" fill="white" opacity=".76"/><circle cx="280" cy="240" r="0.6" fill="white" opacity=".76"/><circle cx="377" cy="22" r="0.6" fill="white" opacity=".76"/><circle cx="402" cy="157" r="0.5" fill="white" opacity=".76"/><circle cx="130" cy="248" r="0.9" fill="white" opacity=".76"/><circle cx="674" cy="38" r="1.0" fill="white" opacity=".76"/><circle cx="670" cy="156" r="1.7" fill="white" opacity=".76"/><circle cx="492" cy="247" r="1.6" fill="white" opacity=".76"/><circle cx="152" cy="198" r="1.0" fill="white" opacity=".76"/><circle cx="201" cy="53" r="1.3" fill="white" opacity=".76"/><circle cx="564" cy="54" r="0.8" fill="white" opacity=".76"/><circle cx="303" cy="245" r="0.4" fill="white" opacity=".76"/><circle cx="283" cy="114" r="0.6" fill="white" opacity=".76"/><circle cx="447" cy="179" r="1.0" fill="white" opacity=".76"/><circle cx="675" cy="95" r="1.7" fill="white" opacity=".76"/><circle cx="97" cy="276" r="0.5" fill="white" opacity=".76"/><circle cx="322" cy="4" r="1.4" fill="white" opacity=".76"/><circle cx="564" cy="85" r="0.6" fill="white" opacity=".76"/><circle cx="675" cy="141" r="0.8" fill="white" opacity=".76"/><circle cx="526" cy="36" r="1.2" fill="white" opacity=".76"/><circle cx="742" cy="232" r="1.0" fill="white" opacity=".76"/><circle cx="459" cy="265" r="0.9" fill="white" opacity=".76"/><circle cx="32" cy="191" r="0.9" fill="white" opacity=".76"/><circle cx="587" cy="31" r="1.7" fill="white" opacity=".76"/><circle cx="301" cy="317" r="1.2" fill="white" opacity=".76"/><circle cx="780" cy="7" r="1.2" fill="white" opacity=".76"/><circle cx="185" cy="39" r="0.5" fill="white" opacity=".76"/><circle cx="358" cy="266" r="0.8" fill="white" opacity=".76"/><circle cx="701" cy="121" r="1.3" fill="white" opacity=".76"/><circle cx="627" cy="15" r="1.7" fill="white" opacity=".76"/><circle cx="123" cy="313" r="1.6" fill="white" opacity=".76"/><circle cx="384" cy="305" r="1.1" fill="white" opacity=".76"/><circle cx="174" cy="308" r="0.9" fill="white" opacity=".76"/><circle cx="383" cy="319" r="1.1" fill="white" opacity=".76"/><circle cx="414" cy="64" r="0.6" fill="white" opacity=".76"/><circle cx="21" cy="166" r="0.8" fill="white" opacity=".76"/><circle cx="665" cy="192" r="1.6" fill="white" opacity=".76"/><circle cx="273" cy="174" r="1.1" fill="white" opacity=".76"/><circle cx="530" cy="59" r="1.4" fill="white" opacity=".76"/><circle cx="591" cy="249" r="1.5" fill="white" opacity=".76"/><circle cx="152" cy="35" r="1.7" fill="white" opacity=".76"/><circle cx="620" cy="323" r="0.7" fill="white" opacity=".76"/><circle cx="222" cy="188" r="0.7" fill="white" opacity=".76"/><circle cx="673" cy="285" r="1.8" fill="white" opacity=".76"/><circle cx="49" cy="239" r="1.0" fill="white" opacity=".76"/><circle cx="671" cy="211" r="1.1" fill="white" opacity=".76"/><circle cx="254" cy="1" r="1.5" fill="white" opacity=".76"/><circle cx="568" cy="188" r="1.7" fill="white" opacity=".76"/><circle cx="659" cy="257" r="1.1" fill="white" opacity=".76"/><circle cx="784" cy="271" r="0.5" fill="white" opacity=".76"/><circle cx="352" cy="183" r="1.9" fill="white" opacity=".76"/><circle cx="148" cy="270" r="0.5" fill="white" opacity=".76"/><circle cx="624" cy="1" r="0.6" fill="white" opacity=".76"/><circle cx="265" cy="238" r="0.6" fill="white" opacity=".76"/><circle cx="400" cy="288" r="0.6" fill="white" opacity=".76"/><circle cx="269" cy="28" r="1.3" fill="white" opacity=".76"/><circle cx="2" cy="5" r="0.6" fill="white" opacity=".76"/><circle cx="495" cy="107" r="1.4" fill="white" opacity=".76"/><circle cx="87" cy="187" r="1.3" fill="white" opacity=".76"/><circle cx="63" cy="80" r="0.4" fill="white" opacity=".76"/><circle cx="716" cy="151" r="1.3" fill="white" opacity=".76"/><circle cx="227" cy="222" r="1.3" fill="white" opacity=".76"/><circle cx="408" cy="75" r="0.6" fill="white" opacity=".76"/><circle cx="638" cy="25" r="1.3" fill="white" opacity=".76"/><circle cx="395" cy="137" r="1.5" fill="white" opacity=".76"/><circle cx="281" cy="315" r="1.1" fill="white" opacity=".76"/><circle cx="338" cy="326" r="1.5" fill="white" opacity=".76"/><circle cx="680" cy="199" r="1.4" fill="white" opacity=".76"/><circle cx="416" cy="188" r="0.6" fill="white" opacity=".76"/><circle cx="49" cy="207" r="1.6" fill="white" opacity=".76"/><circle cx="536" cy="111" r="0.6" fill="white" opacity=".76"/><circle cx="225" cy="281" r="1.0" fill="white" opacity=".76"/><circle cx="70" cy="244" r="1.7" fill="white" opacity=".76"/><circle cx="625" cy="77" r="0.7" fill="white" opacity=".76"/><circle cx="594" cy="251" r="1.1" fill="white" opacity=".76"/><circle cx="682" cy="111" r="1.7" fill="white" opacity=".76"/><circle cx="141" cy="74" r="1.0" fill="white" opacity=".76"/><circle cx="780" cy="101" r="0.9" fill="white" opacity=".76"/><circle cx="359" cy="226" r="1.4" fill="white" opacity=".76"/><circle cx="455" cy="24" r="1.1" fill="white" opacity=".76"/><circle cx="371" cy="230" r="0.7" fill="white" opacity=".76"/><circle cx="509" cy="108" r="0.9" fill="white" opacity=".76"/><circle cx="271" cy="23" r="1.3" fill="white" opacity=".76"/><circle cx="217" cy="59" r="1.1" fill="white" opacity=".76"/><circle cx="178" cy="174" r="0.4" fill="white" opacity=".76"/><circle cx="361" cy="102" r="1.4" fill="white" opacity=".76"/><circle cx="784" cy="101" r="1.2" fill="white" opacity=".76"/><circle cx="525" cy="19" r="1.9" fill="white" opacity=".76"/><circle cx="149" cy="102" r="1.0" fill="white" opacity=".76"/><circle cx="348" cy="313" r="0.8" fill="white" opacity=".76"/><circle cx="238" cy="85" r="1.1" fill="white" opacity=".76"/><circle cx="10" cy="311" r="1.0" fill="white" opacity=".76"/><circle cx="704" cy="312" r="1.3" fill="white" opacity=".76"/><circle cx="290" cy="157" r="0.6" fill="white" opacity=".76"/><circle cx="487" cy="172" r="1.7" fill="white" opacity=".76"/><circle cx="301" cy="263" r="1.1" fill="white" opacity=".76"/><circle cx="713" cy="284" r="1.6" fill="white" opacity=".76"/><circle cx="654" cy="29" r="0.7" fill="white" opacity=".76"/><circle cx="788" cy="203" r="0.8" fill="white" opacity=".76"/><circle cx="55" cy="312" r="1.4" fill="white" opacity=".76"/><circle cx="154" cy="114" r="0.8" fill="white" opacity=".76"/><circle cx="534" cy="198" r="0.5" fill="white" opacity=".76"/><circle cx="340" cy="199" r="1.1" fill="white" opacity=".76"/><circle cx="183" cy="319" r="1.5" fill="white" opacity=".76"/><circle cx="737" cy="11" r="1.7" fill="white" opacity=".76"/><circle cx="629" cy="234" r="0.6" fill="white" opacity=".76"/><circle cx="299" cy="190" r="0.7" fill="white" opacity=".76"/><circle cx="92" cy="83" r="0.9" fill="white" opacity=".76"/><circle cx="651" cy="51" r="1.0" fill="white" opacity=".76"/><circle cx="682" cy="150" r="1.5" fill="white" opacity=".76"/><circle cx="249" cy="252" r="1.6" fill="white" opacity=".76"/><circle cx="522" cy="276" r="0.6" fill="white" opacity=".76"/><circle cx="143" cy="249" r="0.7" fill="white" opacity=".76"/><circle cx="626" cy="41" r="0.5" fill="white" opacity=".76"/><circle cx="26" cy="298" r="1.0" fill="white" opacity=".76"/><circle cx="222" cy="70" r="1.5" fill="white" opacity=".76"/><circle cx="221" cy="311" r="1.7" fill="white" opacity=".76"/><circle cx="394" cy="174" r="1.7" fill="white" opacity=".76"/><circle cx="284" cy="230" r="0.4" fill="white" opacity=".76"/><circle cx="507" cy="39" r="1.2" fill="white" opacity=".76"/><circle cx="303" cy="10" r="0.8" fill="white" opacity=".76"/><circle cx="290" cy="286" r="0.6" fill="white" opacity=".76"/><circle cx="356" cy="303" r="1.6" fill="white" opacity=".76"/><circle cx="755" cy="54" r="1.4" fill="white" opacity=".76"/><circle cx="750" cy="234" r="1.5" fill="white" opacity=".76"/><circle cx="10" cy="18" r="0.6" fill="white" opacity=".76"/><circle cx="472" cy="72" r="1.4" fill="white" opacity=".76"/><circle cx="723" cy="11" r="1.2" fill="white" opacity=".76"/><circle cx="332" cy="236" r="0.9" fill="white" opacity=".76"/><circle cx="654" cy="166" r="0.8" fill="white" opacity=".76"/><rect width="800" height="330" fill="url(#fog)"/></svg><div><small>TabPFN 3.5　 /　 Recorded simulation</small><h1>Can the factory<br>feel the freeze?</h1><p>At 10 a.m., the loading dock opens and the belts ice up. With no dock thermometer, TabPFN uses machine readings to help choose the next belt speed.</p><button id="watch">▶　Watch a decision</button><button id="score">Results　→</button></div></article><main>
-<nav role="tablist" aria-label="Page sections">
-<button class="on" role="tab" aria-selected="true" aria-controls="floor" id="tab-floor">Factory floor</button>
-<button role="tab" aria-selected="false" aria-controls="how" id="tab-how">How it works</button>
-<button role="tab" aria-selected="false" aria-controls="results" id="tab-results">Results</button></nav>
-<section id="floor" role="tabpanel" aria-labelledby="tab-floor">
-<div id="rail"></div><div class="row">
-<div>
-<select id="line" aria-label="Production line"></select>
-<button id="all">All five lines</button></div><span id="product"></span></div><div class="muted onlyPhone">Swipe to follow the toys to packing →</div>
-<div class="scroll" id="belt">
-<canvas role="img" id="focus" width="2200" height="508" aria-label="Selected line with moving toys, machine sensors and packing arm"></canvas></div>
-<div id="wrap" class="scroll" hidden>
-<canvas role="img" id="c" width="1600" height="1010" aria-label="All five assembly lines and their equipment effectiveness"></canvas></div><div id="decision"></div><div id="coach" hidden aria-live="polite"></div><div class="controls">
-<span class="clock" id="clock">06:00</span>
-<button id="play" aria-label="Play or pause the replay">Pause</button>
-<button id="tour" class="on" aria-pressed="true" title="Plays the whole shift in about a minute, slowing down around the cold snap">1-min tour</button>
-<button data-rate="1" aria-pressed="false" aria-label="Speed 1×, one shift minute per second">1×</button>
-<button data-rate="4" aria-pressed="false" aria-label="Speed 4×, four shift minutes per second">4×</button>
-<button data-rate="16" aria-pressed="false" aria-label="Speed 16×, sixteen shift minutes per second">16×</button>
-<button id="snap" title="Play from just before the dock opens">Cold snap</button>
-<span id="tourNote" class="muted" aria-live="polite"></span>
-<button id="ghostBtn" class="on" aria-pressed="true">Baseline ✓</button></div>
-<div class="pace">One decision every two shift minutes.</div><div class="time">06:00<div class="track"><button id="freeze" title="Inspect the moment the dock opens">10:00 · Dock opens</button><input type="range" id="scrub" aria-label="Shift time" min="0" max="959" value="0"></div>21:59</div>
-<div class="band" aria-live="off">
-<div><strong id="headline"></strong>
-<p id="story"></p></div>
-<div class="stats">
-<div>Dock air<b id="temp"></b></div>
-<div>Adaptive<b id="live"></b></div>
-<div>Frozen<b id="base"></b></div></div></div>
-
-
-<aside class="pitch"><small>Give Tabby Limbs　 /　 The experiment</small><h2>Same model. Different experience.</h2><p>Every two minutes, TabPFN scores six choices for each of 18 machines in a single call. The controller sets the belt speeds and schedules service. It even runs Aurora Sleds, a line missing from its starting examples.</p><p>One controller keeps its original examples. The other learns from each new batch, with the model weights held fixed. After the cold snap, fresh examples meant <b>5,130 more good toys</b> on average across five runs.</p><button onclick="document.getElementById('score').click()">Compare all four controllers　→</button></aside><div class="oee" id="oee" aria-label="Equipment effectiveness for this line so far"></div>
-<div class="think" id="think" hidden>
-<div class="oeeh">What TabPFN expects for this line, next 10 minutes <span class="muted">· a prediction, not a measurement</span></div>
-<canvas id="thinkc" width="1100" height="320" role="img" aria-label="Predicted good toys over the next ten minutes at each belt speed, adaptive and frozen"></canvas>
-<p id="thinktxt" class="muted"></p>
-</div>
-<div id="machines">
-<div class="scroll">
-<table>
-<thead>
-<tr><th>Machine</th><th>Status</th><th>Vibration</th><th>Motor temp.</th><th>Stop risk<span class="thnote">forecast</span></th></tr></thead>
-<tbody id="rows"></tbody></table></div></div>
-<div id="note"></div>
-<details>
-<summary>Reading the factory floor</summary>
-<p>Each toy represents several units. The animation illustrates the recorded counts. Red status labels flag stopped machines. Red sensor outlines in the full view flag higher stop risk. Misshapen toys go to the misfit bin. The yellow arm stacks finished cases.</p>
-<p>After 10 a.m., the blue outlines show the frozen controller’s output. The baseline switch hides those outlines. Both totals stay visible for comparison.</p>
-<p>Vibration and motor temperature are sensor readings from the recording. Stop risk is a TabPFN forecast: the chance that the machine stops for a fault within ten minutes at its current speed. The dock air temperature is shown for you; the controller never sees it.</p>
-<p>Overall equipment effectiveness (OEE) multiplies three shares: time running (availability), output against 110% of nameplate speed (performance) and toys that pass inspection (quality). It is shown under the selected line and beside each line in the five-line view, counted from 6 a.m. to the current minute.</p></details></section>
-<section hidden class="read" id="how" role="tabpanel" aria-labelledby="tab-how">
-<small>Inside the control loop</small>
-<h2>Speed up, slow down or stop for service?</h2>
-<p>Every two simulated minutes, TabPFN scores 108 options in one call. The controller uses those predictions to set five belt speeds and decide which machines to service.</p>
+<circle cx="147" cy="156" r="1.7" fill="white" opacity=".76"/><circle cx="650" cy="281" r="1.7" fill="white" opacity=".76"/><circle cx="597" cy="28" r="0.4" fill="white" opacity=".76"/><circle cx="438" cy="26" r="0.7" fill="white" opacity=".76"/><circle cx="170" cy="53" r="0.7" fill="white" opacity=".76"/><circle cx="633" cy="146" r="0.8" fill="white" opacity=".76"/><circle cx="46" cy="128" r="0.5" fill="white" opacity=".76"/><circle cx="376" cy="194" r="1.2" fill="white" opacity=".76"/><circle cx="192" cy="85" r="0.7" fill="white" opacity=".76"/><circle cx="369" cy="102" r="0.8" fill="white" opacity=".76"/><circle cx="363" cy="16" r="0.5" fill="white" opacity=".76"/><circle cx="281" cy="269" r="1.8" fill="white" opacity=".76"/><circle cx="498" cy="201" r="1.5" fill="white" opacity=".76"/><circle cx="488" cy="116" r="1.6" fill="white" opacity=".76"/><circle cx="661" cy="28" r="1.6" fill="white" opacity=".76"/><circle cx="516" cy="120" r="1.6" fill="white" opacity=".76"/><circle cx="308" cy="109" r="1.5" fill="white" opacity=".76"/><circle cx="384" cy="134" r="1.1" fill="white" opacity=".76"/><circle cx="328" cy="217" r="1.7" fill="white" opacity=".76"/><circle cx="218" cy="34" r="1.1" fill="white" opacity=".76"/><circle cx="166" cy="23" r="1.8" fill="white" opacity=".76"/><circle cx="650" cy="226" r="1.6" fill="white" opacity=".76"/><circle cx="777" cy="302" r="0.7" fill="white" opacity=".76"/><circle cx="578" cy="6" r="0.4" fill="white" opacity=".76"/><circle cx="597" cy="90" r="0.7" fill="white" opacity=".76"/><circle cx="293" cy="277" r="1.6" fill="white" opacity=".76"/><circle cx="454" cy="252" r="1.4" fill="white" opacity=".76"/><circle cx="414" cy="8" r="1.3" fill="white" opacity=".76"/><circle cx="358" cy="48" r="1.7" fill="white" opacity=".76"/><circle cx="666" cy="196" r="1.1" fill="white" opacity=".76"/><circle cx="375" cy="106" r="1.1" fill="white" opacity=".76"/><circle cx="491" cy="49" r="0.5" fill="white" opacity=".76"/><circle cx="687" cy="27" r="1.2" fill="white" opacity=".76"/><circle cx="23" cy="68" r="0.9" fill="white" opacity=".76"/><circle cx="110" cy="152" r="1.6" fill="white" opacity=".76"/><circle cx="184" cy="120" r="1.5" fill="white" opacity=".76"/><circle cx="185" cy="217" r="1.2" fill="white" opacity=".76"/><circle cx="37" cy="202" r="0.7" fill="white" opacity=".76"/><circle cx="380" cy="83" r="0.4" fill="white" opacity=".76"/><circle cx="248" cy="89" r="1.0" fill="white" opacity=".76"/><circle cx="223" cy="31" r="1.0" fill="white" opacity=".76"/><circle cx="215" cy="266" r="0.6" fill="white" opacity=".76"/><circle cx="211" cy="66" r="1.0" fill="white" opacity=".76"/><circle cx="606" cy="132" r="1.7" fill="white" opacity=".76"/><circle cx="580" cy="269" r="1.2" fill="white" opacity=".76"/><circle cx="396" cy="190" r="0.7" fill="white" opacity=".76"/><circle cx="424" cy="173" r="0.4" fill="white" opacity=".76"/><circle cx="654" cy="213" r="0.6" fill="white" opacity=".76"/><circle cx="264" cy="301" r="1.8" fill="white" opacity=".76"/><circle cx="655" cy="190" r="1.6" fill="white" opacity=".76"/><circle cx="226" cy="279" r="1.3" fill="white" opacity=".76"/><circle cx="239" cy="75" r="1.0" fill="white" opacity=".76"/><circle cx="749" cy="166" r="1.6" fill="white" opacity=".76"/><circle cx="100" cy="164" r="1.4" fill="white" opacity=".76"/><circle cx="356" cy="104" r="0.5" fill="white" opacity=".76"/><circle cx="185" cy="244" r="0.5" fill="white" opacity=".76"/><circle cx="231" cy="242" r="1.2" fill="white" opacity=".76"/><circle cx="130" cy="283" r="1.0" fill="white" opacity=".76"/><circle cx="454" cy="268" r="1.1" fill="white" opacity=".76"/><circle cx="1" cy="110" r="1.5" fill="white" opacity=".76"/><circle cx="428" cy="157" r="1.6" fill="white" opacity=".76"/><circle cx="460" cy="157" r="1.0" fill="white" opacity=".76"/><circle cx="425" cy="14" r="1.7" fill="white" opacity=".76"/><circle cx="5" cy="68" r="1.3" fill="white" opacity=".76"/><circle cx="117" cy="233" r="0.6" fill="white" opacity=".76"/><circle cx="497" cy="214" r="1.9" fill="white" opacity=".76"/><circle cx="509" cy="18" r="1.5" fill="white" opacity=".76"/><circle cx="209" cy="311" r="0.6" fill="white" opacity=".76"/><circle cx="382" cy="44" r="1.7" fill="white" opacity=".76"/><circle cx="445" cy="72" r="1.8" fill="white" opacity=".76"/><circle cx="44" cy="294" r="1.8" fill="white" opacity=".76"/><circle cx="162" cy="235" r="1.3" fill="white" opacity=".76"/><circle cx="111" cy="134" r="1.1" fill="white" opacity=".76"/><circle cx="725" cy="113" r="0.5" fill="white" opacity=".76"/><circle cx="71" cy="230" r="0.8" fill="white" opacity=".76"/><circle cx="775" cy="36" r="1.8" fill="white" opacity=".76"/><circle cx="764" cy="305" r="0.8" fill="white" opacity=".76"/><circle cx="257" cy="221" r="1.6" fill="white" opacity=".76"/><circle cx="49" cy="253" r="0.8" fill="white" opacity=".76"/><circle cx="103" cy="52" r="1.2" fill="white" opacity=".76"/><circle cx="495" cy="95" r="1.3" fill="white" opacity=".76"/><circle cx="511" cy="94" r="1.6" fill="white" opacity=".76"/><circle cx="120" cy="223" r="0.8" fill="white" opacity=".76"/><circle cx="391" cy="263" r="1.3" fill="white" opacity=".76"/><circle cx="671" cy="191" r="0.9" fill="white" opacity=".76"/><circle cx="42" cy="131" r="1.8" fill="white" opacity=".76"/><circle cx="65" cy="220" r="1.1" fill="white" opacity=".76"/><circle cx="517" cy="243" r="0.6" fill="white" opacity=".76"/><circle cx="111" cy="303" r="0.6" fill="white" opacity=".76"/><circle cx="19" cy="79" r="1.4" fill="white" opacity=".76"/><circle cx="354" cy="9" r="1.4" fill="white" opacity=".76"/><circle cx="423" cy="139" r="1.6" fill="white" opacity=".76"/><circle cx="140" cy="95" r="0.5" fill="white" opacity=".76"/><circle cx="462" cy="5" r="1.5" fill="white" opacity=".76"/><circle cx="661" cy="112" r="0.8" fill="white" opacity=".76"/><circle cx="367" cy="143" r="0.8" fill="white" opacity=".76"/><circle cx="584" cy="232" r="1.4" fill="white" opacity=".76"/><circle cx="402" cy="64" r="1.3" fill="white" opacity=".76"/><circle cx="143" cy="270" r="1.4" fill="white" opacity=".76"/><circle cx="797" cy="3" r="1.5" fill="white" opacity=".76"/><circle cx="765" cy="48" r="1.8" fill="white" opacity=".76"/><circle cx="457" cy="269" r="1.3" fill="white" opacity=".76"/><circle cx="711" cy="1" r="1.2" fill="white" opacity=".76"/><circle cx="489" cy="329" r="1.9" fill="white" opacity=".76"/><circle cx="400" cy="268" r="0.7" fill="white" opacity=".76"/><circle cx="131" cy="124" r="0.5" fill="white" opacity=".76"/><circle cx="2" cy="291" r="1.5" fill="white" opacity=".76"/><circle cx="709" cy="63" r="1.1" fill="white" opacity=".76"/><circle cx="717" cy="102" r="1.6" fill="white" opacity=".76"/><circle cx="89" cy="173" r="0.7" fill="white" opacity=".76"/><circle cx="798" cy="123" r="1.1" fill="white" opacity=".76"/><circle cx="698" cy="82" r="1.3" fill="white" opacity=".76"/><circle cx="794" cy="32" r="1.7" fill="white" opacity=".76"/><circle cx="574" cy="43" r="1.3" fill="white" opacity=".76"/><circle cx="561" cy="30" r="0.7" fill="white" opacity=".76"/><circle cx="215" cy="319" r="1.2" fill="white" opacity=".76"/><circle cx="215" cy="258" r="1.3" fill="white" opacity=".76"/><circle cx="387" cy="303" r="0.5" fill="white" opacity=".76"/><circle cx="700" cy="52" r="0.8" fill="white" opacity=".76"/><circle cx="770" cy="278" r="0.6" fill="white" opacity=".76"/><circle cx="453" cy="120" r="1.8" fill="white" opacity=".76"/><circle cx="635" cy="186" r="1.1" fill="white" opacity=".76"/><circle cx="666" cy="150" r="1.8" fill="white" opacity=".76"/><circle cx="211" cy="254" r="1.0" fill="white" opacity=".76"/><circle cx="359" cy="306" r="1.0" fill="white" opacity=".76"/><circle cx="469" cy="87" r="1.2" fill="white" opacity=".76"/><circle cx="683" cy="229" r="1.4" fill="white" opacity=".76"/><circle cx="392" cy="38" r="0.8" fill="white" opacity=".76"/><circle cx="287" cy="305" r="1.4" fill="white" opacity=".76"/><circle cx="702" cy="132" r="1.4" fill="white" opacity=".76"/><circle cx="640" cy="254" r="1.1" fill="white" opacity=".76"/><circle cx="200" cy="195" r="1.5" fill="white" opacity=".76"/><circle cx="361" cy="148" r="1.5" fill="white" opacity=".76"/><circle cx="82" cy="170" r="0.8" fill="white" opacity=".76"/><circle cx="484" cy="322" r="1.6" fill="white" opacity=".76"/><circle cx="231" cy="154" r="0.8" fill="white" opacity=".76"/><circle cx="381" cy="129" r="0.5" fill="white" opacity=".76"/><circle cx="95" cy="118" r="0.9" fill="white" opacity=".76"/><circle cx="341" cy="230" r="0.8" fill="white" opacity=".76"/><circle cx="433" cy="220" r="0.7" fill="white" opacity=".76"/><circle cx="360" cy="107" r="1.8" fill="white" opacity=".76"/><circle cx="436" cy="321" r="1.3" fill="white" opacity=".76"/><circle cx="586" cy="18" r="1.2" fill="white" opacity=".76"/><circle cx="678" cy="128" r="1.3" fill="white" opacity=".76"/><circle cx="662" cy="124" r="1.6" fill="white" opacity=".76"/><circle cx="86" cy="138" r="1.1" fill="white" opacity=".76"/><circle cx="764" cy="7" r="1.2" fill="white" opacity=".76"/><circle cx="217" cy="74" r="0.5" fill="white" opacity=".76"/><circle cx="608" cy="4" r="0.6" fill="white" opacity=".76"/><circle cx="744" cy="109" r="1.2" fill="white" opacity=".76"/><circle cx="341" cy="55" r="1.6" fill="white" opacity=".76"/><circle cx="731" cy="196" r="1.8" fill="white" opacity=".76"/><circle cx="173" cy="250" r="1.9" fill="white" opacity=".76"/><circle cx="598" cy="304" r="1.1" fill="white" opacity=".76"/><circle cx="782" cy="271" r="0.6" fill="white" opacity=".76"/><circle cx="74" cy="108" r="0.9" fill="white" opacity=".76"/><circle cx="75" cy="81" r="0.8" fill="white" opacity=".76"/><circle cx="778" cy="103" r="1.9" fill="white" opacity=".76"/><circle cx="416" cy="29" r="1.3" fill="white" opacity=".76"/><circle cx="573" cy="319" r="1.0" fill="white" opacity=".76"/><circle cx="432" cy="192" r="1.3" fill="white" opacity=".76"/><circle cx="280" cy="240" r="0.6" fill="white" opacity=".76"/><circle cx="377" cy="22" r="0.6" fill="white" opacity=".76"/><circle cx="402" cy="157" r="0.5" fill="white" opacity=".76"/><circle cx="130" cy="248" r="0.9" fill="white" opacity=".76"/><circle cx="674" cy="38" r="1.0" fill="white" opacity=".76"/><circle cx="670" cy="156" r="1.7" fill="white" opacity=".76"/><circle cx="492" cy="247" r="1.6" fill="white" opacity=".76"/><circle cx="152" cy="198" r="1.0" fill="white" opacity=".76"/><circle cx="201" cy="53" r="1.3" fill="white" opacity=".76"/><circle cx="564" cy="54" r="0.8" fill="white" opacity=".76"/><circle cx="303" cy="245" r="0.4" fill="white" opacity=".76"/><circle cx="283" cy="114" r="0.6" fill="white" opacity=".76"/><circle cx="447" cy="179" r="1.0" fill="white" opacity=".76"/><circle cx="675" cy="95" r="1.7" fill="white" opacity=".76"/><circle cx="97" cy="276" r="0.5" fill="white" opacity=".76"/><circle cx="322" cy="4" r="1.4" fill="white" opacity=".76"/><circle cx="564" cy="85" r="0.6" fill="white" opacity=".76"/><circle cx="675" cy="141" r="0.8" fill="white" opacity=".76"/><circle cx="526" cy="36" r="1.2" fill="white" opacity=".76"/><circle cx="742" cy="232" r="1.0" fill="white" opacity=".76"/><circle cx="459" cy="265" r="0.9" fill="white" opacity=".76"/><circle cx="32" cy="191" r="0.9" fill="white" opacity=".76"/><circle cx="587" cy="31" r="1.7" fill="white" opacity=".76"/><circle cx="301" cy="317" r="1.2" fill="white" opacity=".76"/><circle cx="780" cy="7" r="1.2" fill="white" opacity=".76"/><circle cx="185" cy="39" r="0.5" fill="white" opacity=".76"/><circle cx="358" cy="266" r="0.8" fill="white" opacity=".76"/><circle cx="701" cy="121" r="1.3" fill="white" opacity=".76"/><circle cx="627" cy="15" r="1.7" fill="white" opacity=".76"/><circle cx="123" cy="313" r="1.6" fill="white" opacity=".76"/><circle cx="384" cy="305" r="1.1" fill="white" opacity=".76"/><circle cx="174" cy="308" r="0.9" fill="white" opacity=".76"/><circle cx="383" cy="319" r="1.1" fill="white" opacity=".76"/><circle cx="414" cy="64" r="0.6" fill="white" opacity=".76"/><circle cx="21" cy="166" r="0.8" fill="white" opacity=".76"/><circle cx="665" cy="192" r="1.6" fill="white" opacity=".76"/><circle cx="273" cy="174" r="1.1" fill="white" opacity=".76"/><circle cx="530" cy="59" r="1.4" fill="white" opacity=".76"/><circle cx="591" cy="249" r="1.5" fill="white" opacity=".76"/><circle cx="152" cy="35" r="1.7" fill="white" opacity=".76"/><circle cx="620" cy="323" r="0.7" fill="white" opacity=".76"/><circle cx="222" cy="188" r="0.7" fill="white" opacity=".76"/><circle cx="673" cy="285" r="1.8" fill="white" opacity=".76"/><circle cx="49" cy="239" r="1.0" fill="white" opacity=".76"/><circle cx="671" cy="211" r="1.1" fill="white" opacity=".76"/><circle cx="254" cy="1" r="1.5" fill="white" opacity=".76"/><circle cx="568" cy="188" r="1.7" fill="white" opacity=".76"/><circle cx="659" cy="257" r="1.1" fill="white" opacity=".76"/><circle cx="784" cy="271" r="0.5" fill="white" opacity=".76"/><circle cx="352" cy="183" r="1.9" fill="white" opacity=".76"/><circle cx="148" cy="270" r="0.5" fill="white" opacity=".76"/><circle cx="624" cy="1" r="0.6" fill="white" opacity=".76"/><circle cx="265" cy="238" r="0.6" fill="white" opacity=".76"/><circle cx="400" cy="288" r="0.6" fill="white" opacity=".76"/><circle cx="269" cy="28" r="1.3" fill="white" opacity=".76"/><circle cx="2" cy="5" r="0.6" fill="white" opacity=".76"/><circle cx="495" cy="107" r="1.4" fill="white" opacity=".76"/><circle cx="87" cy="187" r="1.3" fill="white" opacity=".76"/><circle cx="63" cy="80" r="0.4" fill="white" opacity=".76"/><circle cx="716" cy="151" r="1.3" fill="white" opacity=".76"/><circle cx="227" cy="222" r="1.3" fill="white" opacity=".76"/><circle cx="408" cy="75" r="0.6" fill="white" opacity=".76"/><circle cx="638" cy="25" r="1.3" fill="white" opacity=".76"/><circle cx="395" cy="137" r="1.5" fill="white" opacity=".76"/><circle cx="281" cy="315" r="1.1" fill="white" opacity=".76"/><circle cx="338" cy="326" r="1.5" fill="white" opacity=".76"/><circle cx="680" cy="199" r="1.4" fill="white" opacity=".76"/><circle cx="416" cy="188" r="0.6" fill="white" opacity=".76"/><circle cx="49" cy="207" r="1.6" fill="white" opacity=".76"/><circle cx="536" cy="111" r="0.6" fill="white" opacity=".76"/><circle cx="225" cy="281" r="1.0" fill="white" opacity=".76"/><circle cx="70" cy="244" r="1.7" fill="white" opacity=".76"/><circle cx="625" cy="77" r="0.7" fill="white" opacity=".76"/><circle cx="594" cy="251" r="1.1" fill="white" opacity=".76"/><circle cx="682" cy="111" r="1.7" fill="white" opacity=".76"/><circle cx="141" cy="74" r="1.0" fill="white" opacity=".76"/><circle cx="780" cy="101" r="0.9" fill="white" opacity=".76"/><circle cx="359" cy="226" r="1.4" fill="white" opacity=".76"/><circle cx="455" cy="24" r="1.1" fill="white" opacity=".76"/><circle cx="371" cy="230" r="0.7" fill="white" opacity=".76"/><circle cx="509" cy="108" r="0.9" fill="white" opacity=".76"/><circle cx="271" cy="23" r="1.3" fill="white" opacity=".76"/><circle cx="217" cy="59" r="1.1" fill="white" opacity=".76"/><circle cx="178" cy="174" r="0.4" fill="white" opacity=".76"/><circle cx="361" cy="102" r="1.4" fill="white" opacity=".76"/><circle cx="784" cy="101" r="1.2" fill="white" opacity=".76"/><circle cx="525" cy="19" r="1.9" fill="white" opacity=".76"/><circle cx="149" cy="102" r="1.0" fill="white" opacity=".76"/><circle cx="348" cy="313" r="0.8" fill="white" opacity=".76"/><circle cx="238" cy="85" r="1.1" fill="white" opacity=".76"/><circle cx="10" cy="311" r="1.0" fill="white" opacity=".76"/><circle cx="704" cy="312" r="1.3" fill="white" opacity=".76"/><circle cx="290" cy="157" r="0.6" fill="white" opacity=".76"/><circle cx="487" cy="172" r="1.7" fill="white" opacity=".76"/><circle cx="301" cy="263" r="1.1" fill="white" opacity=".76"/><circle cx="713" cy="284" r="1.6" fill="white" opacity=".76"/><circle cx="654" cy="29" r="0.7" fill="white" opacity=".76"/><circle cx="788" cy="203" r="0.8" fill="white" opacity=".76"/><circle cx="55" cy="312" r="1.4" fill="white" opacity=".76"/><circle cx="154" cy="114" r="0.8" fill="white" opacity=".76"/><circle cx="534" cy="198" r="0.5" fill="white" opacity=".76"/><circle cx="340" cy="199" r="1.1" fill="white" opacity=".76"/><circle cx="183" cy="319" r="1.5" fill="white" opacity=".76"/><circle cx="737" cy="11" r="1.7" fill="white" opacity=".76"/><circle cx="629" cy="234" r="0.6" fill="white" opacity=".76"/><circle cx="299" cy="190" r="0.7" fill="white" opacity=".76"/><circle cx="92" cy="83" r="0.9" fill="white" opacity=".76"/><circle cx="651" cy="51" r="1.0" fill="white" opacity=".76"/><circle cx="682" cy="150" r="1.5" fill="white" opacity=".76"/><circle cx="249" cy="252" r="1.6" fill="white" opacity=".76"/><circle cx="522" cy="276" r="0.6" fill="white" opacity=".76"/><circle cx="143" cy="249" r="0.7" fill="white" opacity=".76"/><circle cx="626" cy="41" r="0.5" fill="white" opacity=".76"/><circle cx="26" cy="298" r="1.0" fill="white" opacity=".76"/><circle cx="222" cy="70" r="1.5" fill="white" opacity=".76"/><circle cx="221" cy="311" r="1.7" fill="white" opacity=".76"/><circle cx="394" cy="174" r="1.7" fill="white" opacity=".76"/><circle cx="284" cy="230" r="0.4" fill="white" opacity=".76"/><circle cx="507" cy="39" r="1.2" fill="white" opacity=".76"/><circle cx="303" cy="10" r="0.8" fill="white" opacity=".76"/><circle cx="290" cy="286" r="0.6" fill="white" opacity=".76"/><circle cx="356" cy="303" r="1.6" fill="white" opacity=".76"/><circle cx="755" cy="54" r="1.4" fill="white" opacity=".76"/><circle cx="750" cy="234" r="1.5" fill="white" opacity=".76"/><circle cx="10" cy="18" r="0.6" fill="white" opacity=".76"/><circle cx="472" cy="72" r="1.4" fill="white" opacity=".76"/><circle cx="723" cy="11" r="1.2" fill="white" opacity=".76"/><circle cx="332" cy="236" r="0.9" fill="white" opacity=".76"/><circle cx="654" cy="166" r="0.8" fill="white" opacity=".76"/><rect width="800" height="330" fill="url(#fog)"/></svg><div class="wrap"><small>TabPFN 3.5　/　Recorded simulation</small><h1>Too hot to run?</h1>
+<p>At noon a heat wave hits the toy factory. Hot motors cut out. TabPFN reads every motor and picks how fast each belt runs. Can it keep the toys coming?</p>
+<div class="hero-cta"><button class="primary" id="go">▶　Start the story</button><button id="toExplore">Explore the shift</button><button id="toResults">Results</button></div></div></article>
+<main class="wrap">
+<section id="story" aria-label="Story">
+<div class="stagebox"><canvas id="stage" width="2400" height="1120" role="img" aria-label="One production line: machines with motor thermometers, the belt and toys"></canvas>
+</div><div class="card" id="card" hidden></div>
+<div class="caption" aria-live="polite"><div id="cap"></div><div class="nav"><button id="replay" hidden>↺ Replay</button><button id="back">Back</button><button class="primary" id="next">Next</button></div></div>
+</section>
+<section id="explore" aria-label="Explore the shift">
+<small>Explore the whole shift</small><h2>Pick a factory and a line</h2>
+<p class="muted">Four copies of the same factory ran the same shift with the same luck. Only the controller differs.</p>
+<div class="bar"><select id="fac" aria-label="Factory"></select><select id="line" aria-label="Line"></select><span class="grow"></span><span class="muted" id="room"></span></div>
+<div class="stagebox"><canvas id="floor" width="2400" height="1120" role="img" aria-label="Selected line in the selected factory"></canvas></div><div class="card" id="card2" hidden></div>
+<div class="bar"><span class="clock" id="clock">06:00</span><button id="play" class="on">Play</button><button data-rate="1" class="on">1×</button><button data-rate="4">4×</button><button data-rate="16">16×</button><label class="muted"><input type="checkbox" id="pauseOnStop" checked> Pause at each stop</label></div>
+<input type="range" id="scrub" min="0" max="959" value="0" aria-label="Shift time">
+<div class="muted" id="evhead">Stops on this line:</div><div class="events" id="events"></div>
+<div class="score" id="shiftScore"></div>
+</section>
+<section id="results" class="read" aria-label="Results">
+<small>Results · five simulated shifts</small><h2 id="resH"></h2>
+<p id="resP"></p>
+<h3>Good toys made after noon, average of five shifts</h3>
+<div class="bars" id="bars"></div>
+<h3>Stops after noon, average per shift</h3>
+<table class="data" id="stopsT"></table>
+<h3>Every shift</h3>
+<table class="data" id="seedT"></table>
+<p class="muted" id="resNote"></p>
+</section>
+<section id="how" class="read" aria-label="How it works">
+<small>How it works</small><h2>One question, asked every two minutes</h2>
 <ol>
-<li><b>Read the machines.</b> Each of 18 programmable logic controllers reports machine conditions, including vibration, motor current and temperature. The controller can’t see the dock temperature shown in the replay.</li>
-<li><b>Compare six choices per machine.</b> For five speeds and a short service stop, TabPFN estimates lost output and fault risk over ten minutes, plus lost output over an hour.</li>
-<li><b>Act on the forecast.</b> Pick a speed for each line to maximize good toys. Stop for service when the predicted hour of lost output outweighs the cost of stopping now.</li>
-<li><b>Learn from the next batch.</b> Once outcomes are known, the adaptive controller replaces old examples with new ones. The frozen controller keeps its earlier examples. The model weights stay fixed.</li></ol>
-<details>
-<summary>Training and replay details</summary>
-<p>The initial context uses 3,000 machine records sampled from the first 16 of 20 simulated days on four lines. Aurora Sleds was left out of the initial sample. TabPFN 3.5 Fast ran on a CPU, with no GPU. This page plays back recorded decisions offline.</p>
-<a href="https://github.com/WeBuildDatabases/tabby-toyworks#run-it">Reproduce the simulation</a></details></section>
-<section hidden class="read" id="results" role="tabpanel" aria-labelledby="tab-results">
-<small>Benchmark · Five seeds</small>
-<h2>Fresh examples added 5,130 good toys after the cold snap</h2><p>Adaptive TabPFN beat frozen TabPFN in all five runs. Both used the same model weights. Only the adaptive controller updated its examples.</p><p>Fixed speed finished 35 toys ahead of adaptive TabPFN on average. The hand-tuned rule produced 1,222 more toys than adaptive TabPFN.</p><p>The bar is an experienced employee with years on the floor, and they still lead in our example. On its first day on the job, TabPFN made within 3% as many good toys as the tenured expert, with no thermometer and no one telling it what to watch. That’s a very good first day. Our “expert” is a hand-tuned rule written by someone who knows every way this simulator fails.</p><h3>Good toys after the cold snap</h3>
-<div id="chart"></div>
-<p class="muted">Mean output from the published benchmark, seeds 100 to 104. Bars start at zero.</p>
-<details id="runs"><summary>See all five runs</summary><div class="scroll"><table><thead><tr><th>Seed</th><th>Adaptive</th><th>Frozen</th><th>Gain</th></tr></thead><tbody id="runRows"></tbody></table></div><p>Highlighted seed = factory replay. This table uses published benchmark totals.</p></details><h3>Same controller, different plant model</h3>
-<p>Is TabPFN doing the work, or would any model do? We kept the controller, the context and the rolling memory identical and swapped TabPFN for LightGBM, refit whenever the table changes.</p>
-<div id="chart2"></div>
-<p class="muted">Mean good toys after the cold snap, seeds 100 to 104. TabPFN came out ahead on every seed, frozen and adaptive. LightGBM settings were not tuned for this task.</p>
-<div class="comparison"><b>Which run the floor replays</b>
-<p id="difference"></p>
-<a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/replay_vs_benchmark.md">How we checked</a></div>
-<details>
-<summary>Normal weather and full benchmark</summary>
-<p>With no cold snap (seeds 100 to 104), the hand-tuned rule averaged 76,081 good toys across a full shift. TabPFN averaged 74,786 and fixed speed 74,114. On Aurora Sleds, the line TabPFN never saw in its starting examples, it beat fixed speed by 2.9%, against 0.7% on the other four lines. The adaptive version wasn’t run for normal weather.</p>
-<a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/closed_loop.md">View results by seed</a></details></section>
-<footer>Recorded simulation &nbsp; · &nbsp; 
-<a href="https://github.com/WeBuildDatabases/tabby-toyworks">Code and README ↗</a>
-<a href="https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/toyworks/controller.py">Controller ↗</a></footer></main>
+<li><b>Read the machines.</b> Each of 18 machines reports its motor temperature, vibration, current and how many bad toys it made lately. Nobody tells the controller the room is hot.</li>
+<li><b>Ask TabPFN about every option.</b> For each machine, at each of five belt speeds and for a short service stop, TabPFN predicts how much output will be lost and how likely a stop is in the next 10 minutes. That is 108 options in one call.</li>
+<li><b>Pick the belt speed.</b> For each line the controller takes the speed with the most good toys predicted, moving at most one step at a time, and stops a machine for service when that pays off over the next hour.</li>
+<li><b>Starting examples only.</b> The TabPFN in the story keeps only its examples from 20 normal days. We also tested a copy that adds each outcome to its examples during the shift (the model is never retrained); Results shows how it did.</li>
+</ol>
+<details><summary>The heat model and where it comes from</summary><div id="heatNotes"></div></details>
+<p class="muted">TabPFN 3.5 Fast, open weights, on a CPU. This page plays back a recorded shift; nothing runs in your browser. <a href="https://github.com/WeBuildDatabases/tabby-toyworks">Code and README</a> · <a href="cold-snap/">Our earlier cold-snap experiment</a></p>
+</section>
+</main>
+<footer><div class="wrap">Tinsel Ridge Toyworks · a simulated toy factory for the Prior Labs “Give Tabby Limbs” challenge. Each drawn toy stands for several real ones; all counts come from the recording.</div></footer>
 <script>
-const W = 1600, H = 1010;
-const cv = document.getElementById("c"), g = cv.getContext("2d");
-const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));   // at least 2x so the floor stays sharp
-cv.width = W * DPR; cv.height = H * DPR; g.scale(DPR, DPR);
-
-const SNAP_LEAD = 5;   // "Jump to cold snap" starts this many shift minutes before the snap
-const VIS_MAX = 4;    // toys and belts never animate faster than 4 shift minutes per second; the clock can run faster
-const BELT_PX = 60;   // belt drawing speed, px per shift minute at 100% (visual pacing only)
-const LANE0 = 18, LANE_H = 150, BELT_X0 = 230, BELT_X1 = 1235, DIVERT_X = 1165, PAL_X = 1300, PANEL_X = 1420;
-const LOOKS = ["fine", "wobbly", "squashed", "droopy"];
-const CAUSES = ["", "bearing", "jam", "over-temp", "micro-stop"];
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let tour = true, tourLabel = "";
-let T = null, minute = 0, rate = 1, playing = true, showGhost = true, last = performance.now();
-const lanes = [];
-
-
-
-function init() {
-  document.getElementById("scrub").max = T.meta.minutes - 1;
-  document.getElementById("note").textContent =
-    `Recorded run · seed ${T.meta.seed} · model: ${T.meta.backend} · Cold Snap at ${hhmm(T.meta.cold_at)} · ` +
-    `each moving toy stands for several real toys; counts are exact.`;
-  T.meta.lines.forEach((L, li) => {
-    const ms = T.meta.machines.map((m, i) => ({ ...m, id: i })).filter(m => m.line === li);
-    const work = ms.filter(m => m.kind !== "palletizer");
-    const span = DIVERT_X - 40 - BELT_X0;
-    work.forEach((m, j) => m.x = BELT_X0 + 20 + (j + 0.5) * span / work.length);
-    const pal = ms.find(m => m.kind === "palletizer"); pal.x = PAL_X;
-    lanes.push({ li, y: LANE0 + li * LANE_H, work, pal, toys: [], bin: [], binN: 0, ghostBin: 0, carry: 0, gcarry: 0, arm: 0 });
-  });
-  reset(0);
-}
-
-function reset(m) {
-  minute = Math.min(T.meta.minutes-1,Math.max(0,Math.floor(m)));m=minute;document.getElementById("scrub").value=m;
-  lanes.forEach(l => { l.carry=0;l.gcarry=0;l.arm=0;l.toys = []; l.bin = []; l.binN = 0; l.ghostBin = 0; });
-  for (let t = 0; t < m; t++) lanes.forEach(l => { l.binN += misAt(l, t); });
-}
-function misAt(l, t) { return l.work.concat([l.pal]).reduce((a, m) => a + T.mis[t][m.id], 0); }
-function hhmm(min) { const h = 6 + Math.floor(min / 60), mm = Math.floor(min % 60); return `${String(h % 24).padStart(2, "0")}:${String(mm).padStart(2, "0")}`; }
-
-// ---------- simulation of the visual toys ----------
-function spawn(l, t, dt) {
-  const L = T.meta.lines[l.li];
-  const per = L.rate / 1.5;                        // moving toys are representative: about 1.5 per shift minute at nameplate
-  const toys = T.toys[t][l.li];
-  l.carry += toys / per * dt;
-  const misN = misAt(l, t);
-  while (l.carry >= 1) {
-    l.carry -= 1;
-    const p = toys > 0 ? Math.min(0.9, misN / toys * 2.5) : 0;
-    let look = 0;
-    if (Math.random() < p) {
-      const ms = l.work.concat([l.pal]).filter(m => T.mis[t][m.id] > 0);
-      const m = ms[Math.floor(Math.random() * ms.length)];
-      look = m ? (T.look[t][m.id] || 2) : 2;
-    }
-    l.toys.push({ detail: (l.detail=!l.detail), x: BELT_X0 + Math.random() * 6, look, ghost: false, off: 0, vy: 0 });
-  }
-  if (showGhost && t >= T.meta.cold_at) {
-    l.gcarry += T.ghost_good[t][l.li] / per * dt;
-    while (l.gcarry >= 1) { l.gcarry -= 1; l.toys.push({ x: BELT_X0, look: 0, ghost: true, off: 0, vy: 0 }); }
-  }
-}
-
-function advance(dtMin) {
-  const t = Math.min(T.meta.minutes - 1, Math.floor(minute));
-  lanes.forEach(l => {
-    spawn(l, t, dtMin);
-    const running = T.run[t][l.li];
-    const v = running ? BELT_PX * T.speed[t][l.li] : 0;               // px per sim-minute
-    const gv = BELT_PX * (T.ghost_speed[t] ? T.ghost_speed[t][l.li] : 1);
-    l.toys.forEach(p => {
-      if (p.off) { p.off += dtMin; p.y0 = (p.y0 || 0) + p.vy * dtMin; p.vy += 60 * dtMin; return; }
-      p.x += (p.ghost ? gv : v) * dtMin;
-      if (!p.ghost && p.look && p.x >= DIVERT_X) { p.off = 0.001; p.vy = -40; }
-    });
-    l.toys = l.toys.filter(p => {
-      if (p.off && p.off > 0.6) { l.bin.push(p.look); if (l.bin.length > 18) l.bin.shift(); return false; }
-      return p.x < PAL_X - 20;
-    });
-    if (running) l.arm += dtMin * 3.2 * T.speed[t][l.li];
-  });
-  // ghost misfits pile up faster after the snap
-  if (t >= T.meta.cold_at) lanes.forEach(l => { l.ghostBin += 0; });
-}
-
-// ---------- drawing ----------
-let stopAt=null,lastKey='',coach=null;document.fonts.ready.then(()=>{lastKey=''});function frame(now) {
-  const dt = Math.max(0,Math.min(0.1, (now - last) / 1000)); last = now;
-  if (playing && T) {
-    if (tour) { const c = tourChapter(minute); rate = c.rate; if (c.label !== tourLabel) { tourLabel = c.label; el("tourNote").textContent = "Tour: " + c.label; } }
-    const step = Math.min(rate * dt,stopAt===null?Infinity:Math.max(0,stopAt-minute));
-    advance(Math.min(step, VIS_MAX * dt));   // visual pacing only; counts below use the full step
-    const before = Math.floor(minute);
-    minute = Math.min(T.meta.minutes - 1, minute + step);
-    for (let t = before; t < Math.floor(minute); t++) lanes.forEach(l => { l.binN += misAt(l, t); });
-    if(stopAt!==null&&minute>=stopAt){stopAt=null;playing=false;setPlay();el('tourNote').textContent='Paused at a speed change. Play to continue or skip to the next change.';if(coach){coach.phase='pause';renderCoach()}}
-    if (minute >= T.meta.minutes - 1) playing = false, setPlay();
-    document.getElementById("scrub").value = Math.floor(minute);
-  }
-  const key=playing+'|'+minute+'|'+rate+'|'+tour+'|'+el('line').value+'|'+full+'|'+showGhost+'|'+el('floor').hidden;
-  if(playing||key!==lastKey){lastKey=key;draw()}   // a paused floor is not repainted every frame
-  requestAnimationFrame(frame);
-}
-
-function draw() {
- if(el('floor').hidden)return
-  const t = Math.min(T.meta.minutes - 1, Math.floor(minute));
-  if(!full){el('clock').textContent=hhmm(minute);refresh(t);return}
-  const amb = T.ambient[t], cold = Math.max(0, Math.min(1, (15 - amb) / 11));
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = "#f6f1e7"; g.fillRect(0, 0, W, H);
-  if (cold > 0) { g.fillStyle = `rgba(160,200,235,${0.22 * cold})`; g.fillRect(0, 0, W, H); }
-  document.getElementById("clock").textContent = hhmm(minute);
-  lanes.forEach(l => drawLane(l, t));
-  drawPanel(t);
-  drawBottom(t, amb, cold);
-  if (cold > 0.05) drawSnow(cold); refresh(t);
-  // T.explore marks minutes when the live controller noticed its predictions were off (export_trace.py).
-  // This recorded run explores nothing (explore=0, surprise_explore=False), so the copy says "predictions are off".
-  if (T.explore[t]) banner("Predictions are off: new outcomes are joining TabPFN's table");
-}
-
-function drawLane(l, t) {
-  const L = T.meta.lines[l.li], y = l.y, by = y + 98;
-  g.fillStyle = l.li % 2 ? "#efe8da" : "#f3eddf"; g.fillRect(0, y, PANEL_X - 10, LANE_H - 6);
-  // label
-  g.fillStyle = "#1d2433"; g.font = "700 19px Caslon, Georgia, serif"; g.fillText(L.name, 16, y + 30);
-  g.font = "12px system-ui"; g.fillStyle = "#5b6473";
-  g.fillText(`making: ${L.toys[T.sku[t][l.li]]}`, 16, y + 50);
-  const sp = T.speed[t][l.li];
-  g.fillStyle = sp < 0.94 ? "#18466f" : sp > 1.06 ? "#8a4b00" : "#1d2433";
-  g.font = "600 13px system-ui"; g.fillText(`belt speed ${Math.round(sp * 100)}%`, 16, y + 70);
-  if (T.co[t][l.li]) { g.fillStyle = "#5b6473"; g.fillText("changeover", 16, y + 90); }
-  if (L.test_line) { tag(16, y + 96, "NOT IN STARTING EXAMPLES", "#8a4b00"); }
-  // belt
-  g.fillStyle = "#3b3f48"; g.fillRect(BELT_X0, by - 6, BELT_X1 - BELT_X0, 14);
-  g.strokeStyle = "#6b7080"; g.lineWidth = 1;
-  const run = T.run[t][l.li], off = (minute * BELT_PX * sp) % 24;
-  for (let x = BELT_X0 + (run ? off : 0); x < BELT_X1; x += 24) { g.beginPath(); g.moveTo(x, by - 6); g.lineTo(x, by + 8); g.stroke(); }
-  // diverter gate + misfit bin
-  const flick = l.toys.some(p => p.off && p.off < 0.3);
-  g.save(); g.translate(DIVERT_X, by - 6); g.rotate(flick ? -0.9 : 0); g.fillStyle = "#b3261e"; g.fillRect(-2, -26, 4, 26); g.restore();
-  drawBin(l, DIVERT_X - 30, by + 14);
-  // toys (they pass through the machines, so machines are drawn on top)
-  l.toys.forEach(p => {
-    if (p.ghost && !showGhost) return;
-    const x = p.off ? DIVERT_X + p.off * 40 : p.x, yy = p.off ? by - 14 + (p.y0 || 0) : by - 14;
-    if (!p.off) drawToy(l.li, x, yy, p.look, p.ghost);
-  });
-  l.work.forEach(m => drawMachine(m, t, by));
-  l.toys.forEach(p => { if (p.off) drawToy(l.li, DIVERT_X + p.off * 40, by - 14 + (p.y0 || 0), p.look, false); });
-  drawPalletizer(l, t, by);
-}
-
-function drawMachine(m, t, by) {
-  const st = T.state[t][m.id], cause = T.cause[t][m.id], risk = T.risk[t][m.id];
-  const x = m.x - 45, y = by - 52;
-  g.fillStyle = st === 2 ? "#f6d5d2" : st === 1 ? "#e4e2dd" : "#dfe9e2";
-  g.strokeStyle = st === 2 ? "#b3261e" : "#7b8794"; g.lineWidth = 1.5;
-  g.font = "600 12px system-ui"; const bw = Math.max(90, g.measureText(m.name).width + 16);   // widen for long names
-  rr(m.x - bw / 2, y, bw, 46, 6); g.fill(); g.stroke();
-  g.fillStyle = "#1d2433"; g.font = "600 12px system-ui"; g.textAlign = "center";
-  g.fillText(m.name, m.x, y + 18);
-  g.font = "12px system-ui"; g.fillStyle = st === 2 ? "#b3261e" : "#5b6473";
-  g.fillText(st === 2 ? `stopped: ${CAUSES[cause]}` : st === 1 ? "waiting" : "running", m.x, y + 34);
-  // PLC card
-  const cy = y - 44, glow = risk > 0.35 ? "#b3261e" : risk > 0.15 ? "#c77700" : "#9aa5b1";
-  g.fillStyle = "#fff"; g.strokeStyle = glow; g.lineWidth = risk > 0.15 ? 2.5 : 1;
-  rr(x - 6, cy, 102, 44, 5); g.fill(); g.stroke();
-  g.fillStyle = "#5b6473"; g.font = "11px ui-monospace, Consolas, monospace"; g.textAlign = "left";
-  g.fillText(`PLC-${String(m.id + 101)}`, x, cy + 12);
-  g.fillText(`vib ${T.vib[t][m.id].toFixed(1)}`, x, cy + 25);
-  g.fillText(`${T.temp[t][m.id].toFixed(0)}°C`, x + 52, cy + 25);
-  g.fillStyle = "#e6e2d8"; g.fillRect(x, cy + 31, 90, 7);
-  g.fillStyle = glow; g.fillRect(x, cy + 31, 90 * Math.min(1, risk / 0.5), 7);
-  g.fillStyle = "#5b6473"; g.font = "9px system-ui"; g.fillText("stop risk", x + 48, cy + 12);
-  g.textAlign = "left";
-  g.strokeStyle = "#9aa5b1"; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(m.x, cy + 44); g.lineTo(m.x, y); g.stroke(); g.setLineDash([]);
-}
-
-function drawPalletizer(l, t, by) {
-  const m = l.pal, st = T.state[t][m.id], risk = T.risk[t][m.id];
-  const base = { x: PAL_X - 45, y: by + 22 };
-  // pallet with stacked cases
-  let goodSoFar = 0; for (let k = 0; k <= t; k++) goodSoFar += T.good[k][l.li];
-  const cases = Math.floor(goodSoFar / (T.meta.lines[l.li].rate * 4));
-  const onPallet = cases % 12;
-  g.fillStyle = "#a07a4f"; g.fillRect(PAL_X + 10, by + 22, 74, 8);
-  for (let k = 0; k < onPallet; k++) {
-    const cx = PAL_X + 12 + (k % 3) * 24, cy = by + 6 - Math.floor(k / 3) * 15;
-    g.fillStyle = "#c9a46b"; g.strokeStyle = "#7d5d33"; g.lineWidth = 1; g.fillRect(cx, cy, 22, 14); g.strokeRect(cx, cy, 22, 14);
-  }
-  // arm: swings between belt end and pallet
-  const ph = (Math.sin(l.arm) + 1) / 2, a1 = -1.9 + ph * 1.4;
-  const jx = base.x + Math.cos(a1) * 48, jy = base.y + Math.sin(a1) * 48;
-  const a2 = a1 + 1.2 - ph * 0.6, ex = jx + Math.cos(a2) * 42, ey = jy + Math.sin(a2) * 42;
-  g.strokeStyle = st === 2 ? "#b3261e" : "#e0a100"; g.lineWidth = 8; g.lineCap = "round";
-  g.beginPath(); g.moveTo(base.x, base.y); g.lineTo(jx, jy); g.lineTo(ex, ey); g.stroke(); g.lineCap = "butt";
-  g.fillStyle = "#3b3f48"; g.beginPath(); g.arc(base.x, base.y, 9, 0, 7); g.fill();
-  // card
-  g.fillStyle = "rgba(255,254,249,.88)"; g.fillRect(PAL_X - 14, l.y + 9, 104, 58);   // keep the card readable over the arm
-  g.fillStyle = "#1d2433"; g.font = "600 12px system-ui"; g.fillText("Palletizer", PAL_X - 10, l.y + 22);
-  g.font = "11px ui-monospace, Consolas, monospace"; g.fillStyle = st === 2 ? "#b3261e" : "#5b6473";
-  g.fillText(st === 2 ? `STOPPED: ${CAUSES[T.cause[t][m.id]]}` : `PLC-${m.id + 101}  risk ${(risk * 100).toFixed(0)}%`, PAL_X - 10, l.y + 36);
-  g.fillStyle = "#1d2433"; g.fillText(`${Math.round(goodSoFar).toLocaleString()} toys`, PAL_X - 10, l.y + 50);
-  g.fillText(`${Math.floor(cases / 12)} pallets`, PAL_X - 10, l.y + 63);
-}
-
-function drawBin(l, x, y) {
-  g.fillStyle = "#e9e3d6"; g.strokeStyle = "#8d8577"; g.lineWidth = 1.2;
-  g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x + 40, y); g.lineTo(x + 34, y + 24); g.lineTo(x - 44, y + 24); g.closePath(); g.fill(); g.stroke();
-  l.bin.forEach((look, k) => drawToy(l.li, x - 40 + (k % 9) * 9, y + 8 + Math.floor(k / 9) * 8, look, false, 0.55));
-  g.fillStyle = "#5b6473"; g.font = "12px system-ui"; g.textAlign = "right";
-  g.fillText(`Misfit Bin · ${Math.round(l.binN).toLocaleString()}`, x - 58, y + 16); g.textAlign = "left";
-}
-
 function paintToy(c,i,x,y,look,ghost,size){
  c.save();c.translate(x,y);c.scale(size,size);c.lineJoin='round';c.lineCap='round'
  if(look===1)c.rotate(.36)
@@ -586,304 +181,404 @@ function paintToy(c,i,x,y,look,ghost,size){
  }
  c.restore()
 }
-function drawToy(li,x,y,look,ghost,s=1){paintToy(g,li,x,y+9*s,look,ghost,s*.61)}
-function detailLane(l,t){
- const c=el('focus').getContext('2d'),i=l.li,running=T.run[t][i],machs=[...l.work,l.pal]
- c.save();c.scale(2,2)
- function box(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
- function label(str,x,y,sz=16,col='#163f33',wt=600){c.fillStyle=col;c.font=wt+' '+sz+'px "Segoe UI", Arial';c.textAlign='center';c.fillText(str,x,y)}
- box(0,0,1100,254,'#f5f1e6')
- box(0,190,1100,64,'#e1e8df')
- const ms=machs.length,spacing=1080/ms
- machs.forEach((m,j)=>{
-  const x=10+(j+.5)*spacing,id=m.id,st=T.state[t][id],risk=T.risk[t][id],alert=st===2,accent=alert?'#a22b23':st?'#62675e':'#1b614b'
-  box(x-10,69,20,43,'#8c9d91');box(x-29,105,58,15,accent,3)
-  box(x-spacing/2+6,10,spacing-12,84,'#fffef9',5);box(x-spacing/2+6,10,spacing-12,4,accent)
-  label(m.name,x,37,18)
-  label(alert?'Stopped · '+CAUSES[T.cause[t][id]]:st===1?'Waiting':'Running',x,60,15,accent)
-  label('Stop risk  '+Math.round(100*risk)+'%',x,82,15,risk>.35?'#a32b29':'#405852',500)
- })
- box(0,177,984,22,'#25433e',4)
- for(let x=(running?minute*BELT_PX*T.speed[t][i]:0)%32-32;x<980;x+=32){box(x,180,24,13,'#52726a',3);box(x+7,182,7,7,'#d8e3da',4)}
- const path=x=>22+(x-BELT_X0)*.89
- if(showGhost&&t>=T.meta.cold_at){
-  label('Frozen baseline',93,232,16,'#325d82')
-  box(178,242,673,3,'#849eae')
-  for(const p of l.toys)if(p.ghost&&p.x<1190)paintToy(c,i,195+(p.x-230)*.66,240,0,true,.69)
- }else label('Toys move from left to right  →',182,232,16)
- for(const p of l.toys)if(!p.ghost){
-  if(p.detail!==false&&!p.off)paintToy(c,i,path(p.x),176,p.look,false,1.19)
-  else if(p.off&&p.off<.55)paintToy(c,i,path(DIVERT_X)+p.off*110,176+(p.y0||0)*4+p.off*80,p.look,false,.97)
- }
- box(860,203,121,45,'#b9a27d',5);box(856,202,129,6,'#7e603f',2)
- label('Misfits  '+fmt(l.binN),920,232,15,'#271e12')
- const phase=(Math.sin(l.arm)+1)/2
- c.strokeStyle=T.state[t][l.pal.id]===2?'#a62b21':'#cb7e14';c.lineWidth=11;c.lineCap='round'
- c.beginPath();c.moveTo(1018,191);c.lineTo(1002,134);c.lineTo(949+phase*116,152);c.stroke()
- for(const [x,y] of [[1018,191],[1002,134],[949+phase*116,152]])box(x-7,y-7,14,14,'#213e35',7)
- box(994,194,47,8,'#213e35');box(1008,237,82,8,'#78593b')
- for(let j=0;j<4;j++)box(1010+(j%2)*38,222-Math.floor(j/2)*16,36,15,'#bb8752',2)
- c.restore()
-}
 
-function drawPanel(t) {
-  lanes.forEach(l => {
-    let run = 0, toys = 0, good = 0;
-    for (let k = 0; k <= t; k++) { run += T.run[k][l.li]; toys += T.toys[k][l.li]; good += T.good[k][l.li]; }
-    const L = T.meta.lines[l.li], A = run / (t + 1), P = run ? toys / (L.rate * 1.1 * run) : 0, Q = toys ? good / toys : 0, O = A * P * Q;
-    const x = PANEL_X, y = l.y + 12;
-    g.fillStyle = "#1d2433"; g.font = "600 12px system-ui"; g.fillText("OEE so far", x, y + 4);
-    [["Availability", A], ["Performance", P], ["Quality", Q], ["OEE", O]].forEach(([n, v], k) => {
-      const yy = y + 16 + k * 24;
-      g.fillStyle = "#5b6473"; g.font = "12px system-ui"; g.fillText(n, x, yy + 9);
-      g.fillStyle = "#e6e2d8"; g.fillRect(x + 78, yy, 70, 11);
-      g.fillStyle = k === 3 ? "#1d2433" : "#2e7d4f"; g.fillRect(x + 78, yy, 70 * Math.min(1, v), 11);
-      g.fillStyle = "#1d2433"; g.fillText(`${(v * 100).toFixed(0)}%`, x + 152, yy + 9);
-    });
-  });
-}
+// Tinsel Ridge Toyworks: heat-wave replay. Reads heat.json (scripts/export_heat_trace.py).
+// Every number shown comes from heat.json or from RESULTS (results/runs/heat_*.json, injected at build).
+const RESULTS = {"fixed": {"mean": 38045.4, "per_seed": [36682.0, 37215.0, 39766.0, 39722.0, 36842.0], "per_line": [[5233.0, 8753.0, 5665.0, 14038.0, 2993.0], [5730.0, 9055.0, 6100.0, 12929.0, 3401.0], [5300.0, 9709.0, 6456.0, 14701.0, 3600.0], [5362.0, 9293.0, 6435.0, 15359.0, 3273.0], [5230.0, 8626.0, 5815.0, 14351.0, 2820.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [16, 10, 9, 7, 13], "fault_stops": [34, 31, 30, 31, 30], "secs": 2}, "threshold": {"mean": 45792.325, "per_seed": [45374.625, 45278.875, 46595.75, 45896.375, 45816.0], "per_line": [[6159.5, 10773.5, 7910.6, 16277.0, 4254.0], [6420.5, 10117.5, 7829.6, 16677.2, 4234.0], [6647.5, 11073.0, 8052.0, 16533.2, 4290.0], [6573.5, 10817.0, 7721.6, 16654.2, 4130.0], [6529.0, 10724.5, 7828.5, 16469.0, 4265.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [0, 0, 0, 0, 0], "fault_stops": [7, 8, 7, 12, 4], "secs": 3}, "model": {"per_seed": [42862.775, 42532.275, 44355.174999999996, 43361.75, 44537.8], "per_line": [[6188.4, 10507.5, 6727.9, 15262.0, 4177.0], [6505.3, 9229.5, 7691.6, 15252.2, 3853.6], [6280.8, 11241.0, 7232.9, 15344.5, 4256.0], [5818.9, 10800.0, 7739.5, 14931.7, 4071.6], [6625.6, 11072.0, 7262.5, 15562.5, 4015.2]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [1, 6, 3, 4, 3], "fault_stops": [16, 16, 15, 21, 11], "secs": [2095, 2221, 2152, 2193, 1654], "mean": 43529.955}, "rolling_noexplore": {"per_seed": [41121.0, 35483.225000000006, 44184.274999999994], "per_line": [[4964.0, 10154.5, 7173.8, 15504.8, 3324.0], [5771.7, 5135.0, 6951.9, 14039.2, 3585.4], [5118.1, 11105.5, 7273.9, 16812.0, 3874.8]], "seeds": [100, 101, 102], "over_temp_stops": [8, 17, 5], "fault_stops": [19, 27, 17], "secs": [2052, 2037, 2041], "mean": 40262.833333333336}, "headline": "", "summary": "", "note": "", "heatNotes": "<p>The heat model is simple on purpose, but each piece follows how real motors behave:</p>\n<ul>\n<li><b>Motors heat up with load.</b> Winding temperature rises above the room by 70&nbsp;\u00b0C \u00d7 load\u00b2, because copper losses grow with the square of the current, and it settles with a 25-minute time constant (60 minutes when stopped, because the shaft fan stops too). This is the same first-order model motor protection relays use to estimate how much thermal capacity is used (<a href=\"https://prorelay.tamu.edu/wp-content/uploads/sites/3/2018/03/Motor-Thermal-Capacity-Used-%E2%80%93-How-Does-the-Relay-Know-TAMU-03-14-2018.pdf\">Texas A&amp;M Protective Relay Conference</a>).</li>\n<li><b>A hot room leaves less headroom.</b> Motor ratings assume a 40&nbsp;\u00b0C room, and insulation has a hard temperature class, 155&nbsp;\u00b0C for class F (<a href=\"https://easa.com/resources/trade_press/when-it-comes-to-motors-how-hot-is-hot\">EASA: how hot is hot?</a>).</li>\n<li><b>A safety switch cuts the motor out.</b> Here it trips at 140&nbsp;\u00b0C, and the motor may restart only after cooling to 100&nbsp;\u00b0C, as a thermal overload relay does (<a href=\"https://www.productinfo.schneider-electric.com/tesys_tera_ug/tesys-tera-motor-management-system-user-guide/EN/TeSys%20Tera-User%20Guide-DOCA0257EN-00.xml/$/ThermalOverload-E03D48B0\">Schneider Electric TeSys thermal overload</a>).</li>\n<li><b>Heat thins the grease.</b> Bearing grease life roughly halves for every 15&nbsp;\u00b0C hotter, so bearings wear faster in the heat (<a href=\"https://www.stle.org/files/TLTArchives/2010/10_October/Technical_Analysis.aspx\">STLE: grease life in ball bearings</a>).</li>\n<li><b>Paint and glue booths run hot</b> when the room is above 30&nbsp;\u00b0C, and stop above 84&nbsp;\u00b0C.</li>\n</ul>\n<p>These rules were fixed before any controller was run on the heat wave (<a href=\"https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/heat_design.md\">design note</a>).</p>"};
+const SPEEDS = [0.8, 0.875, 0.95, 1.025, 1.1];
+const FACT = ['frozen', 'adaptive', 'fixed', 'rule'];
+const NAME = {frozen: 'TabPFN', adaptive: 'TabPFN + new examples', fixed: 'Fixed speed', rule: 'Expert’s rule'};
+const W = 1200, H = 560, CW = 420, VIS_MAX = 3, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = id => document.getElementById(id), fmt = n => Math.round(n).toLocaleString('en-US');
+const pc = s => +(s * 100).toFixed(1) + '%', hhmm = m => String(6 + Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+let D, M, N;
 
-function drawBottom(t, amb, cold) {
-  const y = LANE0 + 5 * LANE_H + 6;
-  g.fillStyle = "#fffdf8"; g.strokeStyle = "#d9d0bf"; g.lineWidth = 1; rr(10, y, W - 20, H - y - 10, 8); g.fill(); g.stroke();
-  // thermometer
-  g.fillStyle = "#1d2433"; g.font = "700 17px Caslon, Georgia, serif"; g.fillText("Loading dock", 28, y + 30);
-  g.font = "12px system-ui"; g.fillStyle = "#5b6473"; g.fillText(cold > 0.3 ? "door open · belts icy, jams at speed" : "door closed", 28, y + 48);
-  g.fillStyle = "#e6e2d8"; g.fillRect(28, y + 62, 160, 14);
-  g.fillStyle = cold > 0 ? "#3a78b5" : "#c77700"; g.fillRect(28, y + 62, 160 * Math.max(0.05, Math.min(1, (amb - 0) / 26)), 14);
-  g.fillStyle = "#1d2433"; g.font = "600 22px system-ui"; g.fillText(`${amb.toFixed(1)}°C`, 28, y + 108);
-  // ghost twin comparison
-  const cs = T.meta.cold_at;
-  const x0 = 260;
-  g.fillStyle = "#1d2433"; g.font = "700 17px Caslon, Georgia, serif"; g.fillText("Ghost twin", x0, y + 30);
-  g.font = "12px system-ui"; g.fillStyle = "#5b6473";
-  g.fillText("Same factory, same luck, frozen at what it knew before the cold. The live factory keeps adding new rows to TabPFN's table.", x0, y + 48);
-  if (t < cs) { g.fillText(`Starts when the Cold Snap hits at ${hhmm(cs)}.`, x0, y + 72); return; }
-  let lg = 0, gg = 0; const sl = [], sg = [];
-  for (let k = cs; k <= t; k++) { lg += T.good[k].reduce((a, b) => a + b, 0); gg += T.ghost_good[k].reduce((a, b) => a + b, 0); sl.push(lg); sg.push(gg); }
-  const saved = lg - gg;
-  g.fillStyle = saved >= 0 ? "#2e7d4f" : "#b3261e"; g.font = "700 30px system-ui";
-  g.fillText(`${saved >= 0 ? "+" : "−"}${Math.abs(Math.round(saved)).toLocaleString()}`, x0, y + 100);
-  g.font = "12px system-ui"; g.fillStyle = "#5b6473"; g.fillText(saved >= 0 ? "toys saved since the snap" : "toys behind the ghost since the snap", x0, y + 118);
-  g.fillText(`live ${Math.round(lg).toLocaleString()} · ghost ${Math.round(gg).toLocaleString()}`, x0, y + 136);
-  // chart of the gap
-  const cx = 520, cw = 1040, ch = 110, cy = y + 64, n = T.meta.minutes - cs;
-  const mx = Math.max(1, ...sl.map((v, i) => Math.abs(v - sg[i])));
-  g.strokeStyle = "#d9d0bf"; g.beginPath(); g.moveTo(cx, cy + ch / 2); g.lineTo(cx + cw, cy + ch / 2); g.stroke();
-  g.strokeStyle = "#2e7d4f"; g.lineWidth = 2; g.beginPath();
-  sl.forEach((v, i) => { const xx = cx + i / n * cw, yy = cy + ch / 2 - (v - sg[i]) / mx * ch / 2; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }); g.stroke(); g.lineWidth = 1;
-  g.fillStyle = "#5b6473"; g.font = "12px system-ui"; g.fillText("live minus ghost, good toys", cx, cy - 6);
+// ---------- reading the recording ----------
+const isMotor = m => M.machines[m].kind !== 'thermal';
+const lineMachines = li => M.machines.map((x, i) => i).filter(i => M.machines[i].line === li);
+const limitOf = m => isMotor(m) ? D.meta.trip_c : 84;
+function downFor(k, m, t) { const s = D.run[k].state; let n = 0; while (t + n < N && s[t + n][m] === 2) n++; return n }
+function causeText(k, m, t) {
+  const c = D.run[k].cause[t][m];
+  return c === 3 ? (isMotor(m) ? 'Overheated' : 'Too hot') : c === 2 ? 'Jammed' : c === 1 ? 'Bearing broke' : c === 4 ? 'Service stop' : 'Stopped';
 }
+function events(k, li) {
+  const f = D.run[k].fault, out = [];
+  for (let t = 0; t < N; t++) for (const m of lineMachines(li)) if (f[t][m]) out.push({k, t, m, li, cause: D.run[k].cause[t][m]});
+  return out;
+}
+function decisionBefore(t) { const e = D.meta.decide_every; return Math.floor(t / e) }
+function riskAt(k, m, t) {   // TabPFN's stop chance for machine m at the speed its line ran, at the last decision at or before t
+  if (!D.pred[k]) return null;
+  const d = decisionBefore(t), s = D.run[k].speed[d * D.meta.decide_every][M.machines[m].line], j = SPEEDS.indexOf(s);
+  return j < 0 ? null : D.pred[k].risk[d][m][j];
+}
+function goodAfter(k, t1) { let g = 0; for (let t = D.meta.heat_at; t <= t1; t++) g += D.run[k].good[t].reduce((a, b) => a + b, 0); return g }
+function stopsAfter(k, t1, motorOnly) { let n = 0; for (let t = D.meta.heat_at; t <= t1; t++) D.run[k].fault[t].forEach((f, m) => { if (f && (!motorOnly || (D.run[k].cause[t][m] === 3))) n++ }); return n }
 
-const flakes = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.5, v: 20 + Math.random() * 40 }));
-function drawSnow(cold) {
-  g.fillStyle = `rgba(255,255,255,${0.85 * cold})`;
-  flakes.forEach(f => { if (!reduceMotion) { f.y += f.v / 60; f.x += Math.sin(f.y / 40) * 0.4; } if (f.y > H) { f.y = -5; f.x = Math.random() * W; } g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); });
-}
-function banner(text) {
-  const by0 = LANE0 + 5 * LANE_H + 14; g.fillStyle = "rgba(29,36,51,.92)"; rr(W - 700, by0, 670, 26, 13); g.fill();
-  g.fillStyle = "#fff"; g.font = "600 13px system-ui"; g.textAlign = "center"; g.fillText(text, W - 365, by0 + 18); g.textAlign = "left";
-}
-function tag(x, y, text, c) { g.font = "600 10px system-ui"; const w = g.measureText(text).width + 12; g.fillStyle = c; rr(x, y, w, 17, 8); g.fill(); g.fillStyle = "#fff"; g.fillText(text, x + 6, y + 12); }
-function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-
-// ---------- controls ----------
-// 1-minute tour: same replay, variable speed. Seconds of viewing per stretch of the shift.
-function tourChapters() {
-  const cs = T.meta.cold_at, N = T.meta.minutes - 1;
-  return [[0, cs - 15, 6, "fast-forward through a normal morning"], [cs - 15, cs + 45, 20, "the cold snap hits at 10:00"],
-          [cs + 45, N - 60, 25, "adaptive vs frozen through the afternoon"], [N - 60, N, 9, "end of shift"]];
-}
-function tourChapter(m) {
-  const c = tourChapters().find(([a, b]) => m < b) || tourChapters().slice(-1)[0];
-  return { rate: (c[1] - c[0]) / c[2], label: c[3] };
-}
-function setTour(on) {
-  tour = on; const b = el("tour"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-  if (!on) { tourLabel = ""; el("tourNote").textContent = ""; }
-  document.querySelectorAll("[data-rate]").forEach(x => { const sel = !on && +x.dataset.rate === rate; x.classList.toggle("on", sel); x.setAttribute("aria-pressed", sel); });
-}
-// What TabPFN predicted at the last decision: expected good toys in the next 10 minutes for this line at
-// each belt speed = rate x (10 x speed - sum of predicted lost output of the line's machines). This is the
-// quantity the controller maximizes (toyworks/controller.py). Only drawn if the trace carries predictions.
-const SPEED_STEPS = [0.8, 0.875, 0.95, 1.025, 1.1];
-function drawThink(t, li) {
-  if (!T.pred_live) return;
-  el('think').hidden = full;
-  const d = Math.floor(t / (T.decide_every || 2)), L = T.meta.lines[li], ids = lanes[li].work.concat([lanes[li].pal]).map(m => m.id);
-  const curve = P => SPEED_STEPS.map((s, j) => L.rate * (10 * s - ids.reduce((a, m) => a + P[d][m][j], 0)));
-  const A = curve(T.pred_live), G = curve(T.pred_ghost), after = t >= T.meta.cold_at && showGhost;
-  explain(t,li,A,ids);const c = el('thinkc').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 550, 160);
-  const all = after ? A.concat(G) : A, lo = Math.min(0, ...all), hi = Math.max(1, ...all) * 1.12;
-  const X = j => 60 + j * 110, Y = v => 130 - (v - lo) / (hi - lo) * 112;
-  c.font = '12px "Segoe UI", Arial'; c.fillStyle = '#506862'; c.textAlign = 'center';
-  SPEED_STEPS.forEach((s, j) => c.fillText(+(s*100).toFixed(1) + '%', X(j), 152));
-  c.strokeStyle = '#dae1da'; c.lineWidth = 1; c.beginPath(); c.moveTo(40, Y(lo)); c.lineTo(530, Y(lo)); c.stroke();
-  c.textAlign = 'right'; c.fillText(Math.round(hi / 1.12), 34, Y(hi / 1.12) + 4); c.fillText(Math.round(lo), 34, Y(lo) + 4);
-  const line = (V, col, dash, pick) => { c.strokeStyle = col; c.setLineDash(dash); c.lineWidth = 2.5; c.beginPath();
-    V.forEach((v, j) => j ? c.lineTo(X(j), Y(v)) : c.moveTo(X(j), Y(v))); c.stroke(); c.setLineDash([]);
-    const j = SPEED_STEPS.indexOf(pick); if (j >= 0) { c.fillStyle = col; c.beginPath(); c.arc(X(j), Y(V[j]), 5.5, 0, 7); c.fill(); } };
-  if (after) line(G, '#356899', [6, 4], T.ghost_speed[t][li]);
-  line(A, '#a23129', [], T.speed[t][li]);
-  const pa = +(T.speed[t][li]*100).toFixed(1);
-  el('thinktxt').textContent = 'Adaptive (red) is set to ' + pa + '% and expects ' + fmt(A[SPEED_STEPS.indexOf(T.speed[t][li])] ?? A[2]) + ' good toys.' +
-    (after ? ' Frozen (blue, dashed) is set to ' + +(T.ghost_speed[t][li]*100).toFixed(1) + '%.' : '') +
-    ' Dots mark the speed each controller chose; it moves at most one step per decision.';
-}
-function setPlay() { const b = document.getElementById("play"); b.textContent = playing ? "Pause" : "Play"; b.classList.toggle("on", playing); }
-document.getElementById("play").onclick = () => { if (minute >= T.meta.minutes - 1) reset(0); playing = !playing; setPlay(); };
-document.getElementById("tour").onclick = () => { reset(0);tourLabel='';setTour(true); playing = true; setPlay(); };
-document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { setTour(false); rate = +b.dataset.rate; document.querySelectorAll("[data-rate]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-document.getElementById("scrub").oninput = e => reset(+e.target.value);
-document.getElementById("snap").onclick = () => { if (tour) { rate = 1; setTour(false); } reset(Math.max(0, T.meta.cold_at - SNAP_LEAD)); playing = true; setPlay(); };
-document.getElementById("ghostBtn").onclick = e => { showGhost = !showGhost; e.target.textContent = showGhost ? "Baseline ✓" : "Baseline"; e.target.classList.toggle("on", showGhost); e.target.setAttribute("aria-pressed", showGhost); };
-// hooks for the video recorder
-window.__seek = m => { reset(m); }; window.__pause = () => { playing = false; setPlay(); };
-// Published benchmark: mean good toys after the cold snap, seeds 100 to 104, from results/closed_loop.md.
-// Quoted, not computed: this page replays one recorded run and cannot reproduce the benchmark.
-// Cold-snap benchmark per seed (adaptive, frozen), from results/closed_loop.md.
-const BENCH_BY_SEED={100:[40731,38837],101:[44058,36030],102:[42297,42140],103:[43242,36148],104:[43889,35414]};
-const PLANT=[['TabPFN, adaptive',42844,'feature'],['LightGBM, adaptive',36762,''],['TabPFN, frozen',37714,''],['LightGBM, frozen',34281,'']];   // results/closed_loop.md, plant-model swap
-const BENCHMARK=[['Hand-tuned rule',44066,'leader'],['Fixed speed',42879,''],['Adaptive TabPFN',42844,'feature'],['Frozen TabPFN',37714,'']];
-const el=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-US'),deg=c=>Math.round(c*1.8+32)+'°F',sum=a=>a.reduce((x,y)=>x+y,0)
-let previous='',totals=[],full=false;
-function start(){
-const sections=document.querySelectorAll('main section'),tabs=document.querySelectorAll('nav button')
-tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-selected',i===j);sections[j].hidden=i!==j});if(i){playing=false;setPlay()}else{previous="";draw()}})
-T.meta.lines.forEach((l,i)=>el('line').add(new Option(l.name,i)))
-let a=0,b=0;T.good.forEach((row,i)=>{if(i>=T.meta.cold_at){a+=sum(row);b+=sum(T.ghost_good[i])}totals.push([a,b])})
-{const B=BENCH_BY_SEED[T.meta.seed]||[0,0];el('difference').textContent='The factory floor replays seed '+T.meta.seed+', the middle of the five seeds by how far adaptive beat frozen. It was recorded single-threaded, like the benchmark. The benchmark lists '+fmt(B[0])+' adaptive and '+fmt(B[1])+' frozen good toys after 10 a.m. for this seed. The replay file adds up to '+fmt(a)+' and '+fmt(b)+' because it stores each minute rounded to a tenth of a toy. An earlier replay of seed 100 did not match its benchmark, because it was recorded with a different number of CPU threads.'}
-PLANT.forEach(([name,n,k])=>el('chart2').insertAdjacentHTML('beforeend','<div class="bar '+k+'"><span>'+name+'</span><div><i style="width:'+n/450+'%"></i></div><b>'+fmt(n)+'</b></div>'));
-BENCHMARK.forEach(([name,n,k])=>el('chart').insertAdjacentHTML('beforeend','<div class="bar '+k+'"><span>'+name+'</span><div><i style="width:'+n/450+'%"></i></div><b>'+fmt(n)+'</b></div>'))
-el('all').onclick=()=>{full=!full;el('wrap').hidden=!full;el('belt').hidden=el('machines').hidden=el('oee').hidden=full;el('think').hidden=full||!T.pred_live;el('line').hidden=full;el('product').hidden=full;el('all').textContent=full?'Focus on one line':'All five lines'}
-if(reduceMotion)playing=false;   // no autoplay; every reading still updates when you play or scrub
-init();setup();setPlay();el('note').textContent='Recorded shift · TabPFN 3.5 · Seed '+T.meta.seed+' · Each toy represents several units and shows the product family. The sensor table uses °F. The full floor shows °C.'
-requestAnimationFrame(frame)
-}
-function refresh(t){
- const pace=tour?'Guided tour':rate+' shift minute'+(rate===1?'':'s')+' per second'
- const text=pace+'　·　Decisions every 2 shift minutes'
- const caption=document.querySelector('.pace')
- if(caption.textContent!==text)caption.textContent=text
- if(el('scrub').getAttribute('aria-valuetext')!==hhmm(t))el('scrub').setAttribute('aria-valuetext',hhmm(t))
- 
-const i=+el('line').value,l=lanes[i],L=T.meta.lines[i],cs=T.meta.cold_at;
-if(!full)detailLane(l,t)
-if(previous===t+'-'+i)return;previous=t+'-'+i
-const [a,b]=totals[t],diff=Math.round(a-b);
-el('temp').textContent=deg(T.ambient[t]);el('live').textContent=t<cs?'—':fmt(a);el('base').textContent=t<cs?'—':fmt(b)
-el('headline').textContent=t<cs?'The dock opens at 10 a.m.':diff===0?'Both controllers are even.':fmt(Math.abs(diff))+' '+(diff>0?'more':'fewer')+' good toys with adaptive TabPFN'
-el('story').textContent=t<cs?'Every two minutes, TabPFN scores five speeds and a service stop for each of 18 machines. We compare output from 10 a.m.':(T.explore[t]?'Predictions are off, so new outcomes are joining the table. ':'')+'All five lines since 10 a.m. This is one recorded shift. See Results for the five-run average.'
-el('product').textContent=L.toys[T.sku[t][i]]+'  ·  '+(T.co[t][i]?'Changeover':T.run[t][i]?'Belt at '+ +(T.speed[t][i]*100).toFixed(1)+'%':'Line stopped')+'  ·  '+fmt(l.binN)+' misfits'
-{let run=0,toys=0,good=0;for(let k=0;k<=t;k++){run+=T.run[k][i];toys+=T.toys[k][i];good+=T.good[k][i]}
-const A=run/(t+1),P=run?toys/(L.rate*1.1*run):0,Q=toys?good/toys:0,pc=v=>Math.round(v*100)+'%';   // same formula as the five-line panel and toyworks/oee.py
-el('oee').innerHTML='<span class="oeeh">OEE so far</span>'+[['Availability',A,'time running'],['Performance',P,'speed vs 110% nameplate'],['Quality',Q,'toys that pass'],['OEE',A*P*Q,'all three multiplied']].map(([n,v,h])=>'<div'+(n==='OEE'?' class="total"':'')+'>'+n+'<b>'+pc(v)+'</b><small>'+h+'</small></div>').join('')}
-drawThink(t,i);if(coach)renderCoach();
-el('rows').innerHTML=[...l.work,l.pal].map(m=>{let j=m.id,st=T.state[t][j];return '<tr><td>'+m.name+'</td><td class="'+(st===2?'bad':'')+'">'+(st===2?'Stopped: '+CAUSES[T.cause[t][j]]:st===1?'Waiting':'Running')+'</td><td>'+T.vib[t][j].toFixed(1)+'</td><td>'+deg(T.temp[t][j])+'</td><td>'+Math.round(T.risk[t][j]*100)+'%</td></tr>'}).join('')
-}
-
-// ---------- data: the recorded run, exported by scripts/export_trace.py ----------
-function previewAt(m){
- reset(m)
- for(minute=Math.max(0,m-18);minute<m;minute+=.5)advance(.5)
- minute=m;previous='';draw()
-}
-function setup(){
- el('freeze').onclick=()=>{rate=1;setTour(false);playing=false;setPlay();previewAt(T.meta.cold_at)}
- el('scrub').oninput=e=>{if(tour){rate=1;setTour(false)}previewAt(+e.target.value)}
- document.querySelector('nav').addEventListener('keydown',e=>{
- const tabs=[...document.querySelectorAll('nav button')],at=tabs.indexOf(e.target)
- if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
- e.preventDefault()
- const tab=tabs[e.key==='Home'?0:e.key==='End'?2:(at+(e.key==='ArrowRight'?1:2))%3]
- tab.click();tab.focus()
- })
- 
- el('runRows').innerHTML=Object.entries(BENCH_BY_SEED).map(([id,[a,b]])=>'<tr class="'+(+id===T.meta.seed?'selected':'')+'"><td>'+id+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>+'+fmt(a-b)+'</td></tr>').join('')
- 
- const rail=el('rail'),line=el('line');line.addEventListener('change',()=>{stopAt=null;endCoach()})
- T.meta.lines.forEach((l,i)=>{
- const b=document.createElement('button');b.innerHTML='<canvas width="110" height="100"></canvas><span>'+l.name+'</span>';b.setAttribute('aria-pressed',i===0)
- b.dataset.short=['Guards','Ducks','Bears','Blocks','Sleds'][i];b.setAttribute('aria-label',l.name);rail.append(b);paintToy(b.children[0].getContext('2d'),i,55,92,0,false,1.85)
- b.onclick=()=>{if(full)el('all').click();line.value=i;previous='';draw()}
- })
- document.addEventListener('click',e=>{if(coach&&e.target.closest('button,input')&&!e.target.closest('#coach'))endCoach();if((stopAt!==null||el('tourNote').textContent.startsWith('Paused'))&&e.target.closest('button,input')){stopAt=null;el('tourNote').textContent=''}},true)
- el('scrub').addEventListener('input',()=>{stopAt=null;el('tourNote').textContent='';endCoach()})
- el('watch').onclick=()=>{
- el('tab-floor').click();if(full)el('all').click()
- const i=+line.value
- const at=T.speed.findIndex((v,t)=>t>T.meta.cold_at&&t%T.decide_every===0&&T.run[t][i]&&v[i]!==T.speed[t-1][i]&&SPEED_STEPS.includes(v[i]))
- if(at<0){el('snap').click();return}
- rate=0.4;setTour(false);stopAt=at;coach={at,i,phase:'lead',step:0};previewAt(at-8);playing=true;setPlay();renderCoach()
- el('tourNote').textContent='Watch the belt setting. Replay pauses at '+hhmm(at)+'.'
- rail.scrollIntoView({block:'start'})
- }
- el('score').onclick=()=>{el('tab-results').click();document.querySelector('nav').scrollIntoView()}
- el('all').addEventListener('click',()=>{previous='';draw()})
- el('ghostBtn').addEventListener('click',()=>{previous='';draw()})
- el('coach').onclick=e=>{if(e.target.dataset.coach==='next'&&coach){coach.step=1;renderCoach()}}
- el('decision').onclick=e=>{
- if(!e.target.closest('button'))return
- let i=+line.value
- const changes=T.speed.map((v,t)=>t).filter(t=>t>T.meta.cold_at&&t%T.decide_every===0&&T.run[t][i]&&T.speed[t][i]!==T.speed[t-1][i]&&SPEED_STEPS.includes(T.speed[t][i]))
- const next=changes.find(t=>t>Math.floor(minute))??changes[0]
- if(next!=null){rate=1;setTour(false);playing=false;coach={at:next,i,phase:'pause',step:0};reset(next);for(minute=next-18;minute<next;minute+=.5)advance(.5);minute=next;setPlay();previous='';draw();renderCoach()}
- }
-}
-// Plain-language callouts for "Watch a decision". Every number is read from the trace.
-let coachHTML='',forecastCheck=null
-function lineForecast(P,li,t,s){const L=T.meta.lines[li],j=SPEED_STEPS.indexOf(s),d=Math.floor(t/(T.decide_every||2));if(j<0)return null;return L.rate*(10*s-lanes[li].work.concat([lanes[li].pal]).reduce((a,m)=>a+P[d][m.id][j],0))}
-function checkForecasts(){
- // After 10:00 in this recording: forecast at the chosen speed minus good toys recorded over the next 10 minutes, per line and decision
- const r={a:[],g:[]},N=T.meta.minutes,e=T.decide_every||2
- for(let t=T.meta.cold_at;t+10<=N;t+=e)for(let li=0;li<T.meta.lines.length;li++){
-  const fa=lineForecast(T.pred_live,li,t,T.speed[t][li]),fg=lineForecast(T.pred_ghost,li,t,T.ghost_speed[t][li])
-  let ga=0,gg=0;for(let k=t;k<t+10;k++){ga+=T.good[k][li];gg+=T.ghost_good[k][li]}
-  if(fa!=null)r.a.push(fa-ga);if(fg!=null)r.g.push(fg-gg)}
- const m=a=>a.reduce((x,y)=>x+y,0)/a.length,mae=a=>m(a.map(Math.abs))
- return {ab:m(r.a),gb:m(r.g),am:mae(r.a),gm:mae(r.g)}
-}
-function endCoach(){if(!coach)return;coach=null;if(rate<1)rate=1;renderCoach()}
-function renderCoach(){
- const box=el('coach'),panel=el('decision')
- let html='',hl=''
- if(coach&&!full&&T.pred_live){
-  const {at,i}=coach,L=T.meta.lines[i],pc=x=>+(x*100).toFixed(1)+'%',left=at-minute
-  const step=(n,txt)=>'<small>'+n+'</small><p>'+txt+'</p>'
-  if(coach.phase==='lead'){
-   if(left>5.5)html=step('Watch a decision · 1 of 5','At 10:00 a loading dock opened. Cold air now makes fast belts produce misfits. No sensor measures the cold.')
-   else if(left>3){html=step('Watch a decision · 2 of 5','Every 2 minutes, TabPFN reads all of '+L.name+'’s machine sensors. Card 01 shows one of them as an example. It is not the cause.');hl='1'}
-   else{html=step('Watch a decision · 3 of 5','TabPFN predicts how many good toys each of 5 belt speeds would make in the next 10 minutes. Card 02 is a prediction, not a result.');hl='2'}
-  }else{
-   const s=T.speed[at][i],o=T.speed[at-1][i],fn=lineForecast(T.pred_live,i,at,s),fo=lineForecast(T.pred_live,i,at,o)
-   const gs=T.ghost_speed[at][i],gp=T.ghost_speed[at-1][i],fg=lineForecast(T.pred_ghost,i,at,gs)
-   if(coach.step===0){
-    html=step('Watch a decision · 4 of 5',hhmm(at)+': TabPFN forecasts <b>'+fmt(fn)+' good toys at '+pc(s)+'</b>, against '+fmt(fo)+' if the belt stays at '+pc(o)+'. So the controller moves the belt one step, to '+pc(s)+'.')+'<button data-coach="next">Why it matters　→</button>';hl='23'
-   }else{
-    forecastCheck=forecastCheck||checkForecasts();const B=Object.fromEntries(BENCHMARK.map(([n,v])=>[n,v]))
-    const sameWay=Math.sign(gs-gp)===Math.sign(s-o)
-    html=step('Watch a decision · 5 of 5',sameWay?'The frozen copy forecasts '+fmt(fg)+' good toys at '+pc(gs)+' here too. The two don’t always disagree.':'The same model, still using only its examples from before 10:00, forecasts '+fmt(fg)+' good toys at '+pc(gs)+' for its twin line, so it '+(gs===gp?'stays':'moves')+' there. Adaptive TabPFN forecasts '+fmt(lineForecast(T.pred_live,i,at,gs))+' at that speed. The frozen copy has no examples from the cold yet.')
-     +'<p class="fine">The twin is a separate simulation and its machines differ, so one decision’s results can’t be compared directly.</p>'
-     +'<p class="why">Checked against this recorded shift after 10:00, the adaptive forecasts ran '+fmt(forecastCheck.ab)+' good toys high per line every 10 minutes on average, the frozen ones '+fmt(forecastCheck.gb)+' high. A typical miss was '+fmt(forecastCheck.am)+' for adaptive and '+fmt(forecastCheck.gm)+' for frozen.</p>'
-     +'<p><b>Why TabPFN:</b> it picked up a change nobody measured just from fresh results added to its example table, with no retraining. Across five simulated runs, that made '+fmt(B['Adaptive TabPFN']-B['Frozen TabPFN'])+' more good toys after 10 a.m. than the same model stuck on old examples.</p>'
-     +'<p class="fine">It roughly matched a fixed belt speed ('+fmt(B['Adaptive TabPFN'])+' against '+fmt(B['Fixed speed'])+') and still trailed the hand-tuned rule ('+fmt(B['Hand-tuned rule'])+'). See Results.</p>'
-   }
+// ---------- one line, drawn big ----------
+class Stage {
+  constructor(canvas, card) { this.c = canvas.getContext('2d'); this.card = card; this.k = 'frozen'; this.li = 0; this.minute = 0; this.toys = []; this.carry = 0 }
+  set(k, li, minute) { if (k !== this.k || li !== this.li) { this.toys = []; this.carry = 0 } this.k = k; this.li = li; this.minute = minute; this.prefill() }
+  prefill() { this.toys = []; this.carry = 0; const m = this.minute; for (let x = Math.max(0, m - 12); x < m; x += 0.25) this.animate(0.25, Math.floor(x)) }
+  animate(dt, tt) {   // visual only: belt and toys
+    const t = tt ?? Math.min(N - 1, Math.floor(this.minute)), r = D.run[this.k], run = r.run[t][this.li], v = run ? 95 * r.speed[t][this.li] : 0;
+    if (run) { this.carry += r.toys[t][this.li] / 10 * dt; while (this.carry >= 1) { this.carry--; this.toys.push({x: 200 + Math.random() * 8, sku: M.sku[t][this.li]}) } }
+    this.toys.forEach(p => p.x += v * dt); this.toys = this.toys.filter(p => p.x < 1130);
   }
- }
- if(html!==coachHTML){coachHTML=html;box.innerHTML=html;box.hidden=!html}
- if(panel.dataset.hl!==hl)panel.dataset.hl=hl
-}
-function explain(t,i,A,ids){
- Array.from(el('rail').children).forEach((b,j)=>b.setAttribute('aria-pressed',!full&&i===j))
- el('decision').hidden=full
- const d=t-t%T.decide_every,s=T.speed[d][i],v=A[SPEED_STEPS.indexOf(s)],old=T.speed[Math.max(0,d-1)][i],j=ids[0],r=Math.max(0,d-1),pc=x=>+(x*100).toFixed(1)+'%'
- const cell=(title,a,b)=>'<div><small>'+title+'</small><strong>'+a+'</strong><span>'+b+'</span></div>'
- const info=cell('01　Sensor reading',T.state[r][j]===2?'Machine stopped':!T.run[r][i]?'Line stopped':'Vibration '+T.vib[r][j].toFixed(1),lanes[i].work[0].name+' · '+deg(T.temp[r][j])+' · 1 of many inputs')+cell('02　TabPFN forecast',v==null?'Unavailable':fmt(v)+' good toys','Next 10 min at '+pc(s))+cell('03　Belt speed',old===s?'Hold at '+pc(s):pc(old)+' → '+pc(s),hhmm(d)+' · '+(T.co[d][i]?'Changeover':T.run[d][i]?'Running':'Stopped'))
- const panel=el('decision')
- if(!panel.children.length)panel.innerHTML='<div class="info"></div><button>Next speed change　→</button>'
- panel.firstChild.innerHTML=info
+  draw() {
+    const cv = this.c.canvas, compact = cv.clientWidth > 0 && cv.clientWidth < 640;
+    if (this.race) { this.compact = null; return this.drawRace(compact) }
+    const ch = 96 + lineMachines(this.li).length * 86 + 90;
+    if (compact !== this.compact || (compact && cv.height !== ch * 2)) { this.compact = compact; cv.width = compact ? CW * 2 : 2400; cv.height = compact ? ch * 2 : 1120; cv.style.aspectRatio = compact ? `${CW}/${ch}` : '1200/560' }
+    if (compact) return this.drawCompact();
+    const c = this.c, t = Math.min(N - 1, Math.floor(this.minute)), r = D.run[this.k], L = M.lines[this.li], ms = lineMachines(this.li);
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H);
+    const amb = D.ambient[t], hot = Math.max(0, Math.min(1, (amb - 25) / 17));
+    c.fillStyle = '#f3eddf'; c.fillRect(0, 0, W, H);
+    if (hot > 0) { c.fillStyle = `rgba(232,150,90,${0.16 * hot})`; c.fillRect(0, 0, W, H) }
+    // title row
+    c.fillStyle = '#153d34'; c.font = '700 30px Caslon, Georgia'; c.textAlign = 'left'; c.fillText(L.name, 28, 48);
+    c.font = '600 16px "Segoe UI", Arial'; c.fillStyle = this.k === 'frozen' ? '#a23129' : '#356899';
+    const tag = NAME[this.k] + ' factory'; c.fillText(tag, 30, 74);
+    c.textAlign = 'right'; c.fillStyle = '#153d34'; c.font = '700 34px Caslon, Georgia'; c.fillText(hhmm(this.minute), W - 28, 50);
+    // room thermometer
+    this.gauge(70, 130, 250, amb, 10, 50, null, 'Room', amb.toFixed(0) + '°C', '#8a6a3a');
+    c.font = '13px "Segoe UI", Arial'; c.fillStyle = '#6b5a3a'; c.textAlign = 'center';
+    c.fillText('the controller', 70, 432); c.fillText('can’t see this', 70, 448);
+    // machines
+    const x0 = 210, x1 = 1170, step = (x1 - x0) / ms.length;
+    ms.forEach((m, j) => {
+      const x = x0 + step * (j + 0.5), st = r.state[t][m], T = r.temp[t][m], lim = limitOf(m), motor = isMotor(m);
+      if (this.flashOn(m)) { c.fillStyle = `rgba(${this.flash.col || '192,53,43'},${this.flashA()})`; c.beginPath(); c.roundRect(x - step / 2 + 8, 90, step - 16, 380, 10); c.fill() }
+      c.textAlign = 'center'; c.fillStyle = '#153d34'; c.font = '600 18px "Segoe UI", Arial'; c.fillText(M.machines[m].name, x, 112);
+      let status = st === 0 ? 'Running' : st === 1 ? 'Waiting' : causeText(this.k, m, t), col = st === 2 && r.cause[t][m] !== 4 ? '#a23129' : st === 1 ? '#7a6a4a' : '#24644d';
+      if (st === 2) { let left = 0; while (t + left < N && r.state[t + left][m] === 2) left++; status += ' · ' + left + ' min left' }
+      c.font = '600 15px "Segoe UI", Arial'; c.fillStyle = col; c.fillText(status, x, 134);
+      this.gauge(x - 40, 160, 220, T, motor ? 40 : 50, motor ? 150 : 90, lim, motor ? 'Motor' : 'Booth', T.toFixed(0) + '°C', null);
+      { const ly = 160 + 220 * (1 - (lim - (motor ? 40 : 50)) / (motor ? 110 : 40)); c.font = '12px "Segoe UI", Arial'; c.fillStyle = '#a23129'; c.textAlign = 'right';
+        c.fillText((motor ? 'cuts out' : 'stops'), x - 64, ly - 2); c.fillText(lim + '°C', x - 64, ly + 12) }
+      const rk = this.noRisk ? null : riskAt(this.k, m, t);
+      if (rk != null) { c.textAlign = 'center'; c.font = '600 14px "Segoe UI", Arial'; c.fillStyle = rk > 0.25 ? '#a23129' : '#356899'; c.fillText('TabPFN: ' + Math.round(rk * 100) + '% chance', x, 440); c.font = '12px "Segoe UI", Arial'; c.fillText('of a stop in 10 min', x, 455) }
+    });
+    // belt
+    const by = 498, run = r.run[t][this.li];
+    c.fillStyle = '#2d3b36'; c.beginPath(); c.roundRect(190, by, 950, 16, 8); c.fill();
+    c.fillStyle = '#9fb3aa'; const off = (this.belt = ((this.belt || 0))) % 24;
+    for (let x = 198 - off + 24; x < 1130; x += 24) { c.beginPath(); c.arc(x, by + 8, 3, 0, 7); c.fill() }
+    this.toys.forEach(p => paintToy(c, this.li, p.x, by - 2, 0, false, 0.62));
+    c.textAlign = 'left'; c.font = '600 16px "Segoe UI", Arial'; c.fillStyle = run ? '#153d34' : '#a23129';
+    c.fillText(run ? 'Belt ' + pc(r.speed[t][this.li]) : 'Line stopped', 190, by + 44);
+    c.textAlign = 'right'; c.fillStyle = '#153d34';
+    if (t >= D.meta.heat_at) c.fillText('Good toys since noon, this line: ' + fmt(this.lineGood(t)), 1140, by + 44);
+  }
+  drawCompact() {   // phones: one row per machine, horizontal thermometers, bigger type
+    const c = this.c, t = Math.min(N - 1, Math.floor(this.minute)), r = D.run[this.k], L = M.lines[this.li], ms = lineMachines(this.li), w = CW, rowH = 86, h = 96 + ms.length * rowH + 90;
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h);
+    const amb = D.ambient[t], hot = Math.max(0, Math.min(1, (amb - 25) / 17));
+    c.fillStyle = '#f3eddf'; c.fillRect(0, 0, w, h); if (hot > 0) { c.fillStyle = `rgba(232,150,90,${0.16 * hot})`; c.fillRect(0, 0, w, h) }
+    c.textAlign = 'left'; c.fillStyle = '#153d34'; c.font = '700 24px Caslon, Georgia'; c.fillText(L.name, 14, 34);
+    c.textAlign = 'right'; c.font = '700 26px Caslon, Georgia'; c.fillText(hhmm(this.minute), w - 14, 34);
+    c.textAlign = 'left'; c.font = '600 14px "Segoe UI", Arial'; c.fillStyle = this.k === 'frozen' ? '#a23129' : '#356899'; c.fillText(NAME[this.k] + ' factory', 14, 56);
+    c.textAlign = 'right'; c.fillStyle = '#8a6a3a'; c.fillText('Room ' + amb.toFixed(0) + '°C, unseen by TabPFN', w - 14, 56);
+    c.textAlign = 'left'; c.fillStyle = '#a23129'; c.font = '13px "Segoe UI", Arial'; c.fillText('Red line: motor cuts out at ' + D.meta.trip_c + '°C', 14, 80);
+    ms.forEach((m, j) => {
+      const y = 92 + j * rowH, st = r.state[t][m], T = r.temp[t][m], lim = limitOf(m), motor = isMotor(m), lo = motor ? 40 : 50, hi = motor ? 150 : 90;
+      if (this.flashOn(m)) { c.fillStyle = `rgba(${this.flash.col || '192,53,43'},${this.flashA()})`; c.fillRect(6, y, w - 12, rowH - 6) }
+      let status = st === 0 ? 'Running' : st === 1 ? 'Waiting' : causeText(this.k, m, t);
+      if (st === 2) { let left = 0; while (t + left < N && r.state[t + left][m] === 2) left++; status += ', ' + left + ' min' }
+      c.textAlign = 'left'; c.fillStyle = '#153d34'; c.font = '600 17px "Segoe UI", Arial'; c.fillText(M.machines[m].name, 14, y + 22);
+      c.fillStyle = st === 2 && r.cause[t][m] !== 4 ? '#a23129' : '#24644d'; c.font = '600 13px "Segoe UI", Arial'; c.fillText(status, 14, y + 42);
+      const x0 = 168, x1 = 350, f = Math.max(0, Math.min(1, (T - lo) / (hi - lo))), near = (T - lo) / (lim - lo);
+      c.fillStyle = '#fff'; c.strokeStyle = '#9fb3aa'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x0, y + 10, x1 - x0, 22, 11); c.fill(); c.stroke();
+      c.fillStyle = near > 0.95 ? '#c0352b' : near > 0.85 ? '#e0892a' : '#2f7d62'; c.beginPath(); c.roundRect(x0 + 3, y + 13, (x1 - x0 - 6) * f, 16, 8); c.fill();
+      const lx = x0 + (x1 - x0) * (lim - lo) / (hi - lo); c.strokeStyle = '#a23129'; c.lineWidth = 3; c.beginPath(); c.moveTo(lx, y + 4); c.lineTo(lx, y + 38); c.stroke();
+      c.textAlign = 'right'; c.fillStyle = '#153d34'; c.font = '700 20px Caslon, Georgia'; c.fillText(T.toFixed(0) + '°', w - 12, y + 29);
+      const rk = this.noRisk ? null : riskAt(this.k, m, t); if (rk != null) { c.fillStyle = rk > 0.25 ? '#a23129' : '#356899'; c.font = '600 14px "Segoe UI", Arial'; c.textAlign = 'left'; c.fillText('TabPFN: ' + pct(rk) + ' stop chance', x0, y + 52) }
+      else if (!motor) { c.fillStyle = '#a23129'; c.font = '13px "Segoe UI", Arial'; c.textAlign = 'left'; c.fillText('booth limit ' + lim + '°C', x0, y + 52) }
+    });
+    const by = 92 + ms.length * rowH + 20, run = r.run[t][this.li];
+    c.fillStyle = '#2d3b36'; c.beginPath(); c.roundRect(14, by, w - 28, 12, 6); c.fill();
+    this.toys.forEach(p => paintToy(c, this.li, 14 + (p.x - 200) * (w - 40) / 930, by - 2, 0, false, 0.42));
+    c.textAlign = 'left'; c.font = '600 15px "Segoe UI", Arial'; c.fillStyle = run ? '#153d34' : '#a23129'; c.fillText(run ? 'Belt ' + pc(r.speed[t][this.li]) : 'Line stopped', 14, by + 38);
+    if (t >= D.meta.heat_at) { c.textAlign = 'right'; c.fillStyle = '#153d34'; c.fillText('Good toys since noon: ' + fmt(this.lineGood(t)), w - 14, by + 38) }
+  }
+  serviceCard({t, m}) {   // why TabPFN chose a service stop: its one-hour forecast, in toys
+    const li = M.machines[m].line, P = D.pred.frozen, d = t / D.meta.decide_every, j = SPEEDS.indexOf(D.run.frozen.speed[t][li]), rate = M.lines[li].rate, sm = D.meta.service_min || 4;
+    let why = 'Its forecast said a short stop now would cost less than running on.';
+    if (P.lost60 && j >= 0) why = `TabPFN’s one-hour forecast: keep running and lose about ${fmt(P.lost60[d][m][j] * rate)} toys; service now and lose about ${fmt((P.lost60[d][m][5] + sm * SPEEDS[j]) * rate)}, counting the ${sm} stopped minutes.`;
+    this.card.innerHTML = `<b class="t ok">🔧 ${M.machines[m].name}: service stop at ${hhmm(t)}</b><dl><div><dt>What happened</dt><dd>TabPFN stopped it for ${sm} minutes to service the bearing. The line waits.</dd></div><div><dt>Why</dt><dd>${why}</dd></div><div><dt>What TabPFN saw</dt><dd>Vibration ${D.run.frozen.vib[lastRun('frozen', m, t - 1)][m].toFixed(1)}, motor ${D.run.frozen.temp[lastRun('frozen', m, t - 1)][m].toFixed(0)}°C. TabPFN never saw a heat wave; this forecast comes from its examples of normal days.</dd></div></dl>`;
+    this.card.hidden = false; this.card.classList.add('ok');
+  }
+  flashOn(m) { return this.flash && this.flash.m === m && performance.now() - this.flash.at < 1800 }
+  flashA() { const e = (performance.now() - this.flash.at) / 1800; return 0.28 * (1 - e) * (0.6 + 0.4 * Math.cos(e * 18)) }
+  drawRace(compact) {   // the afternoon as a race: good toys since noon, whole factory, one bar per copy
+    const c = this.c, cv = c.canvas, w = compact ? CW : 1200, h = compact ? 330 : 440;
+    if (cv.height !== h * 2 || cv.width !== w * 2) { cv.width = w * 2; cv.height = h * 2; cv.style.aspectRatio = `${w}/${h}` }
+    const t = Math.min(N - 1, Math.floor(this.minute)), ks = STORY_FACT, fin = t >= N - 1, max = Math.max(...ks.map(k => D.run[k].good_after));
+    c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#f3eddf'; c.fillRect(0, 0, w, h);
+    c.fillStyle = `rgba(232,150,90,${0.16 * Math.max(0, Math.min(1, (D.ambient[t] - 25) / 17))})`; c.fillRect(0, 0, w, h);
+    c.textAlign = 'left'; c.fillStyle = '#153d34'; c.font = `700 ${compact ? 20 : 30}px Caslon, Georgia`; c.fillText(compact ? 'Good toys since noon' : 'Good toys since noon, whole factory', compact ? 14 : 24, compact ? 34 : 50);
+    c.textAlign = 'right'; c.font = `700 ${compact ? 22 : 34}px Caslon, Georgia`; c.fillText(hhmm(this.minute), w - (compact ? 14 : 24), compact ? 34 : 50);
+    const x0 = compact ? 14 : 250, x1 = w - (compact ? 14 : 150), bh = compact ? 34 : 56, gap = compact ? 92 : 110;
+    ks.forEach((k, i) => {
+      const y = (compact ? 80 : 110) + i * gap, g = fin ? D.run[k].good_after : goodAfter(k, t), col = k === 'frozen' ? '#a23129' : k === 'rule' ? '#153d34' : '#8fa89d';
+      c.textAlign = 'left'; c.fillStyle = '#153d34'; c.font = `600 ${compact ? 16 : 20}px "Segoe UI", Arial`;
+      if (compact) c.fillText(NAME[k], x0, y - 8); else { c.textAlign = 'right'; c.fillText(NAME[k], x0 - 16, y + bh / 2 + 7) }
+      c.fillStyle = '#e4dccb'; c.fillRect(x0, y, x1 - x0, bh);
+      c.fillStyle = col; c.fillRect(x0, y, (x1 - x0) * g / max, bh);
+      c.textAlign = compact ? 'right' : 'left'; c.fillStyle = compact ? '#fff' : '#153d34'; c.font = '700 24px Caslon, Georgia';
+      c.fillText(fmt(g), compact ? x0 + Math.max(90, (x1 - x0) * g / max) - 8 : x1 + 12, y + bh / 2 + 8);
+      c.font = `${compact ? 13 : 15}px "Segoe UI", Arial`; c.fillStyle = '#6b5a3a'; c.textAlign = 'left';
+      const all = faults(k).filter(e => e.t <= t), n = all.length, o = all.filter(e => D.run[k].cause[e.t][e.m] === 3).length, b = all.filter(e => D.run[k].cause[e.t][e.m] === 1).length;
+      const pl = (x, w) => x + ' ' + w + (x === 1 ? '' : 's'); c.fillText(`${pl(n, 'breakdown')}: ${pl(b, 'broken bearing')}, ${pl(o, 'heat stop')}, ${pl(n - b - o, 'jam')}`, x0, y + bh + (compact ? 17 : 20));
+    });
+  }
+  lineGood(t) { let g = 0; for (let k = D.meta.heat_at; k <= t; k++) g += D.run[this.k].good[k][this.li]; return g }
+  gauge(x, y, h, v, lo, hi, lim, label, txt, colFixed) {
+    const c = this.c, f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))), w = 26;
+    c.fillStyle = '#fff'; c.strokeStyle = '#9fb3aa'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - w / 2, y, w, h, 13); c.fill(); c.stroke();
+    const near = lim ? (v - lo) / (lim - lo) : 0, col = colFixed || (near > 0.95 ? '#c0352b' : near > 0.85 ? '#e0892a' : '#2f7d62');
+    c.fillStyle = col; c.beginPath(); c.roundRect(x - w / 2 + 4, y + h * (1 - f) + 2, w - 8, h * f - 2, 9); c.fill();
+    c.beginPath(); c.arc(x, y + h + 14, 18, 0, 7); c.fill();
+    if (lim) { const ly = y + h * (1 - (lim - lo) / (hi - lo)); c.strokeStyle = '#a23129'; c.lineWidth = 2.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(x - 22, ly); c.lineTo(x + 22, ly); c.stroke(); c.setLineDash([]) }
+    c.fillStyle = '#153d34'; c.textAlign = 'left'; c.font = '700 24px Caslon, Georgia'; c.fillText(txt, x + 24, y + h * (1 - f) + 8);
+    c.font = '12px "Segoe UI", Arial'; c.fillStyle = '#6b7f78'; c.fillText(label, x + 24, y + h * (1 - f) + 24);
+  }
+  showCard(e) {
+    this.card.classList.remove('ok'); if (!e) { this.card.hidden = true; return }
+    const {k, m, t} = e, r = D.run[k], li = M.machines[m].line, name = M.machines[m].name, c = r.cause[t][m];
+    const down = downFor(k, m, t), s = r.speed[Math.max(0, t - 1)][li], hot = t >= D.meta.heat_at;
+    let what;
+    if (c === 3 && isMotor(m)) what = `Its motor hit ${D.meta.trip_c}°C and the safety switch cut it out.`;
+    else if (c === 3) what = `The booth passed its ${limitOf(m)}°C limit${hot ? '; the hot room pushed it there' : ''}.`;
+    else if (c === 2) what = `A part jammed. Jams are more likely at high belt speed; the belt was at ${pc(s)}.`;
+    else if (c === 1) what = `A worn bearing gave out${hot ? '. Heat thins the grease, so bearings wear faster' : ''}.`;
+    else what = 'A planned service stop.';
+    const cost = c === 3 && isMotor(m) ? `${down} minutes to cool down. The whole line waits.` : `${down} minutes stopped. The whole line waits.`;
+    const rk = riskAt(k, m, Math.max(0, t - 1)), u = rk == null ? null : usualRisk(m, k);
+    const warn = rk == null ? 'None. This copy has no model.' : `${pct(rk)} chance of a stop in the next 10 minutes (its usual before noon: ${pct(u)}).`;
+    this.card.innerHTML = `<b class="t">⚠ ${name} ${causeText(k, m, t).toLowerCase()} at ${hhmm(t)}</b><dl><div><dt>What happened</dt><dd>${what}</dd></div><div><dt>Cost</dt><dd>${cost}</dd></div><div><dt>TabPFN’s forecast</dt><dd>${warn}</dd></div></dl>`;
+    this.card.hidden = false;
+  }
 }
 
+// ---------- story ----------
+let S, story = [], step = 0, clip = null, guess = null;
+const STORY_FACT = ['rule', 'frozen', 'fixed'];   // the race leaves out the learning copy; Results shows it
+function overheats(k, li) {   // motor cut-outs after noon, optionally on one line
+  const out = [];
+  for (let t = D.meta.heat_at; t < N; t++) for (let m = 0; m < M.machines.length; m++)
+    if (D.run[k].fault[t][m] && D.run[k].cause[t][m] === 3 && isMotor(m) && (li == null || M.machines[m].line === li)) out.push({k, t, m, li: M.machines[m].line});
+  return out;
+}
+function usualRisk(m, k = 'frozen') {   // median TabPFN stop chance for machine m at the speed it ran, over decisions before noon
+  const a = []; for (let t = 0; t < D.meta.heat_at; t += D.meta.decide_every) { const r = riskAt(k, m, t); if (r != null) a.push(r) }
+  a.sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null;
+}
+const pct = r => r < 0.005 ? 'under 1%' : Math.round(r * 100) + '%';
+function faults(k, cause) {   // unplanned stops after noon, optionally of one cause
+  const out = []; for (let t = D.meta.heat_at; t < N; t++) for (let m = 0; m < M.machines.length; m++)
+    if (D.run[k].fault[t][m] && (cause == null || D.run[k].cause[t][m] === cause)) out.push({k, t, m, li: M.machines[m].line});
+  return out;
+}
+function lastRun(k, m, t) { while (t > 0 && D.run[k].state[t][m] !== 0) t--; return t }   // last minute machine m was running, at or before t
+function idle(k, li) { let n = 0; for (let t = D.meta.heat_at; t < N; t++) if (!D.run[k].run[t][li]) n++; return n }
+function lineGoodK(k, li, t0, t1) { let g = 0; for (let t = t0; t <= t1; t++) g += D.run[k].good[t][li]; return g }
+function buildStory() {
+  const heat = D.meta.heat_at, E = D.meta.decide_every, fz = D.run.frozen;
+  // Which line to follow: the one whose fixed-speed copy had the most motor cut-outs after noon.
+  let li = 0, most = -1;
+  M.lines.forEach((_, i) => { const n = overheats('fixed', i).length; if (n > most) { most = n; li = i } });
+  const L = M.lines[li].name, ms = lineMachines(li).filter(isMotor);
+  // The guess: the first time after noon that TabPFN slowed this line.
+  let gt = heat + E; while (gt < N - 1 && !(fz.speed[gt][li] < fz.speed[gt - 1][li])) gt++;
+  const hot = ms.reduce((a, m) => fz.temp[gt - 1][m] > fz.temp[gt - 1][a] ? m : a, ms[0]);
+  const avgT = t => Math.round(ms.reduce((a, m) => a + fz.temp[t][m], 0) / ms.length);
+  const F = overheats('fixed', li)[0], T = overheats('frozen')[0];
+  const cur = fz.speed[gt - 1][li];
+  story = [
+    {k: 'frozen', li, from: heat - 45, to: heat - 30, rate: 1, h: `Meet ${L}`,
+     p: `${['', 'One machine', 'Two machines', 'Three machines', 'Four machines', 'Five machines'][lineMachines(li).length]}, one belt. Motors get hot when they work hard, about ${avgT(heat - 45)}°C on a normal morning. At ${D.meta.trip_c}°C a safety switch cuts a motor out, and it can’t restart until it cools down. Heat also thins bearing grease, so worn bearings break sooner. Every two minutes, TabPFN picks how fast the belt runs, and it can stop a machine for a short service.`},
+    {k: 'frozen', li, from: heat, to: gt - 1, rate: (gt - 1 - heat) / 14, h: 'Noon: a heat wave',
+     p: `The factory’s cooling can’t keep up. The room climbs from ${D.ambient[heat].toFixed(0)}°C to ${D.meta.heat_peak}°C. TabPFN can’t see the room thermometer, and it has never seen a heat wave: all its examples come from 20 normal days. It only sees the motors getting hotter.`},
+    {k: 'frozen', li, at: gt - 1, guess: {d: gt / E, m: hot, t: gt, cur}, h: 'Your turn',
+     p: `It’s ${hhmm(gt)}. The ${M.machines[hot].name} motor is at ${fz.temp[gt - 1][hot].toFixed(0)}°C, ${D.meta.trip_c - Math.round(fz.temp[gt - 1][hot])} degrees from cutting out. The belt runs at ${pc(cur)}. Faster makes more toys, but heats the motors. What would you do?`,
+     fine: `Why this moment: it’s the first time after noon that TabPFN slowed this line. We follow ${L} because it is the line where the fixed-speed copy’s motors cut out.`},
+  ];
+  // The service moment: TabPFN services a machine on this line, and the fixed copy's same machine breaks a bearing within the hour.
+  let V = null;
+  for (const [t, list] of fz.stops) if (!V && t >= heat) for (const m of list) {
+    const b = faults('fixed', 1).find(e => e.m === m && e.t > t && e.t <= t + 60);
+    if (!V && b && M.machines[m].line === li) V = {t, m, b};
+  }
+  if (V) story.push({k: 'frozen', li, from: V.t - 12, to: V.t, rate: 1, service: V, h: 'A short stop beats a breakdown',
+    p: `${hhmm(V.t)}, TabPFN’s factory. The ${M.machines[V.m].name} is shaking harder: vibration ${fz.vib[lastRun('frozen', V.m, V.t - 1)][V.m].toFixed(1)}, up from ${fz.vib[lastRun('frozen', V.m, V.t - 1) - 10][V.m].toFixed(1)} ten minutes earlier. TabPFN stops it for a ${D.meta.service_min || 4}-minute service.`,
+    after: `Nobody services machines in the fixed-speed copy. At ${hhmm(V.b.t)} its ${M.machines[V.m].name} bearing breaks, and the line stands still for ${downFor('fixed', V.m, V.b.t)} minutes.`});
+  if (F) story.push({k: 'fixed', li, from: F.t - 24, to: F.t, rate: 2, card: F, chart: {m: F.m, t: F.t}, h: 'Slower is faster',
+    p: `Here is a copy of the factory that never changes speed: same machines, same luck, belt always at 100%. At ${hhmm(F.t)} its ${M.machines[F.m].name} reaches ${D.meta.trip_c}°C and cuts out.`,
+    after: `At that minute, the same motor in TabPFN’s factory was at ${fz.temp[F.t][F.m].toFixed(0)}°C and running. After noon, ${L} stood still for ${idle('fixed', li)} minutes at fixed speed and ${idle('frozen', li)} minutes in TabPFN’s factory. It made <b>${fmt(lineGoodK('frozen', li, heat, N - 1))}</b> good toys with TabPFN and <b>${fmt(lineGoodK('fixed', li, heat, N - 1))}</b> at fixed speed.`});
+  if (T) story.push({k: 'frozen', li: T.li, from: T.t - 24, to: T.t, rate: 2, card: T, h: 'TabPFN misses too',
+    p: `At ${hhmm(T.t)}, in TabPFN’s own factory, the ${M.machines[T.m].name} on ${M.lines[T.li].name} cuts out. Just before, TabPFN gave it ${/^(8|11|18)/.test(pct(riskAt('frozen', T.m, T.t - 1))) ? 'an' : 'a'} ${pct(riskAt('frozen', T.m, T.t - 1))} chance of a stop. That is high for this machine, whose usual forecast before noon was ${pct(usualRisk(T.m))}, but not high enough to slow the belt. TabPFN was never told about the ${D.meta.trip_c}°C switch; it only knows its examples.`});
+  const ro = overheats('rule').length, rb = faults('rule', 1).length;
+  story.push({k: 'rule', li, from: gt - 1, to: gt + 14, rate: 1, h: 'The expert wins',
+    p: `An engineer who knows these motors wrote a simple rule: slow a line when a motor passes 120°C, and slow it more past 130°C. It was written knowing the ${D.meta.trip_c}°C switch. It also stops machines for service when they shake. In this shift it had ${ro === 0 ? 'no motor cut-outs' : ro + ' motor cut-outs'} and ${rb === 0 ? 'no broken bearings' : rb + ' broken bearings'} after noon, and the most good toys.`});
+  story.push({k: 'frozen', li, from: heat, to: N - 1, rate: (N - 1 - heat) / 12, race: true, h: 'The whole afternoon'});
+  story.forEach((s, i) => s.n = (i + 1) + ' of ' + story.length);
+}
+function raceText() {
+  const R = RESULTS, ok = R.threshold && R.model && R.fixed;
+  let h = '<p>' + STORY_FACT.map(k => `${NAME[k]}: <b>${fmt(D.run[k].good_after)}</b>`).join(' · ') + ' good toys after noon in this shift.</p>';
+  if (ok) {
+    const n = R.fixed.seeds.length, beatF = R.model.per_seed.filter((v, i) => v > R.fixed.per_seed[i]).length, beatT = R.threshold.per_seed.filter((v, i) => v > R.model.per_seed[i]).length;
+    h += `<p>Over ${n} different shifts, TabPFN averaged ${fmt(R.model.mean)}, ${Math.round((R.model.mean / R.fixed.mean - 1) * 100)}% more than fixed speed (${fmt(R.fixed.mean)}), and beat it in ${beatF === n ? 'every shift' : beatF + ' of ' + n}. The expert’s rule averaged ${fmt(R.threshold.mean)} and beat TabPFN in ${beatT === n ? 'every shift' : beatT + ' of ' + n}.</p>`;
+  }
+  return h + '<p class="fine">A second TabPFN copy that adds new examples during the shift, and a LightGBM copy, are in Results.</p>';
+}
+function renderStep() {
+  const s = story[step]; S.showCard(null); S.flash = null; guess = null;
+  el('back').disabled = step === 0; el('next').textContent = step === story.length - 1 ? 'Explore the shift' : 'Next';
+  el('replay').hidden = s.from == null;
+  let html = `<small>${s.n}</small><h3>${s.h}</h3>`;
+  if (s.p) html += `<p>${s.p}</p>`;
+  if (s.guess) {
+    const j = SPEEDS.indexOf(s.guess.cur), opts = [[j - 1, 'Slow down'], [j, 'Keep'], [j + 1, 'Speed up']].filter(o => o[0] >= 0 && o[0] < SPEEDS.length);
+    html += '<div class="choices">' + opts.map(([q, w]) => `<button data-j="${q}">${w} · ${pc(SPEEDS[q])}</button>`).join('') + '</div><div id="rev"></div>';
+    el('next').disabled = true;
+  } else el('next').disabled = false;
+  if (s.fine) html += `<p class="fine">${s.fine}</p>`;
+  html += '<div id="after"></div>';
+  el('cap').innerHTML = html;
+  if (s.guess) el('cap').querySelectorAll('.choices button').forEach(b => b.onclick = () => reveal(s, +b.dataset.j, b));
+  if (s.from != null) { S.set(s.k, s.li, s.from); clip = {to: Math.min(N - 1, s.to), rate: reduce ? 600 : s.rate, s} } else { S.set(s.k, s.li, s.at); clip = null }
+  S.race = !!s.race; S.noRisk = !!s.guess; S.draw();
+  if (reduce && clip) finishClip();
+}
+function finishClip() {   // runs when a story clip reaches its last minute
+  const s = clip.s; clip = null; S.minute = s.to; S.draw();
+  if (s.service) { S.flash = {m: s.service.m, at: performance.now(), col: '47,125,98'}; S.serviceCard(s.service) }
+  if (s.card) { S.flash = {m: s.card.m, at: performance.now()}; setTimeout(() => { if (story[step] === s) S.showCard(s.card) }, reduce ? 0 : 700) }
+  if (s.after || s.chart || s.race) {
+    let h = '';
+    if (s.chart) h += '<canvas id="mini" width="1120" height="300" role="img" aria-label="Motor temperature in both factories through the afternoon"></canvas>';
+    if (s.after) h += `<p>${s.after}</p>`;
+    if (s.race) h += raceText();
+    el('after').innerHTML = h;
+    if (s.chart) drawMini(el('mini'), s.chart);
+  }
+}
+function drawMini(cv, {m, t: mark}) {   // one motor, TabPFN's factory vs fixed speed, noon to end of shift
+  const w = Math.min(760, cv.clientWidth || 760), h = w < 450 ? 180 : 200; cv.width = w * 2; cv.height = h * 2; const c = cv.getContext('2d'), x0 = 44, x1 = w - 10, y0 = 30, y1 = h - 26, heat = D.meta.heat_at, lo = 60, hi = 150;
+  c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h);
+  const X = t => x0 + (x1 - x0) * (t - heat) / (N - 1 - heat), Y = v => y1 - (y1 - y0) * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo);
+  c.font = '11px "Segoe UI", Arial'; c.fillStyle = '#cfe0d8'; c.textAlign = 'right';
+  [80, 110, 140].forEach(v => c.fillText(v + '°', x0 - 6, Y(v) + 4));
+  c.textAlign = 'center'; for (let t = heat; t < N; t += 180) c.fillText(hhmm(t), X(t), h - 8);
+  c.strokeStyle = '#f08a80'; c.setLineDash([5, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, Y(D.meta.trip_c)); c.lineTo(x1, Y(D.meta.trip_c)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#f08a80'; c.textAlign = 'left'; c.fillText('cuts out at ' + D.meta.trip_c + '°C', x0 + 4, Y(D.meta.trip_c) - 5);
+  [['fixed', '#9cc3ea'], ['frozen', '#f3ce87']].forEach(([k, col]) => {
+    c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+    for (let t = heat; t < N; t++) { const v = D.run[k].temp[t][m]; t === heat ? c.moveTo(X(t), Y(v)) : c.lineTo(X(t), Y(v)) } c.stroke();
+    overheats(k).filter(e => e.m === m).forEach(e => { const d = downFor(k, m, e.t); c.fillStyle = '#f08a8033'; c.fillRect(X(e.t), y0, X(e.t + d) - X(e.t), y1 - y0); c.fillStyle = '#f08a80'; c.beginPath(); c.arc(X(e.t), Y(D.meta.trip_c), 4, 0, 7); c.fill(); c.font = '600 11px "Segoe UI", Arial'; c.textAlign = 'center'; c.fillText('cut out ' + d + ' min', X(e.t) + (X(e.t + d) - X(e.t)) / 2, y0 + 12) });
+  });
+  c.strokeStyle = '#ffffff55'; c.beginPath(); c.moveTo(X(mark), y0); c.lineTo(X(mark), y1); c.stroke();
+  c.font = '600 12px "Segoe UI", Arial'; c.textAlign = 'right';
+  c.fillStyle = '#9cc3ea'; c.fillText('Fixed speed', x1, y1 + 0 - 4 - 14); c.fillStyle = '#f3ce87'; c.fillText('TabPFN', x1, y1 - 4);
+  c.fillStyle = '#fffaf1'; c.textAlign = 'left'; c.fillText(M.machines[m].name + ' motor, ' + M.lines[M.machines[m].line].name, x0, 16);
+}
+function reveal(s, pick, btn) {
+  const {d, m, t, cur} = s.guess, li = s.li, L = M.lines[li], ids = lineMachines(li), P = D.pred.frozen;
+  const j0 = SPEEDS.indexOf(cur), rows = SPEEDS.map((v, j) => ({v, j, risk: P.risk[d][m][j], good: L.rate * (10 * v - ids.reduce((a, q) => a + P.lost[d][q][j], 0))})).filter(r => Math.abs(r.j - j0) <= 1);
+  const chose = D.run.frozen.speed[t][li], cr = rows.find(r => r.v === chose), fast = rows[rows.length - 1];
+  btn.parentElement.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('picked', b === btn) });
+  el('rev').innerHTML = `<table class="reveal"><caption>TabPFN’s forecast for the next 10 minutes</caption><tr><th>Belt speed</th><th>Good toys</th><th>${M.machines[m].name} stop chance</th></tr>` +
+    rows.map(r => `<tr class="${r.v === chose ? 'chosen' : ''} ${r.j === pick ? 'mine' : ''}"><td>${pc(r.v)}</td><td>${fmt(r.good)}</td><td>${pct(r.risk)}</td></tr>`).join('') +
+    `</table><p>TabPFN ${chose < cur ? 'slowed the belt' : chose > cur ? 'sped the belt up' : 'kept the belt'} to <b>${pc(chose)}</b>.` +
+    (fast.v !== chose && cr ? ` At ${pc(fast.v)} it expected ${fmt(cr.good - fast.good)} fewer good toys, because a stop costs more than a slower belt.` : '') +
+    ` ${pick === SPEEDS.indexOf(chose) ? 'You picked the same.' : 'You picked ' + pc(SPEEDS[pick]) + '.'} These are TabPFN’s predictions, not results.</p>`;
+  el('next').disabled = false;
+}
 
-fetch("trace.json").then(r=>r.json()).then(d=>{T=d;start()}).catch(e=>el("note").textContent="Replay unavailable. Check trace.json and serve over HTTP.")</script>
+// ---------- explore ----------
+let X, playing = false, rate = 1, last = performance.now(), evs = [], lastEv = -1;
+function setupExplore() {
+  FACT.forEach(k => el('fac').add(new Option(NAME[k], k))); M.lines.forEach((l, i) => el('line').add(new Option(l.name, i)));
+  el('scrub').max = N - 1;
+  const upd = () => { X.set(el('fac').value, +el('line').value, +el('scrub').value); listEvents(); X.showCard(null); drawExplore() };
+  el('fac').onchange = upd; el('line').onchange = upd;
+  el('scrub').oninput = () => { X.set(X.k, X.li, +el('scrub').value); X.showCard(null); drawExplore() };
+  el('play').onclick = () => { playing = !playing; X.showCard(null); el('play').textContent = playing ? 'Pause' : 'Play' };
+  document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { rate = +b.dataset.rate; document.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('on', x === b)) });
+  el('line').value = story[0].li; el('fac').value = 'frozen'; X.set('frozen', story[0].li, D.meta.heat_at); listEvents(); drawExplore();
+}
+function listEvents() {
+  evs = events(X.k, X.li).filter(e => e.cause !== 4);
+  el('evhead').textContent = `Unplanned stops on this line in the ${NAME[X.k]} factory: ${evs.length}`;
+  el('events').innerHTML = evs.map((e, i) => `<button data-i="${i}">${hhmm(e.t)} · ${M.machines[e.m].name} · ${causeText(e.k, e.m, e.t).toLowerCase()}</button>`).join('');
+  el('events').querySelectorAll('button').forEach(b => b.onclick = () => { const e = evs[+b.dataset.i]; playing = false; el('play').textContent = 'Play'; X.set(X.k, X.li, e.t); el('scrub').value = e.t; X.showCard(e); drawExplore() });
+}
+function drawExplore() {
+  X.draw(); const t = Math.min(N - 1, Math.floor(X.minute)); el('clock').textContent = hhmm(X.minute);
+  el('room').textContent = `Room ${D.ambient[t].toFixed(0)}°C`;
+  el('shiftScore').innerHTML = FACT.map(k => `<div class="${k === X.k ? 'me' : ''}">${NAME[k]}<b>${t >= D.meta.heat_at ? fmt(goodAfter(k, t)) : '—'}</b><span>good toys since noon · ${t >= D.meta.heat_at ? faults(k).filter(e => e.t <= t).length : 0} breakdowns</span></div>`).join('');
+}
+
+// ---------- animation ----------
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S && S.flash && now - S.flash.at < 1800) S.draw();
+  if (clip && S) {
+    const stepM = clip.rate * dt, before = S.minute;
+    S.animate(Math.min(stepM, VIS_MAX * dt)); S.belt = (S.belt || 0) + Math.min(stepM, VIS_MAX * dt) * 95 * D.run[S.k].speed[Math.floor(S.minute)][S.li];
+    S.minute = Math.min(clip.to, S.minute + stepM);
+    if (S.minute >= clip.to) finishClip(); else S.draw();
+  }
+  if (playing && X) {
+    const stepM = rate * dt, t0 = Math.floor(X.minute);
+    X.animate(Math.min(stepM, VIS_MAX * dt)); X.belt = (X.belt || 0) + Math.min(stepM, VIS_MAX * dt) * 95 * D.run[X.k].speed[t0][X.li];
+    X.minute = Math.min(N - 1, X.minute + stepM);
+    const t1 = Math.floor(X.minute);
+    if (el('pauseOnStop').checked) { const e = evs.find(e => e.t > t0 && e.t <= t1); if (e) { X.minute = e.t; playing = false; el('play').textContent = 'Play'; X.showCard(e) } }
+    if (X.minute >= N - 1) { playing = false; el('play').textContent = 'Play' }
+    el('scrub').value = Math.floor(X.minute); drawExplore();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- results ----------
+function renderResults() {
+  const R = RESULTS, rows = [['Expert’s rule', R.threshold, 'lead'], ['TabPFN', R.model, 'feature'], ['TabPFN + new examples', R.rolling_noexplore, ''], ['LightGBM + new examples', R.lgbm_rolling_noexplore, ''], ['Fixed speed', R.fixed, '']].filter(r => r[1]);
+  const max = Math.max(...rows.map(r => r[1].mean)), full = r => r.per_seed.length === R.fixed.seeds.length && r.per_seed.every(v => v != null);
+  el('bars').innerHTML = rows.map(([n, r, k]) => `<div class="row ${k}"><span>${n}${full(r) ? '' : ` <em>(${r.per_seed.filter(v => v != null).length} shifts so far)</em>`}</span><div><i style="width:${r.mean / max * 100}%"></i></div><b>${fmt(r.mean)}</b></div>`).join('');
+  const avg = a => { a = a.filter(v => v != null); return a.reduce((x, y) => x + y, 0) / a.length };
+  el('stopsT').innerHTML = '<tr><th>Controller</th><th>Heat stops (motors and booths)</th><th>All unplanned stops</th></tr>' + rows.map(([n, r]) => `<tr><td>${n}</td><td>${avg(r.over_temp_stops).toFixed(1)}</td><td>${avg(r.fault_stops).toFixed(1)}</td></tr>`).join('');
+  const seeds = R.fixed.seeds;
+  el('seedT').innerHTML = '<tr><th>Shift</th>' + rows.map(r => `<th>${r[0]}</th>`).join('') + '</tr>' + seeds.map((s, i) => `<tr><td>${s}${s === D.meta.seed ? ' · replayed above' : ''}</td>${rows.map(r => `<td>${r[1].per_seed[i] == null ? '—' : fmt(r[1].per_seed[i])}</td>`).join('')}</tr>`).join('');
+  const n = seeds.length, T = R.model, E = R.threshold, F = R.fixed, wins = (a, b) => a.per_seed.filter((v, i) => v > b.per_seed[i]).length;
+  el('resH').textContent = R.headline || 'The expert’s rule won. TabPFN came second, with no heat-wave examples.';
+  let p = `TabPFN made ${Math.round((T.mean / F.mean - 1) * 100)}% more good toys than fixed speed (${fmt(T.mean)} vs ${fmt(F.mean)}) and beat it in ${wins(T, F)} of ${n} shifts. `
+    + `The expert’s rule made ${Math.round((E.mean / T.mean - 1) * 100)}% more than TabPFN and won ${wins(E, T)} of ${n}. It was written knowing the ${D.meta.trip_c}°C cut-out; TabPFN was never told.`;
+  const A = R.rolling_noexplore;
+  if (A) p += ` Adding new examples during the shift ${A.mean < T.mean ? 'made TabPFN worse here' : 'helped TabPFN here'} (${fmt(A.mean)} on average${full(A) ? '' : ', ' + A.per_seed.filter(v => v != null).length + ' shifts so far'}).`;
+  el('resP').textContent = R.summary || p;
+  el('resNote').textContent = R.note;
+
+}
+
+// ---------- start ----------
+fetch('heat.json').then(r => r.json()).then(d => {
+  D = d; M = d.meta; N = M.minutes;
+  S = new Stage(el('stage'), el('card')); X = new Stage(el('floor'), el('card2'));
+  buildStory(); renderStep(); setupExplore(); renderResults();
+  el('next').onclick = () => { if (step < story.length - 1) { step++; renderStep() } else el('explore').scrollIntoView({behavior: 'smooth'}) };
+  el('back').onclick = () => { if (step > 0) { step--; renderStep() } };
+  el('replay').onclick = () => renderStep();
+  el('go').onclick = () => { step = 0; renderStep(); el('story').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}) };
+  el('toExplore').onclick = () => el('explore').scrollIntoView(); el('toResults').onclick = () => el('results').scrollIntoView();
+  el('heatNotes').innerHTML = RESULTS.heatNotes || '';
+  document.fonts.ready.then(() => { S.draw(); drawExplore() });
+  requestAnimationFrame(frame);
+}).catch(e => { el('cap').textContent = 'Could not load heat.json. Serve this folder over HTTP. (' + e + ')' });
+
+</script>
 </html>

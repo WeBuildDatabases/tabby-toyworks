@@ -3,7 +3,7 @@ python -m scripts.eval_closed_loop --backend tabpfn --days 1 --seeds 100 101 102
 import argparse, json, time, numpy as np, pandas as pd
 from toyworks.data import log_run, sample_context
 from toyworks.models import Pooled
-from toyworks.controller import Fixed, Threshold, ModelPredictive, run
+from toyworks.controller import Fixed, FixedService, Threshold, ModelPredictive, run
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--backend", default="tabpfn"); ap.add_argument("--checkpoint", default="checkpoints/tabpfn-v3.5-fast-20260909.safetensors")
@@ -22,11 +22,13 @@ for name in a.controllers:
     for seed in a.seeds:
         if name == "fixed": c = Fixed()
         elif name == "threshold": c = Threshold()
+        elif name == "fixed_service": c = FixedService()
         else:
             roll = name.startswith("rolling")
             c = ModelPredictive(Pooled(a.backend, checkpoint=a.checkpoint), name,
                                 rolling=roll, explore=0.03 if name == "rolling" else 0,
-                                surprise_explore=(name == "rolling"), roll_every=a.roll_every, roll_max=a.roll_max)
+                                surprise_explore=(name == "rolling"), roll_every=a.roll_every, roll_max=a.roll_max,
+                                hold_speed=(name == "service_only"))
             c.set_context(ctx)
         f = run(c, seed, days, cold_snap_at=a.cold, heat_at=a.heat)
         w0 = a.cold or a.heat or 0

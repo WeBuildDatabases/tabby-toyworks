@@ -3,7 +3,7 @@ run by four controllers: adaptive TabPFN, frozen TabPFN, fixed speed and the han
 Writes docs/heat.json. Run single-threaded so it repeats the benchmark exactly:
 OMP_NUM_THREADS=1 python -m scripts.export_heat_trace --seed 103"""
 import argparse, json, numpy as np, pandas as pd
-from toyworks.config import LINES, MACHINES, SPEEDS
+from toyworks.config import LINES, MACHINES, SPEEDS, MICRO_STOP_MIN
 from toyworks.data import log_run, sample_context
 from toyworks.models import Pooled
 from toyworks.controller import ModelPredictive, Fixed, Threshold
@@ -23,7 +23,7 @@ adaptive.set_context(ctx)
 frozen = ModelPredictive(mk(), "frozen"); frozen.set_context(ctx)
 C = {"adaptive": adaptive, "frozen": frozen, "fixed": Fixed(), "rule": Threshold()}
 F = {k: Factory(a.seed, 1, heat_at=a.heat) for k in C}
-pred = {k: {"lost": [], "risk": [], "stops": []} for k in ("adaptive", "frozen")}
+pred = {k: {"lost": [], "risk": [], "lost60": [], "stops": []} for k in ("adaptive", "frozen")}
 stops = {k: [] for k in C}
 for t in range(F["adaptive"].T):
     for k, c in C.items():
@@ -35,10 +35,11 @@ for t in range(F["adaptive"].T):
             lp = C[k].last_pred
             pred[k]["lost"].append(np.round(lp["lost"], 2).tolist())
             pred[k]["risk"].append(np.round(lp["risk"], 3).tolist())
+            pred[k]["lost60"].append(np.round(lp["lost60"], 2).tolist())
 
 r = lambda x, d=2: np.round(x, d).tolist()
 def pack(f, k):
-    return {"speed": r(f.l_speed, 3), "run": f.l_run.astype(int).tolist(), "good": r(f.l_good, 1), "toys": r(f.l_toys, 1),
+    return {"speed": r(f.l_speed, 3), "run": f.l_run.astype(int).tolist(), "good": r(f.l_good, 3), "toys": r(f.l_toys, 3),
             "state": f.h_state.tolist(), "cause": f.h_cause.tolist(), "fault": f.h_fault.astype(int).tolist(),
             "temp": r(f.h_temp, 1), "vib": r(f.h_vib), "mis": f.h_mis.astype(int).tolist(), "stops": stops[k],
             "good_after": round(float(f.l_good[a.heat:].sum()), 1)}
@@ -47,7 +48,7 @@ out = {
              "machines": [{"line": li, "name": n, "kind": k} for li, _, n, k in MACHINES],
              "heat_at": a.heat, "backend": a.backend, "seed": a.seed, "minutes": F["adaptive"].T,
              "trip_c": TRIP_C, "reset_c": RESET_C, "heat_peak": HEAT_PEAK, "speeds": SPEEDS, "causes": CAUSE_NAMES,
-             "decide_every": adaptive.every, "sku": F["adaptive"].sku.tolist()},
+             "decide_every": adaptive.every, "service_min": MICRO_STOP_MIN, "sku": F["adaptive"].sku.tolist()},
     "ambient": r(F["adaptive"].ambient, 1),
     "run": {k: pack(F[k], k) for k in C},
     "pred": pred,      # per decision (every 2 min): per machine, per option [5 speeds + service stop]

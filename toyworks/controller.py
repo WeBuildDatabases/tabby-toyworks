@@ -34,15 +34,24 @@ class Threshold:
             if len(c): stops.append(int(c[0]))
         return speeds, stops
 
+
+class FixedService(Threshold):
+    """Fixed speed plus the rule's service stops: splits servicing from speed choice."""
+    name = "fixed speed + rule's service stops"
+    def act(self, f):
+        _, stops = super().act(f)
+        return np.ones(N_LINES), stops
+
 class ModelPredictive:
     """Each decision: 18 machines x (5 speeds + micro-stop) = 108 rows, ONE predict call.
     Per line pick the speed with the most expected good output; micro-stop a machine when
     stopping now is predicted to lose less than running on."""
     def __init__(self, model, name, every=2, rolling=False, roll_every=30, roll_max=1200,
-                 explore=0.0, margin=0.5, hysteresis=0.3, surprise_explore=True, seed=0):
+                 explore=0.0, margin=0.5, hysteresis=0.3, surprise_explore=True, seed=0, hold_speed=False):
         self.model, self.name, self.every = model, name, every
         self.rolling, self.roll_every, self.roll_max, self.explore, self.margin = rolling, roll_every, roll_max, explore, margin
         self.hysteresis = hysteresis; self.surprise_explore = surprise_explore
+        self.hold_speed = hold_speed   # diagnostic: belt held at 100%, TabPFN only decides service stops
         self.base = None; self.pending = []; self.buffer = []
         self.speeds = np.ones(N_LINES); self.r = np.random.default_rng(seed); self.last_pred = None
         self.calls = 0
@@ -93,7 +102,8 @@ class ModelPredictive:
             eps = 0.5 if (self.surprise_explore and f.t < self.exploring_until) else self.explore
             if eps and self.r.random() < eps:
                 j = int(self.r.integers(len(SPEEDS)))      # try a random speed so live rows teach the model
-            speeds[li] = SPEEDS[j]
+            if self.hold_speed: j = int(np.argmin(np.abs(np.array(SPEEDS) - 1.0)))   # nearest option to 100% for the service forecast
+            speeds[li] = 1.0 if self.hold_speed else SPEEDS[j]
             gain = lost60[sel, j] - (lost60[sel, -1] + MICRO_STOP_MIN * SPEEDS[j])
             ok = (f.down[sel] == 0) & (X[sel, 8] > 30)
             gain = np.where(ok, gain, -np.inf)

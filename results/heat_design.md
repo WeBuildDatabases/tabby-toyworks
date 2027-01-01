@@ -32,3 +32,15 @@ All single-threaded (OMP_NUM_THREADS=1). Results are reported as they come out.
 
 ## Which shift the page replays
 Seed 103, chosen before any heat-wave controller result was seen (it is the seed the cold-snap page replayed).
+
+## Added baseline (1 Jan 2027, after the first comparisons)
+Fixed speed plus the hand-tuned rule's service stops (vibration and booth alarms), with the belt always at 100%.
+It was added after seeing that fixed speed never services and lost 12 bearings in the replayed shift, to split
+how much of TabPFN's lead over fixed speed comes from servicing and how much from choosing belt speeds.
+Its result is reported whatever it shows. No other setting changed.
+
+## Diagnostic (1 Jan 2027, after seeing the added baseline)
+Fixed speed plus the rule's service stops made 46,620 good toys after noon (5 seeds), more than the rule (45,792)
+and frozen TabPFN (43,530). To see whether TabPFN's service decisions or its speed choices cost it, one more copy
+holds every belt at 100% and lets frozen TabPFN decide only the service stops (its one-hour forecast is read at the
+nearest speed option, 102.5%). Reported whatever it shows.
