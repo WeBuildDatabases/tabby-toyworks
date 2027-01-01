@@ -71,9 +71,12 @@ class Stage {
       let status = st === 0 ? 'Running' : st === 1 ? 'Waiting' : causeText(this.k, m, t), col = st === 2 && r.cause[t][m] !== 4 ? '#a23129' : st === 1 ? '#7a6a4a' : '#24644d';
       if (st === 2) { let left = 0; while (t + left < N && r.state[t + left][m] === 2) left++; status += ' · ' + left + ' min left' }
       c.font = '600 15px "Segoe UI", Arial'; c.fillStyle = col; c.fillText(status, x, 134);
-      this.gauge(x - 40, 160, 220, T, motor ? 40 : 50, motor ? 150 : 90, lim, motor ? 'Motor' : 'Booth', T.toFixed(0) + '°C', null);
+      const vb = r.vib[t][m], shake = st === 0 && vb > 2.2, wob = shake ? Math.sin(this.minute * 47 + m) * Math.min(6, (vb - 2.2) * 6) : 0;
+      this.gauge(x - 40 + wob, 160, 220, T, motor ? 40 : 50, motor ? 150 : 90, lim, motor ? 'Motor' : 'Booth', T.toFixed(0) + '°C', null);
       { const ly = 160 + 220 * (1 - (lim - (motor ? 40 : 50)) / (motor ? 110 : 40)); c.font = '12px "Segoe UI", Arial'; c.fillStyle = '#a23129'; c.textAlign = 'right';
         c.fillText((motor ? 'cuts out' : 'stops'), x - 64, ly - 2); c.fillText(lim + '°C', x - 64, ly + 12) }
+      c.textAlign = 'left'; c.font = '700 15px "Segoe UI", Arial'; c.fillStyle = shake ? '#a23129' : '#506862'; c.fillText(st === 0 ? 'Shaking ' + vb.toFixed(1) : 'Shaking —', x + 24, 404);
+      c.font = '12px "Segoe UI", Arial'; c.fillStyle = '#6b7f78'; c.fillText('alarm level 2.2', x + 24, 420);
       const rk = this.noRisk ? null : riskAt(this.k, m, t);
       if (rk != null) { c.textAlign = 'center'; c.font = '600 14px "Segoe UI", Arial'; c.fillStyle = rk > 0.25 ? '#a23129' : '#356899'; c.fillText('TabPFN: ' + Math.round(rk * 100) + '% chance', x, 440); c.font = '12px "Segoe UI", Arial'; c.fillText('of a stop in 10 min', x, 455) }
     });
@@ -110,6 +113,7 @@ class Stage {
       c.fillStyle = near > 0.95 ? '#c0352b' : near > 0.85 ? '#e0892a' : '#2f7d62'; c.beginPath(); c.roundRect(x0 + 3, y + 13, (x1 - x0 - 6) * f, 16, 8); c.fill();
       const lx = x0 + (x1 - x0) * (lim - lo) / (hi - lo); c.strokeStyle = '#a23129'; c.lineWidth = 3; c.beginPath(); c.moveTo(lx, y + 4); c.lineTo(lx, y + 38); c.stroke();
       c.textAlign = 'right'; c.fillStyle = '#153d34'; c.font = '700 20px Caslon, Georgia'; c.fillText(T.toFixed(0) + '°', w - 12, y + 29);
+      { const vb = r.vib[t][m]; c.textAlign = 'left'; c.font = '600 13px "Segoe UI", Arial'; c.fillStyle = st === 0 && vb > 2.2 ? '#a23129' : '#506862'; c.fillText(st === 0 ? 'Shaking ' + vb.toFixed(1) + ' (alarm 2.2)' : '', 14, y + 62) }
       const rk = this.noRisk ? null : riskAt(this.k, m, t); if (rk != null) { c.fillStyle = rk > 0.25 ? '#a23129' : '#356899'; c.font = '600 14px "Segoe UI", Arial'; c.textAlign = 'left'; c.fillText('TabPFN: ' + pct(rk) + ' stop chance', x0, y + 52) }
       else if (!motor) { c.fillStyle = '#a23129'; c.font = '13px "Segoe UI", Arial'; c.textAlign = 'left'; c.fillText('booth limit ' + lim + '°C', x0, y + 52) }
     });
@@ -214,24 +218,24 @@ function buildStory() {
   const vr = V ? lastRun('frozen', V.m, V.t - 1) : 0;
   story = [
     {k: 'frozen', li, from: heat - 20, to: heat + 60, rate: 5, h: `Noon: a heat wave hits ${L}`,
-     p: `${['', 'One machine', 'Two machines', 'Three machines', 'Four machines', 'Five machines'][lineMachines(li).length]}, one belt. At noon the factory’s cooling can’t keep up, and the room climbs from ${D.ambient[heat].toFixed(0)}°C to ${D.meta.heat_peak}°C. Hot motors cut out at ${D.meta.trip_c}°C, and heat thins bearing grease, so worn bearings break sooner. Every two minutes TabPFN picks the belt speed, and it can stop a machine for a ${sm}-minute service. It has never seen a heat wave: its examples come from 20 normal days, and it can’t see the room thermometer.`},
+     p: `At noon the cooling fails. The room climbs to ${D.meta.heat_peak}°C. Hot motors cut out at ${D.meta.trip_c}°C. Heat also wears out bearings faster. Every two minutes TabPFN picks the belt speed. It can also stop a machine for a ${sm}-minute service. It has only seen 20 normal days. It can’t see the room thermometer.`},
   ];
   if (V) story.push({k: 'frozen', li, at: vr, guessSvc: V, h: 'Your turn',
-    p: `It’s ${hhmm(V.t)}. The ${M.machines[V.m].name} is shaking harder: vibration ${fz.vib[vr][V.m].toFixed(1)}, up from ${fz.vib[Math.max(0, vr - 10)][V.m].toFixed(1)} ten minutes earlier. A service stops the whole line for ${sm} minutes. Would you stop it now?`,
+    p: `It’s ${hhmm(V.t)}. The ${M.machines[V.m].name} is shaking harder. It reads ${fz.vib[vr][V.m].toFixed(1)}, up from ${fz.vib[Math.max(0, vr - 10)][V.m].toFixed(1)} ten minutes ago. A service stops the whole line for ${sm} minutes. Would you stop it now?`,
     fine: `Why this moment: it’s the first time after noon that TabPFN serviced a machine whose twin in the fixed-speed copy broke a bearing within the hour.`});
   const so = R.service_only, fs = R.fixed_service;
   if (so && fs) story.push({k: 'frozen', li, at: V ? V.t + 6 : heat + 200, bars: [['Fixed speed + hand-set vibration alarm', fs], ['TabPFN deciding only service stops', so], ['Expert’s rule', R.threshold], ['Fixed speed, no servicing', R.fixed]], h: 'A simple alarm does this too',
-    p: `To be fair to the baseline: a plain alarm that services any machine shaking above 2.2 does this job too, and it finished first. We ran both with belts held at 100%, over ${so.seeds.length} shifts. TabPFN came within ${Math.abs(Math.round((so.mean / fs.mean - 1) * 100))}% of the alarm and was ahead in ${so.per_seed.filter((v, i) => v > fs.per_seed[i]).length} of ${so.seeds.length}, without anyone telling it which reading matters or where to set the limit.`});
+    p: `A plain alarm does this job too. It services any machine shaking above 2.2. It finished first. We ran both with every belt at 100% for ${so.seeds.length} shifts. TabPFN came within ${Math.abs(Math.round((so.mean / fs.mean - 1) * 100))}% of the alarm. It won ${so.per_seed.filter((v, i) => v > fs.per_seed[i]).length} of ${so.seeds.length} shifts. Nobody told it which reading matters.`});
   const T = overheats('frozen')[0];
   if (T) story.push({k: 'frozen', li: T.li, from: T.t - 24, to: T.t, rate: 2, card: T, h: 'Where TabPFN goes wrong: speed',
-    p: `TabPFN also sets belt speed, and there it extrapolates badly. At ${hhmm(T.t)} it is running ${M.lines[T.li].name} at ${pc(fz.speed[T.t - 1][T.li])}, and the ${M.machines[T.m].name} cuts out. Just before, it gave this machine ${/^(8|11|18)/.test(pct(riskAt('frozen', T.m, T.t - 1))) ? 'an' : 'a'} ${pct(riskAt('frozen', T.m, T.t - 1))} chance of a stop: high for this machine (usually ${pct(usualRisk(T.m))}), but not enough to slow down. It was never told about the ${D.meta.trip_c}°C switch.`,
-    after: so ? `With TabPFN still deciding service stops but every belt held at 100%, no motor cut out in any of ${so.seeds.length} shifts. Letting TabPFN choose speeds cost about ${fmt(so.mean - R.model.mean)} good toys per shift (${Math.round((1 - R.model.mean / so.mean) * 100)}%).` : ''});
+    p: `TabPFN also sets belt speed. Here it goes wrong. At ${hhmm(T.t)} it runs ${M.lines[T.li].name} at ${pc(fz.speed[T.t - 1][T.li])}. The ${M.machines[T.m].name} cuts out. Just before, TabPFN gave it ${/^(8|11|18)/.test(pct(riskAt('frozen', T.m, T.t - 1))) ? 'an' : 'a'} ${pct(riskAt('frozen', T.m, T.t - 1))} chance of a stop. That is high for this machine, which is usually at ${pct(usualRisk(T.m))}. It still did not slow down. Nobody told it about the ${D.meta.trip_c}°C switch.`,
+    after: so ? `Then we held every belt at 100% and let TabPFN decide only service stops. No motor cut out in ${so.seeds.length} shifts. Choosing speeds cost TabPFN about ${fmt(so.mean - R.model.mean)} good toys per shift (${Math.round((1 - R.model.mean / so.mean) * 100)}%).` : ''});
   story.push({k: 'frozen', li, from: heat, to: N - 1, rate: (N - 1 - heat) / 12, race: true, h: 'The whole afternoon'});
   story.forEach((s, i) => s.n = (i + 1) + ' of ' + story.length);
 }
 function barsHtml(rows) {
   const max = Math.max(...rows.map(r => r[1].mean));
-  return '<div class="cbars">' + rows.map(([n, r]) => `<div><span>${n}</span><i style="width:${(r.mean / max * 100).toFixed(1)}%"></i><b>${fmt(r.mean)}</b></div>`).join('') + '</div><p class="fine">Good toys after noon, average of ' + rows[0][1].seeds.length + ' shifts.</p>';
+  return '<div class="cbars">' + rows.map(([n, r]) => `<div class="${/TabPFN/.test(n) ? 'tab' : ''}"><span>${n}</span><i style="width:${(r.mean / max * 100).toFixed(1)}%"></i><b>${fmt(r.mean)}</b></div>`).join('') + '</div><p class="fine">Good toys after noon, average of ' + rows[0][1].seeds.length + ' shifts.</p>';
 }
 function raceText() {
   const R = RESULTS;

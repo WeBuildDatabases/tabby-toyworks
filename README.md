@@ -19,7 +19,7 @@ Built for the Prior Labs "Give Tabby Limbs" challenge. **[Open the page](https:/
 1. **TabPFN learned the service decision from examples.** From 20 normal days, with no thresholds written by anyone, its service stops came within 1% of a hand-set vibration alarm (ahead in 2 of 5 shifts). With belts held at 100% it also edged the expert's rule by under 1% (3 of 5 shifts).
 2. **The simple alarm still finished first.** Servicing any machine that shakes above 2.2, with belts at 100%, made the most good toys.
 3. **Belt speed is where it fails.** In a heat wave it never saw, TabPFN ran belts above 100% for about half the afternoon (replayed shift), every motor cut-out there came at 102.5% or 110%, and it lost about 2,600 good toys per shift (6%) against its own service-only version. With belts held at 100%, no motor cut out in any shift.
-4. **Learning during the shift did not help here.** A copy that adds each outcome to its examples as it goes did worse than the frozen one in the 4 of 5 shifts finished so far (40,346 against 43,278 on the same four; `results/runs/heat_tabpfn_rolling_noexplore.json`).
+4. **Learning during the shift did not help here.** A copy that adds each outcome to its examples as it goes did worse than the frozen one (40,343 against 43,530 over 5 shifts; `results/runs/heat_tabpfn_rolling_noexplore.json`).
 
 The scenario and its physics were fixed before any controller ran ([results/heat_design.md](results/heat_design.md), with sources). The alarm baseline and the service-only diagnostic were added after the first comparisons; the design note says why and when. Per-shift files: `results/runs/heat_*.json`.
 
