@@ -29,3 +29,6 @@ Physics check (random speeds, seeds 7-9): motor median 98 C in the morning; over
 - TabPFN frozen and adaptive (rolling memory, roll_every 40, roll_max 3000, no exploration), same controller as before.
 - LightGBM adaptive in the same loop.
 All single-threaded (OMP_NUM_THREADS=1). Results are reported as they come out.
+
+## Which shift the page replays
+Seed 103, chosen before any heat-wave controller result was seen (it is the seed the cold-snap page replayed).
