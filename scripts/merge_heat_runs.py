@@ -17,5 +17,7 @@ for (backend, ctrl), g in groups.items():
     g["mean"] = sum(g["per_seed"]) / len(g["per_seed"])
     json.dump({ctrl: g}, open(out / f"heat_{backend}_{ctrl}.json", "w"), indent=1)
     print(backend, ctrl, round(g["mean"]), [round(x) for x in g["per_seed"]], g["seeds"])
-r = json.load(open(f"{src}/rules.json")); json.dump(r, open(out / "heat_rules.json", "w"), indent=1)
+r = json.load(open(f"{src}/rules.json"))
+r["fixed_service"] = json.load(open(f"{src}/rulesservice.json"))["fixed_service"]   # added baseline, see results/heat_design.md
+json.dump(r, open(out / "heat_rules.json", "w"), indent=1)
 print("rules", {k: round(v["mean"]) for k, v in r.items()})

@@ -42,6 +42,8 @@ canvas{width:100%;display:block}
 .caption .nav{display:flex;gap:8px;align-self:end}
 .caption button{background:transparent;color:#fffaf1;border-color:#8fb0a3}
 .caption button.primary{background:var(--cran);border-color:var(--cran)}
+.cbars{margin:10px 0;max-width:720px}.cbars div{display:grid;grid-template-columns:minmax(0,15em) 1fr 4.5em;gap:10px;align-items:center;margin:5px 0;font-size:15px}.cbars i{display:block;height:16px;background:#f3ce87;border-radius:2px}.cbars b{text-align:right}
+@media(max-width:600px){.cbars div{grid-template-columns:1fr 4em}.cbars span{grid-column:1/-1}}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .choices button{background:#fffaf1;color:var(--ever)}
 .choices button.picked{outline:3px solid var(--gold)}

@@ -42,6 +42,8 @@ canvas{width:100%;display:block}
 .caption .nav{display:flex;gap:8px;align-self:end}
 .caption button{background:transparent;color:#fffaf1;border-color:#8fb0a3}
 .caption button.primary{background:var(--cran);border-color:var(--cran)}
+.cbars{margin:10px 0;max-width:720px}.cbars div{display:grid;grid-template-columns:minmax(0,15em) 1fr 4.5em;gap:10px;align-items:center;margin:5px 0;font-size:15px}.cbars i{display:block;height:16px;background:#f3ce87;border-radius:2px}.cbars b{text-align:right}
+@media(max-width:600px){.cbars div{grid-template-columns:1fr 4em}.cbars span{grid-column:1/-1}}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .choices button{background:#fffaf1;color:var(--ever)}
 .choices button.picked{outline:3px solid var(--gold)}
@@ -184,7 +186,7 @@ function paintToy(c,i,x,y,look,ghost,size){
 
 // Tinsel Ridge Toyworks: heat-wave replay. Reads heat.json (scripts/export_heat_trace.py).
 // Every number shown comes from heat.json or from RESULTS (results/runs/heat_*.json, injected at build).
-const RESULTS = {"fixed": {"mean": 38045.4, "per_seed": [36682.0, 37215.0, 39766.0, 39722.0, 36842.0], "per_line": [[5233.0, 8753.0, 5665.0, 14038.0, 2993.0], [5730.0, 9055.0, 6100.0, 12929.0, 3401.0], [5300.0, 9709.0, 6456.0, 14701.0, 3600.0], [5362.0, 9293.0, 6435.0, 15359.0, 3273.0], [5230.0, 8626.0, 5815.0, 14351.0, 2820.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [16, 10, 9, 7, 13], "fault_stops": [34, 31, 30, 31, 30], "secs": 2}, "threshold": {"mean": 45792.325, "per_seed": [45374.625, 45278.875, 46595.75, 45896.375, 45816.0], "per_line": [[6159.5, 10773.5, 7910.6, 16277.0, 4254.0], [6420.5, 10117.5, 7829.6, 16677.2, 4234.0], [6647.5, 11073.0, 8052.0, 16533.2, 4290.0], [6573.5, 10817.0, 7721.6, 16654.2, 4130.0], [6529.0, 10724.5, 7828.5, 16469.0, 4265.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [0, 0, 0, 0, 0], "fault_stops": [7, 8, 7, 12, 4], "secs": 3}, "model": {"per_seed": [42862.775, 42532.275, 44355.174999999996, 43361.75, 44537.8], "per_line": [[6188.4, 10507.5, 6727.9, 15262.0, 4177.0], [6505.3, 9229.5, 7691.6, 15252.2, 3853.6], [6280.8, 11241.0, 7232.9, 15344.5, 4256.0], [5818.9, 10800.0, 7739.5, 14931.7, 4071.6], [6625.6, 11072.0, 7262.5, 15562.5, 4015.2]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [1, 6, 3, 4, 3], "fault_stops": [16, 16, 15, 21, 11], "secs": [2095, 2221, 2152, 2193, 1654], "mean": 43529.955}, "rolling_noexplore": {"per_seed": [41121.0, 35483.225000000006, 44184.274999999994], "per_line": [[4964.0, 10154.5, 7173.8, 15504.8, 3324.0], [5771.7, 5135.0, 6951.9, 14039.2, 3585.4], [5118.1, 11105.5, 7273.9, 16812.0, 3874.8]], "seeds": [100, 101, 102], "over_temp_stops": [8, 17, 5], "fault_stops": [19, 27, 17], "secs": [2052, 2037, 2041], "mean": 40262.833333333336}, "headline": "", "summary": "", "note": "", "heatNotes": "<p>The heat model is simple on purpose, but each piece follows how real motors behave:</p>\n<ul>\n<li><b>Motors heat up with load.</b> Winding temperature rises above the room by 70&nbsp;\u00b0C \u00d7 load\u00b2, because copper losses grow with the square of the current, and it settles with a 25-minute time constant (60 minutes when stopped, because the shaft fan stops too). This is the same first-order model motor protection relays use to estimate how much thermal capacity is used (<a href=\"https://prorelay.tamu.edu/wp-content/uploads/sites/3/2018/03/Motor-Thermal-Capacity-Used-%E2%80%93-How-Does-the-Relay-Know-TAMU-03-14-2018.pdf\">Texas A&amp;M Protective Relay Conference</a>).</li>\n<li><b>A hot room leaves less headroom.</b> Motor ratings assume a 40&nbsp;\u00b0C room, and insulation has a hard temperature class, 155&nbsp;\u00b0C for class F (<a href=\"https://easa.com/resources/trade_press/when-it-comes-to-motors-how-hot-is-hot\">EASA: how hot is hot?</a>).</li>\n<li><b>A safety switch cuts the motor out.</b> Here it trips at 140&nbsp;\u00b0C, and the motor may restart only after cooling to 100&nbsp;\u00b0C, as a thermal overload relay does (<a href=\"https://www.productinfo.schneider-electric.com/tesys_tera_ug/tesys-tera-motor-management-system-user-guide/EN/TeSys%20Tera-User%20Guide-DOCA0257EN-00.xml/$/ThermalOverload-E03D48B0\">Schneider Electric TeSys thermal overload</a>).</li>\n<li><b>Heat thins the grease.</b> Bearing grease life roughly halves for every 15&nbsp;\u00b0C hotter, so bearings wear faster in the heat (<a href=\"https://www.stle.org/files/TLTArchives/2010/10_October/Technical_Analysis.aspx\">STLE: grease life in ball bearings</a>).</li>\n<li><b>Paint and glue booths run hot</b> when the room is above 30&nbsp;\u00b0C, and stop above 84&nbsp;\u00b0C.</li>\n</ul>\n<p>These rules were fixed before any controller was run on the heat wave (<a href=\"https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/heat_design.md\">design note</a>).</p>"};
+const RESULTS = {"fixed": {"mean": 38045.4, "per_seed": [36682.0, 37215.0, 39766.0, 39722.0, 36842.0], "per_line": [[5233.0, 8753.0, 5665.0, 14038.0, 2993.0], [5730.0, 9055.0, 6100.0, 12929.0, 3401.0], [5300.0, 9709.0, 6456.0, 14701.0, 3600.0], [5362.0, 9293.0, 6435.0, 15359.0, 3273.0], [5230.0, 8626.0, 5815.0, 14351.0, 2820.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [16, 10, 9, 7, 13], "fault_stops": [34, 31, 30, 31, 30], "secs": 2}, "threshold": {"mean": 45792.325, "per_seed": [45374.625, 45278.875, 46595.75, 45896.375, 45816.0], "per_line": [[6159.5, 10773.5, 7910.6, 16277.0, 4254.0], [6420.5, 10117.5, 7829.6, 16677.2, 4234.0], [6647.5, 11073.0, 8052.0, 16533.2, 4290.0], [6573.5, 10817.0, 7721.6, 16654.2, 4130.0], [6529.0, 10724.5, 7828.5, 16469.0, 4265.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [0, 0, 0, 0, 0], "fault_stops": [7, 8, 7, 12, 4], "secs": 3}, "fixed_service": {"mean": 46619.8, "per_seed": [46826.0, 45808.0, 47211.0, 46488.0, 46766.0], "per_line": [[6493.0, 11133.0, 8016.0, 16845.0, 4339.0], [6502.0, 10304.0, 7903.0, 16854.0, 4245.0], [6676.0, 11257.0, 8090.0, 16828.0, 4360.0], [6650.0, 11040.0, 7801.0, 16869.0, 4128.0], [6686.0, 10947.0, 7984.0, 16794.0, 4355.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [0, 0, 0, 0, 0], "fault_stops": [8, 10, 10, 15, 5], "secs": 3}, "model": {"per_seed": [42862.775, 42532.275, 44355.174999999996, 43361.75, 44537.8], "per_line": [[6188.4, 10507.5, 6727.9, 15262.0, 4177.0], [6505.3, 9229.5, 7691.6, 15252.2, 3853.6], [6280.8, 11241.0, 7232.9, 15344.5, 4256.0], [5818.9, 10800.0, 7739.5, 14931.7, 4071.6], [6625.6, 11072.0, 7262.5, 15562.5, 4015.2]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [1, 6, 3, 4, 3], "fault_stops": [16, 16, 15, 21, 11], "secs": [2095, 2221, 2152, 2193, 1654], "mean": 43529.955}, "rolling_noexplore": {"per_seed": [41121.0, 35483.225000000006, 44184.274999999994, 40593.675], "per_line": [[4964.0, 10154.5, 7173.8, 15504.8, 3324.0], [5771.7, 5135.0, 6951.9, 14039.2, 3585.4], [5118.1, 11105.5, 7273.9, 16812.0, 3874.8], [5721.7, 10528.0, 7460.9, 13184.5, 3698.6]], "seeds": [100, 101, 102, 103], "over_temp_stops": [8, 17, 5, 6], "fault_stops": [19, 27, 17, 24], "secs": [2052, 2037, 2041, 3204], "mean": 40345.54375}, "service_only": {"per_seed": [45675.0, 46257.0, 46163.0, 45818.0, 46772.0], "per_line": [[6605.0, 10573.0, 7419.0, 16943.0, 4135.0], [6584.0, 10528.0, 7743.0, 17071.0, 4331.0], [6625.0, 11158.0, 7525.0, 16805.0, 4050.0], [6321.0, 11105.0, 7952.0, 16373.0, 4067.0], [6693.0, 10920.0, 7833.0, 16992.0, 4334.0]], "seeds": [100, 101, 102, 103, 104], "over_temp_stops": [0, 0, 0, 0, 0], "fault_stops": [11, 10, 11, 18, 5], "secs": [1084, 1141, 1167, 1088, 1276], "mean": 46137.0}, "headline": "", "summary": "", "note": "", "heatNotes": "<p>The heat model is simple on purpose, but each piece follows how real motors behave:</p>\n<ul>\n<li><b>Motors heat up with load.</b> Winding temperature rises above the room by 70&nbsp;\u00b0C \u00d7 load\u00b2, because copper losses grow with the square of the current, and it settles with a 25-minute time constant (60 minutes when stopped, because the shaft fan stops too). This is the same first-order model motor protection relays use to estimate how much thermal capacity is used (<a href=\"https://prorelay.tamu.edu/wp-content/uploads/sites/3/2018/03/Motor-Thermal-Capacity-Used-%E2%80%93-How-Does-the-Relay-Know-TAMU-03-14-2018.pdf\">Texas A&amp;M Protective Relay Conference</a>).</li>\n<li><b>A hot room leaves less headroom.</b> Motor ratings assume a 40&nbsp;\u00b0C room, and insulation has a hard temperature class, 155&nbsp;\u00b0C for class F (<a href=\"https://easa.com/resources/trade_press/when-it-comes-to-motors-how-hot-is-hot\">EASA: how hot is hot?</a>).</li>\n<li><b>A safety switch cuts the motor out.</b> Here it trips at 140&nbsp;\u00b0C, and the motor may restart only after cooling to 100&nbsp;\u00b0C, as a thermal overload relay does (<a href=\"https://www.productinfo.schneider-electric.com/tesys_tera_ug/tesys-tera-motor-management-system-user-guide/EN/TeSys%20Tera-User%20Guide-DOCA0257EN-00.xml/$/ThermalOverload-E03D48B0\">Schneider Electric TeSys thermal overload</a>).</li>\n<li><b>Heat thins the grease.</b> Bearing grease life roughly halves for every 15&nbsp;\u00b0C hotter, so bearings wear faster in the heat (<a href=\"https://www.stle.org/files/TLTArchives/2010/10_October/Technical_Analysis.aspx\">STLE: grease life in ball bearings</a>).</li>\n<li><b>Paint and glue booths run hot</b> when the room is above 30&nbsp;\u00b0C, and stop above 84&nbsp;\u00b0C.</li>\n</ul>\n<p>These rules were fixed before any controller was run on the heat wave (<a href=\"https://github.com/WeBuildDatabases/tabby-toyworks/blob/main/results/heat_design.md\">design note</a>).</p>"};
 const SPEEDS = [0.8, 0.875, 0.95, 1.025, 1.1];
 const FACT = ['frozen', 'adaptive', 'fixed', 'rule'];
 const NAME = {frozen: 'TabPFN', adaptive: 'TabPFN + new examples', fixed: 'Fixed speed', rule: 'Expert’s rule'};
@@ -386,54 +388,58 @@ function lastRun(k, m, t) { while (t > 0 && D.run[k].state[t][m] !== 0) t--; ret
 function idle(k, li) { let n = 0; for (let t = D.meta.heat_at; t < N; t++) if (!D.run[k].run[t][li]) n++; return n }
 function lineGoodK(k, li, t0, t1) { let g = 0; for (let t = t0; t <= t1; t++) g += D.run[k].good[t][li]; return g }
 function buildStory() {
-  const heat = D.meta.heat_at, E = D.meta.decide_every, fz = D.run.frozen;
-  // Which line to follow: the one whose fixed-speed copy had the most motor cut-outs after noon.
-  let li = 0, most = -1;
-  M.lines.forEach((_, i) => { const n = overheats('fixed', i).length; if (n > most) { most = n; li = i } });
-  const L = M.lines[li].name, ms = lineMachines(li).filter(isMotor);
-  // The guess: the first time after noon that TabPFN slowed this line.
-  let gt = heat + E; while (gt < N - 1 && !(fz.speed[gt][li] < fz.speed[gt - 1][li])) gt++;
-  const hot = ms.reduce((a, m) => fz.temp[gt - 1][m] > fz.temp[gt - 1][a] ? m : a, ms[0]);
-  const avgT = t => Math.round(ms.reduce((a, m) => a + fz.temp[t][m], 0) / ms.length);
-  const F = overheats('fixed', li)[0], T = overheats('frozen')[0];
-  const cur = fz.speed[gt - 1][li];
-  story = [
-    {k: 'frozen', li, from: heat - 45, to: heat - 30, rate: 1, h: `Meet ${L}`,
-     p: `${['', 'One machine', 'Two machines', 'Three machines', 'Four machines', 'Five machines'][lineMachines(li).length]}, one belt. Motors get hot when they work hard, about ${avgT(heat - 45)}°C on a normal morning. At ${D.meta.trip_c}°C a safety switch cuts a motor out, and it can’t restart until it cools down. Heat also thins bearing grease, so worn bearings break sooner. Every two minutes, TabPFN picks how fast the belt runs, and it can stop a machine for a short service.`},
-    {k: 'frozen', li, from: heat, to: gt - 1, rate: (gt - 1 - heat) / 14, h: 'Noon: a heat wave',
-     p: `The factory’s cooling can’t keep up. The room climbs from ${D.ambient[heat].toFixed(0)}°C to ${D.meta.heat_peak}°C. TabPFN can’t see the room thermometer, and it has never seen a heat wave: all its examples come from 20 normal days. It only sees the motors getting hotter.`},
-    {k: 'frozen', li, at: gt - 1, guess: {d: gt / E, m: hot, t: gt, cur}, h: 'Your turn',
-     p: `It’s ${hhmm(gt)}. The ${M.machines[hot].name} motor is at ${fz.temp[gt - 1][hot].toFixed(0)}°C, ${D.meta.trip_c - Math.round(fz.temp[gt - 1][hot])} degrees from cutting out. The belt runs at ${pc(cur)}. Faster makes more toys, but heats the motors. What would you do?`,
-     fine: `Why this moment: it’s the first time after noon that TabPFN slowed this line. We follow ${L} because it is the line where the fixed-speed copy’s motors cut out.`},
-  ];
-  // The service moment: TabPFN services a machine on this line, and the fixed copy's same machine breaks a bearing within the hour.
+  const heat = D.meta.heat_at, fz = D.run.frozen, R = RESULTS, sm = D.meta.service_min || 4;
+  // The service moment: after noon, TabPFN services a motor-driven machine, and the fixed-speed copy's same machine breaks a bearing within the hour.
   let V = null;
   for (const [t, list] of fz.stops) if (!V && t >= heat) for (const m of list) {
     const b = faults('fixed', 1).find(e => e.m === m && e.t > t && e.t <= t + 60);
-    if (!V && b && M.machines[m].line === li) V = {t, m, b};
+    if (!V && b) V = {t, m, b, li: M.machines[m].line};
   }
-  if (V) story.push({k: 'frozen', li, from: V.t - 12, to: V.t, rate: 1, service: V, h: 'A short stop beats a breakdown',
-    p: `${hhmm(V.t)}, TabPFN’s factory. The ${M.machines[V.m].name} is shaking harder: vibration ${fz.vib[lastRun('frozen', V.m, V.t - 1)][V.m].toFixed(1)}, up from ${fz.vib[lastRun('frozen', V.m, V.t - 1) - 10][V.m].toFixed(1)} ten minutes earlier. TabPFN stops it for a ${D.meta.service_min || 4}-minute service.`,
-    after: `Nobody services machines in the fixed-speed copy. At ${hhmm(V.b.t)} its ${M.machines[V.m].name} bearing breaks, and the line stands still for ${downFor('fixed', V.m, V.b.t)} minutes.`});
-  if (F) story.push({k: 'fixed', li, from: F.t - 24, to: F.t, rate: 2, card: F, chart: {m: F.m, t: F.t}, h: 'Slower is faster',
-    p: `Here is a copy of the factory that never changes speed: same machines, same luck, belt always at 100%. At ${hhmm(F.t)} its ${M.machines[F.m].name} reaches ${D.meta.trip_c}°C and cuts out.`,
-    after: `At that minute, the same motor in TabPFN’s factory was at ${fz.temp[F.t][F.m].toFixed(0)}°C and running. After noon, ${L} stood still for ${idle('fixed', li)} minutes at fixed speed and ${idle('frozen', li)} minutes in TabPFN’s factory. It made <b>${fmt(lineGoodK('frozen', li, heat, N - 1))}</b> good toys with TabPFN and <b>${fmt(lineGoodK('fixed', li, heat, N - 1))}</b> at fixed speed.`});
-  if (T) story.push({k: 'frozen', li: T.li, from: T.t - 24, to: T.t, rate: 2, card: T, h: 'TabPFN misses too',
-    p: `At ${hhmm(T.t)}, in TabPFN’s own factory, the ${M.machines[T.m].name} on ${M.lines[T.li].name} cuts out. Just before, TabPFN gave it ${/^(8|11|18)/.test(pct(riskAt('frozen', T.m, T.t - 1))) ? 'an' : 'a'} ${pct(riskAt('frozen', T.m, T.t - 1))} chance of a stop. That is high for this machine, whose usual forecast before noon was ${pct(usualRisk(T.m))}, but not high enough to slow the belt. TabPFN was never told about the ${D.meta.trip_c}°C switch; it only knows its examples.`});
-  const ro = overheats('rule').length, rb = faults('rule', 1).length;
-  story.push({k: 'rule', li, from: gt - 1, to: gt + 14, rate: 1, h: 'The expert wins',
-    p: `An engineer who knows these motors wrote a simple rule: slow a line when a motor passes 120°C, and slow it more past 130°C. It was written knowing the ${D.meta.trip_c}°C switch. It also stops machines for service when they shake. In this shift it had ${ro === 0 ? 'no motor cut-outs' : ro + ' motor cut-outs'} and ${rb === 0 ? 'no broken bearings' : rb + ' broken bearings'} after noon, and the most good toys.`});
+  const li = V ? V.li : 1, L = M.lines[li].name, ms = lineMachines(li).filter(isMotor);
+  const avgT = t => Math.round(ms.reduce((a, m) => a + fz.temp[t][m], 0) / ms.length);
+  const vr = V ? lastRun('frozen', V.m, V.t - 1) : 0;
+  story = [
+    {k: 'frozen', li, from: heat - 20, to: heat + 60, rate: 5, h: `Noon: a heat wave hits ${L}`,
+     p: `${['', 'One machine', 'Two machines', 'Three machines', 'Four machines', 'Five machines'][lineMachines(li).length]}, one belt. At noon the factory’s cooling can’t keep up, and the room climbs from ${D.ambient[heat].toFixed(0)}°C to ${D.meta.heat_peak}°C. Hot motors cut out at ${D.meta.trip_c}°C, and heat thins bearing grease, so worn bearings break sooner. Every two minutes TabPFN picks the belt speed, and it can stop a machine for a ${sm}-minute service. It has never seen a heat wave: its examples come from 20 normal days, and it can’t see the room thermometer.`},
+  ];
+  if (V) story.push({k: 'frozen', li, at: vr, guessSvc: V, h: 'Your turn',
+    p: `It’s ${hhmm(V.t)}. The ${M.machines[V.m].name} is shaking harder: vibration ${fz.vib[vr][V.m].toFixed(1)}, up from ${fz.vib[Math.max(0, vr - 10)][V.m].toFixed(1)} ten minutes earlier. A service stops the whole line for ${sm} minutes. Would you stop it now?`,
+    fine: `Why this moment: it’s the first time after noon that TabPFN serviced a machine whose twin in the fixed-speed copy broke a bearing within the hour.`});
+  const so = R.service_only, fs = R.fixed_service;
+  if (so && fs) story.push({k: 'frozen', li, at: V ? V.t + 6 : heat + 200, bars: [['Fixed speed + hand-set vibration alarm', fs], ['TabPFN deciding only service stops', so], ['Expert’s rule', R.threshold], ['Fixed speed, no servicing', R.fixed]], h: 'A simple alarm does this too',
+    p: `To be fair to the baseline: a plain alarm that services any machine shaking above 2.2 gets most of this benefit. We ran both with belts held at 100%, over ${so.seeds.length} shifts. TabPFN matched the alarm within ${Math.abs(Math.round((so.mean / fs.mean - 1) * 100))}% and beat it in ${so.per_seed.filter((v, i) => v > fs.per_seed[i]).length} of ${so.seeds.length}, without anyone telling it which reading matters or where to set the limit.`});
+  const T = overheats('frozen')[0];
+  if (T) story.push({k: 'frozen', li: T.li, from: T.t - 24, to: T.t, rate: 2, card: T, h: 'Where TabPFN goes wrong: speed',
+    p: `TabPFN also sets belt speed, and there it extrapolates badly. At ${hhmm(T.t)} it is running ${M.lines[T.li].name} at ${pc(fz.speed[T.t - 1][T.li])}, and the ${M.machines[T.m].name} cuts out. Just before, it gave this machine ${/^(8|11|18)/.test(pct(riskAt('frozen', T.m, T.t - 1))) ? 'an' : 'a'} ${pct(riskAt('frozen', T.m, T.t - 1))} chance of a stop: high for this machine (usually ${pct(usualRisk(T.m))}), but not enough to slow down. It was never told about the ${D.meta.trip_c}°C switch.`,
+    after: so ? `With the same service choices and every belt held at 100%, no motor cut out in any of ${so.seeds.length} shifts. Letting TabPFN choose speeds cost about ${fmt(so.mean - R.model.mean)} good toys per shift (${Math.round((1 - R.model.mean / so.mean) * 100)}%).` : ''});
   story.push({k: 'frozen', li, from: heat, to: N - 1, rate: (N - 1 - heat) / 12, race: true, h: 'The whole afternoon'});
   story.forEach((s, i) => s.n = (i + 1) + ' of ' + story.length);
 }
+function barsHtml(rows) {
+  const max = Math.max(...rows.map(r => r[1].mean));
+  return '<div class="cbars">' + rows.map(([n, r]) => `<div><span>${n}</span><i style="width:${(r.mean / max * 100).toFixed(1)}%"></i><b>${fmt(r.mean)}</b></div>`).join('') + '</div><p class="fine">Good toys after noon, average of ' + rows[0][1].seeds.length + ' shifts.</p>';
+}
 function raceText() {
-  const R = RESULTS, ok = R.threshold && R.model && R.fixed;
+  const R = RESULTS;
   let h = '<p>' + STORY_FACT.map(k => `${NAME[k]}: <b>${fmt(D.run[k].good_after)}</b>`).join(' · ') + ' good toys after noon in this shift.</p>';
-  if (ok) {
-    const n = R.fixed.seeds.length, beatF = R.model.per_seed.filter((v, i) => v > R.fixed.per_seed[i]).length, beatT = R.threshold.per_seed.filter((v, i) => v > R.model.per_seed[i]).length;
-    h += `<p>Over ${n} different shifts, TabPFN averaged ${fmt(R.model.mean)}, ${Math.round((R.model.mean / R.fixed.mean - 1) * 100)}% more than fixed speed (${fmt(R.fixed.mean)}), and beat it in ${beatF === n ? 'every shift' : beatF + ' of ' + n}. The expert’s rule averaged ${fmt(R.threshold.mean)} and beat TabPFN in ${beatT === n ? 'every shift' : beatT + ' of ' + n}.</p>`;
+  if (R.model && R.fixed && R.threshold) {
+    const n = R.fixed.seeds.length, beatF = R.model.per_seed.filter((v, i) => v > R.fixed.per_seed[i]).length;
+    h += `<p>Over ${n} shifts, TabPFN made ${Math.round((R.model.mean / R.fixed.mean - 1) * 100)}% more than fixed speed and beat it in ${beatF === n ? 'every shift' : beatF + ' of ' + n}, almost all thanks to its service stops. The expert’s rule made ${Math.round((R.threshold.mean / R.model.mean - 1) * 100)}% more than TabPFN. The best result of all came from fixed speed plus a simple vibration alarm.</p>`;
   }
-  return h + '<p class="fine">A second TabPFN copy that adds new examples during the shift, and a LightGBM copy, are in Results.</p>';
+  return h + '<p class="fine">Every controller and every shift is in Results.</p>';
+}
+function revealSvc(s, stop, btn) {
+  const V = s.guessSvc, li = V.li, d = V.t / D.meta.decide_every, P = D.pred.frozen, j = SPEEDS.indexOf(D.run.frozen.speed[V.t][li]), rate = M.lines[li].rate, sm = D.meta.service_min || 4;
+  btn.parentElement.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('picked', b === btn) });
+  let f = '';
+  if (P.lost60 && j >= 0) {
+    const run = P.lost60[d][V.m][j] * rate, svc = (P.lost60[d][V.m][5] + sm * SPEEDS[j]) * rate;
+    f = `<table class="reveal"><caption>TabPFN’s forecast for the next hour</caption><tr><th>Choice</th><th>Toys lost</th></tr><tr><td>Keep running</td><td>${fmt(run)}</td></tr><tr class="chosen"><td>Stop ${sm} minutes now</td><td>${fmt(svc)}</td></tr></table>`;
+  }
+  el('rev').innerHTML = f + `<p>TabPFN stopped it for service. ${stop ? 'You did too.' : 'You kept it running.'} Now watch the fixed-speed copy, where nobody services anything: same machine, same luck.</p>`;
+  el('next').disabled = false;
+  clip = {to: V.b.t, rate: 1.5, s: {to: V.b.t, card: V.b, after: `The fixed-speed copy’s ${M.machines[V.m].name} broke its bearing at ${hhmm(V.b.t)}. The line stood still for ${downFor('fixed', V.m, V.b.t)} minutes. TabPFN’s service cost ${sm}.`}};
+  S.noRisk = false; S.set('fixed', li, V.b.t - 10); S.draw();
 }
 function renderStep() {
   const s = story[step]; S.showCard(null); S.flash = null; guess = null;
@@ -446,18 +452,21 @@ function renderStep() {
     html += '<div class="choices">' + opts.map(([q, w]) => `<button data-j="${q}">${w} · ${pc(SPEEDS[q])}</button>`).join('') + '</div><div id="rev"></div>';
     el('next').disabled = true;
   } else el('next').disabled = false;
+  if (s.guessSvc) { html += '<div class="choices"><button data-s="1">Stop it for service</button><button data-s="0">Keep running</button></div><div id="rev"></div>'; el('next').disabled = true }
+  if (s.bars) html += barsHtml(s.bars);
   if (s.fine) html += `<p class="fine">${s.fine}</p>`;
   html += '<div id="after"></div>';
   el('cap').innerHTML = html;
   if (s.guess) el('cap').querySelectorAll('.choices button').forEach(b => b.onclick = () => reveal(s, +b.dataset.j, b));
+  if (s.guessSvc) el('cap').querySelectorAll('.choices button').forEach(b => b.onclick = () => revealSvc(s, b.dataset.s === '1', b));
   if (s.from != null) { S.set(s.k, s.li, s.from); clip = {to: Math.min(N - 1, s.to), rate: reduce ? 600 : s.rate, s} } else { S.set(s.k, s.li, s.at); clip = null }
-  S.race = !!s.race; S.noRisk = !!s.guess; S.draw();
+  S.race = !!s.race; S.noRisk = !!(s.guess || s.guessSvc); S.draw();
   if (reduce && clip) finishClip();
 }
 function finishClip() {   // runs when a story clip reaches its last minute
   const s = clip.s; clip = null; S.minute = s.to; S.draw();
   if (s.service) { S.flash = {m: s.service.m, at: performance.now(), col: '47,125,98'}; S.serviceCard(s.service) }
-  if (s.card) { S.flash = {m: s.card.m, at: performance.now()}; setTimeout(() => { if (story[step] === s) S.showCard(s.card) }, reduce ? 0 : 700) }
+  if (s.card) { const st = step; S.flash = {m: s.card.m, at: performance.now()}; setTimeout(() => { if (step === st) S.showCard(s.card) }, reduce ? 0 : 700) }
   if (s.after || s.chart || s.race) {
     let h = '';
     if (s.chart) h += '<canvas id="mini" width="1120" height="300" role="img" aria-label="Motor temperature in both factories through the afternoon"></canvas>';
@@ -547,7 +556,7 @@ function frame(now) {
 
 // ---------- results ----------
 function renderResults() {
-  const R = RESULTS, rows = [['Expert’s rule', R.threshold, 'lead'], ['TabPFN', R.model, 'feature'], ['TabPFN + new examples', R.rolling_noexplore, ''], ['LightGBM + new examples', R.lgbm_rolling_noexplore, ''], ['Fixed speed', R.fixed, '']].filter(r => r[1]);
+  const R = RESULTS, complete = r => r && r.per_seed.length === R.fixed.seeds.length, rows = [['Fixed speed + vibration alarm', R.fixed_service, 'lead'], ['TabPFN, service stops only', R.service_only, 'feature'], ['Expert’s rule', R.threshold, ''], ['TabPFN, speed and service', R.model, 'feature'], ['TabPFN + new examples', R.rolling_noexplore, ''], ['LightGBM + new examples', R.lgbm_rolling_noexplore, ''], ['Fixed speed', R.fixed, '']].filter(r => complete(r[1]));
   const max = Math.max(...rows.map(r => r[1].mean)), full = r => r.per_seed.length === R.fixed.seeds.length && r.per_seed.every(v => v != null);
   el('bars').innerHTML = rows.map(([n, r, k]) => `<div class="row ${k}"><span>${n}${full(r) ? '' : ` <em>(${r.per_seed.filter(v => v != null).length} shifts so far)</em>`}</span><div><i style="width:${r.mean / max * 100}%"></i></div><b>${fmt(r.mean)}</b></div>`).join('');
   const avg = a => { a = a.filter(v => v != null); return a.reduce((x, y) => x + y, 0) / a.length };
@@ -555,11 +564,12 @@ function renderResults() {
   const seeds = R.fixed.seeds;
   el('seedT').innerHTML = '<tr><th>Shift</th>' + rows.map(r => `<th>${r[0]}</th>`).join('') + '</tr>' + seeds.map((s, i) => `<tr><td>${s}${s === D.meta.seed ? ' · replayed above' : ''}</td>${rows.map(r => `<td>${r[1].per_seed[i] == null ? '—' : fmt(r[1].per_seed[i])}</td>`).join('')}</tr>`).join('');
   const n = seeds.length, T = R.model, E = R.threshold, F = R.fixed, wins = (a, b) => a.per_seed.filter((v, i) => v > b.per_seed[i]).length;
-  el('resH').textContent = R.headline || 'The expert’s rule won. TabPFN came second, with no heat-wave examples.';
-  let p = `TabPFN made ${Math.round((T.mean / F.mean - 1) * 100)}% more good toys than fixed speed (${fmt(T.mean)} vs ${fmt(F.mean)}) and beat it in ${wins(T, F)} of ${n} shifts. `
-    + `The expert’s rule made ${Math.round((E.mean / T.mean - 1) * 100)}% more than TabPFN and won ${wins(E, T)} of ${n}. It was written knowing the ${D.meta.trip_c}°C cut-out; TabPFN was never told.`;
+  const SO = R.service_only, FS = R.fixed_service;
+  el('resH').textContent = R.headline || 'A simple vibration alarm won. TabPFN matched it on service stops, and lost ground when it set belt speeds.';
+  let p = `Fixed speed plus an alarm that services any machine shaking above 2.2 made the most good toys (${fmt(FS.mean)}). TabPFN deciding only service stops, with belts at 100%, came within ${Math.abs(Math.round((SO.mean / FS.mean - 1) * 100))}% (${fmt(SO.mean)}, ahead in ${wins(SO, FS)} of ${n} shifts), learned from 20 normal days with no limits written by anyone. `
+    + `When TabPFN also chose belt speeds it ran them faster in the heat, motors cut out, and it made ${fmt(T.mean)}: still ${Math.round((T.mean / F.mean - 1) * 100)}% more than fixed speed without servicing (${fmt(F.mean)}), but ${Math.round((1 - T.mean / E.mean) * 100)}% less than the expert’s rule (${fmt(E.mean)}).`;
   const A = R.rolling_noexplore;
-  if (A) p += ` Adding new examples during the shift ${A.mean < T.mean ? 'made TabPFN worse here' : 'helped TabPFN here'} (${fmt(A.mean)} on average${full(A) ? '' : ', ' + A.per_seed.filter(v => v != null).length + ' shifts so far'}).`;
+  if (complete(A)) p += ` Adding new examples during the shift ${A.mean < T.mean ? 'made it worse' : 'helped'} (${fmt(A.mean)}).`;
   el('resP').textContent = R.summary || p;
   el('resNote').textContent = R.note;
 
