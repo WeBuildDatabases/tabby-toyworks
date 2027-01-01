@@ -2,7 +2,7 @@
 
 **A heat wave hits a toy factory. TabPFN learns when to service a shaking machine with no rules written, though a simple hand-set alarm still does slightly better. It should not be trusted with belt speed.**
 
-A simulated toy factory (5 lines, 18 PLCs) is run by TabPFN. Every 2 sim-minutes, **one TabPFN predict call** scores 108 options: 18 machines × (5 belt speeds + "service it now"). The controller picks each line's speed and which machine to service. At noon a heat wave takes the room to 42 °C. Motors heat with load and a safety switch cuts them out at 140 °C; heat thins bearing grease, so worn bearings break sooner. TabPFN's examples come from 20 normal days; it has never seen a heat wave and cannot see the room thermometer. Nothing is retrained.
+A simulated toy factory (5 lines, 18 PLCs) is run by TabPFN. Every 2 sim-minutes, **one TabPFN predict call** scores 108 options: 18 machines × (5 belt speeds + "service it now"). The controller picks each line's speed and which machine to service. At noon a heat wave takes the room to 108 °F (42 °C). Motors heat with load and a safety switch cuts them out at 284 °F (140 °C); heat thins bearing grease, so worn bearings break sooner. TabPFN's examples come from 20 normal days; it has never seen a heat wave and cannot see the room thermometer. Nothing is retrained.
 
 Built for the Prior Labs "Give Tabby Limbs" challenge. **[Open the page](https://webuilddatabases.github.io/tabby-toyworks/)**: a 5-step story with a guess, breakdown cards, and a replay of the whole shift. Open TabPFN 3.5 weights on a 4-core CPU, no GPU, no API credits.
 
