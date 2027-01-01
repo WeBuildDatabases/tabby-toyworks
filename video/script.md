@@ -1,31 +1,40 @@
-# 3-minute video script (draft, heat wave)
+<!-- Narration used in the video, copied from the video thread's final script (filmed from a694345). Numbers match results/runs/heat_*.json. -->
+# Too hot to run?
 
-About 400 spoken words. Screen = the story on the page unless noted. Every number comes from `results/runs/heat_*.json` and the replayed shift (seed 103); check them again before recording.
+Narration for the Tabby Toyworks video
 
-## 0:00–0:25 · Hook (story step 1)
-**Screen:** Jingle Junction from 11:40; the room thermometer climbs after noon.
-**Voice:** "Noon at Tinsel Ridge Toyworks. A heat wave hits and the cooling can't keep up. Motors run hotter, a safety switch cuts them out at 140 degrees, and hot grease wears bearings faster. The controller is TabPFN. It has never seen a heat wave: all it has is a table of examples from twenty normal days."
+## A heat wave
 
-## 0:25–0:55 · The loop
-**Screen:** README loop diagram, then `toyworks/controller.py` (`act`).
-**Voice:** "Every two minutes, the controller builds 108 rows: eighteen machines, each at five belt speeds plus 'service it now'. One TabPFN predict call on a four-core CPU returns lost output and stop risk for each. It picks a speed per line, and stops a machine for service when an hour of predicted losses outweighs four minutes stopped."
+It's the middle of winter in our simulated toy factory and the place is having a heat wave. The cooling can't keep up and the machines are getting hot. An AI model called TabPFN is running the place today. It has only ever seen ordinary days and this isn't one of them.
 
-## 0:55–1:45 · The guess (story step 2)
-**Screen:** 15:34, the shaking Axle press; click "Stop it for service"; the reveal; then the fixed-speed copy's bearing breaking at 15:49, with the breakdown card.
-**Voice:** "Here's the Axle press, shaking harder. We picked the first such moment after noon. Would you stop the line for four minutes? TabPFN did: its one-hour forecast said running on would cost more. In a copy of the factory where nobody services anything, the same machine breaks its bearing fifteen minutes later, and the line stands still for twenty-six minutes."
+## The toy duck line
 
-## 1:45–2:15 · Fair comparison (story step 3)
-**Screen:** the bars.
-**Voice:** "Is that clever? A plain alarm, set by hand at a vibration of 2.2, does the same job, and it finished first: 46,620 good toys against TabPFN's 46,137, over five shifts. The difference is that nobody told TabPFN which reading matters or where to set the limit."
+Here's the line that makes the toy ducks. You can watch the room heating up on the left but TabPFN can't. Nobody gave it that thermometer. When a motor gets too hot it shuts itself off. The heat is hard on the bearings too and they wear out much sooner than they should. So every couple of minutes TabPFN has to decide how fast each belt should run and whether any machine should stop for a quick service.
 
-## 2:15–2:40 · Where it goes wrong (story step 4)
-**Screen:** the Block molder cutting out at 13:41, with its card.
-**Voice:** "Belt speed is another story. In heat it had never seen, TabPFN ran belts above 100 percent for half the afternoon, and every motor cut-out came at those faster speeds. With TabPFN still deciding service stops but every belt held at 100 percent, no motor cut out in any shift. Letting it choose speeds cost six percent, and put it five percent behind the expert's rule."
+## Your turn
 
-## 2:40–3:00 · Close (story step 5, then the repo)
-**Screen:** the race bars, then README "Run it".
-**Voice:** "So: TabPFN can learn a maintenance decision from ordinary days with no rules written. Outside what it has seen, keep a human limit on the throttle. Everything runs on open TabPFN 3.5 weights, and every number here repeats exactly."
+Now keep an eye on the axle press in the middle. It has been shaking for a while and it's getting worse. You could stop and fix it but then the whole line has to stand still. What would you do? TabPFN pictured the next hour both ways and figured that pushing on would cost more toys than a short stop. So it stopped the line.
 
-## Recording notes
-- Record at 1440 × 900, 1× zoom. Use Replay on each step to get a clean take.
-- Entries close Thu 7 Jan 2027, 23:59 CET.
+## The twin factory
+
+Was that the right call? To find out we ran the same afternoon in a twin factory where nobody services anything. It has the same machine and the same heat. Sure enough the bearing gives out. Now everybody waits for nearly half an hour when the service would have taken only a few minutes.
+
+## The simple alarm
+
+To be fair you don't need AI for this. A simple alarm that goes off when a machine shakes too much does the job. Over five afternoons it came out on top. What surprised us is how close TabPFN came. With the belts held at a steady speed it finished within about one percent of that alarm. Somebody had to tell the alarm what to watch and when to worry. TabPFN worked that out on its own from just 20 ordinary days.
+
+## Where it goes wrong
+
+Running the belts is another story. Once TabPFN sets the speeds as well it gets into trouble. It keeps this belt going faster than normal while the motor gets hotter and hotter until it finally shuts off. The odd part is that it saw the risk going up and still didn't slow down. Not a single motor shut off once we took the belts out of its hands and kept them at a steady speed.
+
+## The whole afternoon
+
+Here's one whole afternoon with TabPFN making every decision. A separate set of rules written by an expert still beats it but it finishes well ahead of the factory nobody looked after.
+
+## How it works
+
+There's no special training behind any of this. TabPFN reads a table of past days and makes its best guess about what happens next. It all runs on an ordinary computer.
+
+## What to take away
+
+So let it tell you when a machine needs attention but keep a person in charge of how fast things run. Come play the afternoon yourself and see if you would have stopped the line.
