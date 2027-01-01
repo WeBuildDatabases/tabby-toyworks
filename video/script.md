@@ -1,28 +1,31 @@
-# 3-minute video script (draft)
+# 3-minute video script (draft, heat wave)
 
-About 420 spoken words. Screen = the floor page unless noted. Numbers are from `results/closed_loop.md`; check them again before recording.
+About 400 spoken words. Screen = the story on the page unless noted. Every number comes from `results/runs/heat_*.json` and the replayed shift (seed 103); check them again before recording.
 
-## 0:00–0:20 · Hook
-**Screen:** floor page at 09:55, "Jump to cold snap", 1×. The dock opens and snow starts.
-**Voice:** "Ten a.m. at Tinsel Ridge Toyworks. The loading dock opens, the air drops to three degrees, and the belts start to ice. No sensor in this factory measures the temperature. The only way to find out is to run the belts and see what jams."
+## 0:00–0:25 · Hook (story step 1)
+**Screen:** Jingle Junction from 11:40; the room thermometer climbs after noon.
+**Voice:** "Noon at Tinsel Ridge Toyworks. A heat wave hits and the cooling can't keep up. Motors run hotter, a safety switch cuts them out at 140 degrees, and hot grease wears bearings faster. The controller is TabPFN. It has never seen a heat wave: all it has is a table of examples from twenty normal days."
 
-## 0:20–0:50 · The loop
-**Screen:** `toyworks/controller.py` (`act` and `_rows`), then the "What TabPFN does in the loop" diagram from the README.
-**Voice:** "Every two minutes, the controller builds 108 rows: eighteen machines, each at five belt speeds plus 'service it now'. One TabPFN predict call, about four tenths of a second on an ordinary four-core CPU, returns lost output and fault risk for each. The controller picks the speed with the most expected good toys. Ten and sixty minutes later, what actually happened is written back into TabPFN's context. Nothing is retrained."
+## 0:25–0:55 · The loop
+**Screen:** README loop diagram, then `toyworks/controller.py` (`act`).
+**Voice:** "Every two minutes, the controller builds 108 rows: eighteen machines, each at five belt speeds plus 'service it now'. One TabPFN predict call on a four-core CPU returns lost output and stop risk for each. It picks a speed per line, and stops a machine for service when an hour of predicted losses outweighs four minutes stopped."
 
-## 0:50–1:50 · Watch it learn
-**Screen:** the 1-minute tour from 09:45. Pause around 11:30 on the "What TabPFN expects" panel for one line.
-**Voice:** "The red line is what the adaptive controller expects at each speed. The blue dashed line is its frozen twin: same factory, same luck, same model, but no new rows. After the snap, the adaptive curve bends down at high speed. It has seen the jams, so it slows the belts. The frozen twin still believes 110% is the best choice. It keeps running fast and keeps jamming. The counter shows the gap growing through the afternoon."
+## 0:55–1:45 · The guess (story step 2)
+**Screen:** 15:34, the shaking Axle press; click "Stop it for service"; the reveal; then the fixed-speed copy's bearing breaking at 15:49, with the breakdown card.
+**Voice:** "Here's the Axle press, shaking harder. We picked the first such moment after noon. Would you stop the line for four minutes? TabPFN did: its one-hour forecast said running on would cost more. In a copy of the factory where nobody services anything, the same machine breaks its bearing fifteen minutes later, and the line stands still for twenty-six minutes."
 
-## 1:50–2:30 · Results, honestly
-**Screen:** Results tab, both bar charts.
-**Voice:** "Over five seeds, a frozen TabPFN is worse than doing nothing. Adding live rows recovers fourteen percent and brings it level with fixed speed. Is TabPFN doing the work? With the same controller and the same rows, LightGBM makes about six thousand fewer good toys, on every seed. TabPFN also handles Aurora Sleds, a line it never saw. The bar is an experienced employee with years on the floor, and they still lead in our example. On its first day on the job, TabPFN made within three percent as many good toys as the tenured expert, with no thermometer and no one telling it what to watch. That's a very good first day."
+## 1:45–2:15 · Fair comparison (story step 3)
+**Screen:** the bars.
+**Voice:** "Is that clever? A plain alarm, set by hand at a vibration of 2.2, does the same job, and it finished first: 46,620 good toys against TabPFN's 46,137, over five shifts. The difference is that nobody told TabPFN which reading matters or where to set the limit."
 
-## 2:30–3:00 · Close
-**Screen:** README "Run it" block, then the repo URL.
-**Voice:** "Everything runs on the open TabPFN 3.5 weights, on a CPU, with one command per experiment. Every number here repeats exactly single-threaded. The context table is the factory's memory, and on a cold morning it's the thermometer the factory never had."
+## 2:15–2:40 · Where it goes wrong (story step 4)
+**Screen:** the Block molder cutting out at 13:41, with its card.
+**Voice:** "Belt speed is another story. In heat it had never seen, TabPFN ran belts above 100 percent for half the afternoon, and every motor cut-out came at those faster speeds. With TabPFN still deciding service stops but every belt held at 100 percent, no motor cut out in any shift. Letting it choose speeds cost six percent, and put it five percent behind the expert's rule."
+
+## 2:40–3:00 · Close (story step 5, then the repo)
+**Screen:** the race bars, then README "Run it".
+**Voice:** "So: TabPFN can learn a maintenance decision from ordinary days with no rules written. Outside what it has seen, keep a human limit on the throttle. Everything runs on open TabPFN 3.5 weights, and every number here repeats exactly."
 
 ## Recording notes
-- Record the page at 1440 × 900, 1× zoom. Use the tour, or scrub to the exact minutes above.
-- Lock experiments by 30 Dec and record by 3 Jan. Entries close 7 Jan, 23:59 CET.
-- On screen, the 0.4 s timing should be labelled "4-core CPU", not "laptop".
+- Record at 1440 × 900, 1× zoom. Use Replay on each step to get a clean take.
+- Entries close Thu 7 Jan 2027, 23:59 CET.

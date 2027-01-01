@@ -221,11 +221,11 @@ function buildStory() {
     fine: `Why this moment: it’s the first time after noon that TabPFN serviced a machine whose twin in the fixed-speed copy broke a bearing within the hour.`});
   const so = R.service_only, fs = R.fixed_service;
   if (so && fs) story.push({k: 'frozen', li, at: V ? V.t + 6 : heat + 200, bars: [['Fixed speed + hand-set vibration alarm', fs], ['TabPFN deciding only service stops', so], ['Expert’s rule', R.threshold], ['Fixed speed, no servicing', R.fixed]], h: 'A simple alarm does this too',
-    p: `To be fair to the baseline: a plain alarm that services any machine shaking above 2.2 gets most of this benefit. We ran both with belts held at 100%, over ${so.seeds.length} shifts. TabPFN matched the alarm within ${Math.abs(Math.round((so.mean / fs.mean - 1) * 100))}% and beat it in ${so.per_seed.filter((v, i) => v > fs.per_seed[i]).length} of ${so.seeds.length}, without anyone telling it which reading matters or where to set the limit.`});
+    p: `To be fair to the baseline: a plain alarm that services any machine shaking above 2.2 does this job too, and it finished first. We ran both with belts held at 100%, over ${so.seeds.length} shifts. TabPFN came within ${Math.abs(Math.round((so.mean / fs.mean - 1) * 100))}% of the alarm and was ahead in ${so.per_seed.filter((v, i) => v > fs.per_seed[i]).length} of ${so.seeds.length}, without anyone telling it which reading matters or where to set the limit.`});
   const T = overheats('frozen')[0];
   if (T) story.push({k: 'frozen', li: T.li, from: T.t - 24, to: T.t, rate: 2, card: T, h: 'Where TabPFN goes wrong: speed',
     p: `TabPFN also sets belt speed, and there it extrapolates badly. At ${hhmm(T.t)} it is running ${M.lines[T.li].name} at ${pc(fz.speed[T.t - 1][T.li])}, and the ${M.machines[T.m].name} cuts out. Just before, it gave this machine ${/^(8|11|18)/.test(pct(riskAt('frozen', T.m, T.t - 1))) ? 'an' : 'a'} ${pct(riskAt('frozen', T.m, T.t - 1))} chance of a stop: high for this machine (usually ${pct(usualRisk(T.m))}), but not enough to slow down. It was never told about the ${D.meta.trip_c}°C switch.`,
-    after: so ? `With the same service choices and every belt held at 100%, no motor cut out in any of ${so.seeds.length} shifts. Letting TabPFN choose speeds cost about ${fmt(so.mean - R.model.mean)} good toys per shift (${Math.round((1 - R.model.mean / so.mean) * 100)}%).` : ''});
+    after: so ? `With TabPFN still deciding service stops but every belt held at 100%, no motor cut out in any of ${so.seeds.length} shifts. Letting TabPFN choose speeds cost about ${fmt(so.mean - R.model.mean)} good toys per shift (${Math.round((1 - R.model.mean / so.mean) * 100)}%).` : ''});
   story.push({k: 'frozen', li, from: heat, to: N - 1, rate: (N - 1 - heat) / 12, race: true, h: 'The whole afternoon'});
   story.forEach((s, i) => s.n = (i + 1) + ' of ' + story.length);
 }
@@ -238,7 +238,7 @@ function raceText() {
   let h = '<p>' + STORY_FACT.map(k => `${NAME[k]}: <b>${fmt(D.run[k].good_after)}</b>`).join(' · ') + ' good toys after noon in this shift.</p>';
   if (R.model && R.fixed && R.threshold) {
     const n = R.fixed.seeds.length, beatF = R.model.per_seed.filter((v, i) => v > R.fixed.per_seed[i]).length;
-    h += `<p>Over ${n} shifts, TabPFN made ${Math.round((R.model.mean / R.fixed.mean - 1) * 100)}% more than fixed speed and beat it in ${beatF === n ? 'every shift' : beatF + ' of ' + n}, almost all thanks to its service stops. The expert’s rule made ${Math.round((R.threshold.mean / R.model.mean - 1) * 100)}% more than TabPFN. The best result of all came from fixed speed plus a simple vibration alarm.</p>`;
+    h += `<p>Over ${n} shifts, TabPFN made ${Math.round((R.model.mean / R.fixed.mean - 1) * 100)}% more than fixed speed and beat it in ${beatF === n ? 'every shift' : beatF + ' of ' + n}, all of it from its service stops; its own speed choices cost it toys. The expert’s rule made ${Math.round((R.threshold.mean / R.model.mean - 1) * 100)}% more than TabPFN. The best result of all came from fixed speed plus a simple vibration alarm.</p>`;
   }
   return h + '<p class="fine">Every controller and every shift is in Results.</p>';
 }
@@ -379,9 +379,9 @@ function renderResults() {
   el('seedT').innerHTML = '<tr><th>Shift</th>' + rows.map(r => `<th>${r[0]}</th>`).join('') + '</tr>' + seeds.map((s, i) => `<tr><td>${s}${s === D.meta.seed ? ' · replayed above' : ''}</td>${rows.map(r => `<td>${r[1].per_seed[i] == null ? '—' : fmt(r[1].per_seed[i])}</td>`).join('')}</tr>`).join('');
   const n = seeds.length, T = R.model, E = R.threshold, F = R.fixed, wins = (a, b) => a.per_seed.filter((v, i) => v > b.per_seed[i]).length;
   const SO = R.service_only, FS = R.fixed_service;
-  el('resH').textContent = R.headline || 'A simple vibration alarm won. TabPFN matched it on service stops, and lost ground when it set belt speeds.';
-  let p = `Fixed speed plus an alarm that services any machine shaking above 2.2 made the most good toys (${fmt(FS.mean)}). TabPFN deciding only service stops, with belts at 100%, came within ${Math.abs(Math.round((SO.mean / FS.mean - 1) * 100))}% (${fmt(SO.mean)}, ahead in ${wins(SO, FS)} of ${n} shifts), learned from 20 normal days with no limits written by anyone. `
-    + `When TabPFN also chose belt speeds it ran them faster in the heat, motors cut out, and it made ${fmt(T.mean)}: still ${Math.round((T.mean / F.mean - 1) * 100)}% more than fixed speed without servicing (${fmt(F.mean)}), but ${Math.round((1 - T.mean / E.mean) * 100)}% less than the expert’s rule (${fmt(E.mean)}).`;
+  el('resH').textContent = R.headline || 'From 20 normal days, TabPFN learned when to service a machine, within 1% of a hand-set alarm. The alarm still finished first, and TabPFN lost ground when it set belt speeds.';
+  let p = `TabPFN deciding only service stops, with belts at 100%, made ${fmt(SO.mean)} good toys, with no limits written by anyone. Fixed speed plus an alarm that services any machine shaking above 2.2 made the most: ${fmt(FS.mean)}, ${Math.abs(Math.round((SO.mean / FS.mean - 1) * 100))}% more (TabPFN was ahead in ${wins(SO, FS)} of ${n} shifts). `
+    + `When TabPFN also chose belt speeds it often ran them above 100% in the heat, motors cut out, and it made ${fmt(T.mean)}: still ${Math.round((T.mean / F.mean - 1) * 100)}% more than fixed speed without servicing (${fmt(F.mean)}), but ${Math.round((1 - T.mean / E.mean) * 100)}% less than the expert’s rule (${fmt(E.mean)}).`;
   const A = R.rolling_noexplore;
   if (complete(A)) p += ` Adding new examples during the shift ${A.mean < T.mean ? 'made it worse' : 'helped'} (${fmt(A.mean)}).`;
   el('resP').textContent = R.summary || p;

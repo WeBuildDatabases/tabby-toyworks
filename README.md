@@ -1,27 +1,31 @@
 # Tabby Toyworks
 
-**The factory has no thermometer. TabPFN's context table becomes one.**
+**A heat wave hits a toy factory. TabPFN learns when to service a shaking machine with no rules written, though a simple hand-set alarm still does slightly better. It should not be trusted with belt speed.**
 
-A simulated toy factory (5 lines, 18 PLCs) is run by TabPFN. Every 2 sim-minutes, **one TabPFN predict call** scores 108 options: 18 machines × (5 belt speeds + "service it now"). The controller picks each line's speed and which machine to service. At 10 a.m. a cold snap ices the belts, and nothing in the sensor tags says so. The adaptive controller keeps writing what actually happened back into TabPFN's context. Nothing is retrained.
+A simulated toy factory (5 lines, 18 PLCs) is run by TabPFN. Every 2 sim-minutes, **one TabPFN predict call** scores 108 options: 18 machines × (5 belt speeds + "service it now"). The controller picks each line's speed and which machine to service. At noon a heat wave takes the room to 42 °C. Motors heat with load and a safety switch cuts them out at 140 °C; heat thins bearing grease, so worn bearings break sooner. TabPFN's examples come from 20 normal days; it has never seen a heat wave and cannot see the room thermometer. Nothing is retrained.
 
-Built for the Prior Labs "Give Tabby Limbs" challenge. **[Watch the floor page](https://webuilddatabases.github.io/tabby-toyworks/)** (opens with a 1-minute tour). Open TabPFN 3.5 weights on a 4-core CPU, no GPU, no API credits.
+Built for the Prior Labs "Give Tabby Limbs" challenge. **[Open the page](https://webuilddatabases.github.io/tabby-toyworks/)**: a 5-step story with a guess, breakdown cards, and a replay of the whole shift. Open TabPFN 3.5 weights on a 4-core CPU, no GPU, no API credits.
 
-![floor page](docs/floor.png)
+## What we found in the heat wave (good toys after noon, 5 shifts, single-threaded)
 
-## What we found (5 seeds each, single-threaded)
+| Controller | Mean | Shifts 100 / 101 / 102 / 103 / 104 | Heat stops | All unplanned stops |
+|---|---|---|---|---|
+| Fixed speed + vibration alarm for service (added baseline) | **46,620** | 46,826 / 45,808 / 47,211 / 46,488 / 46,766 | 0.0 | 9.6 |
+| TabPFN deciding only service stops, belts at 100% (diagnostic) | 46,137 | 45,675 / 46,257 / 46,163 / 45,818 / 46,772 | 0.0 | 11.0 |
+| Expert's rule (speed limits + service alarms) | 45,792 | 45,375 / 45,279 / 46,596 / 45,896 / 45,816 | 0.0 | 7.6 |
+| TabPFN deciding speed and service | 43,530 | 42,863 / 42,532 / 44,355 / 43,362 / 44,538 | 3.4 | 15.8 |
+| Fixed speed, no servicing | 38,045 | 36,682 / 37,215 / 39,766 / 39,722 / 36,842 | 11.0 | 31.2 |
 
-1. **A stale model is dangerous.** After the cold snap, TabPFN with a frozen context makes 12% fewer good toys than simply running at fixed speed (37,714 vs 42,879).
-2. **In-context rows repair it.** Writing live outcomes into the context brings TabPFN back to fixed-speed output (42,844), +5,130 good toys over frozen (about 14%), ahead on all five seeds.
-3. **TabPFN is doing the work.** Swap in LightGBM, refit on exactly the same rows, with the same controller: 36,762 adaptive and 34,281 frozen. TabPFN wins on every seed, by 6,082 good toys with rolling memory.
-4. **It transfers.** On Aurora Sleds, a line never in the starting context, TabPFN beats fixed speed by 2.9%, against +0.7% on the four lines it was given.
-5. **The bar is an experienced employee with years on the floor, and they still lead in our example.** On its first day on the job, TabPFN made within 3% as many good toys as the tenured expert, with no thermometer and no one telling it what to watch (42,844 vs 44,066 after the snap, 2.8% behind; 74,786 vs 76,081 on a normal day, 1.7% behind). That's a very good first day. Our "expert" is a threshold rule written by someone who knows every way this simulator fails, so it is a tougher bar than a real veteran. It runs a line nobody wrote a rule for (Aurora Sleds) and does better there than on the lines it was given.
+1. **TabPFN learned the service decision from examples.** From 20 normal days, with no thresholds written by anyone, its service stops came within 1% of a hand-set vibration alarm (ahead in 2 of 5 shifts). With belts held at 100% it also edged the expert's rule by under 1% (3 of 5 shifts).
+2. **The simple alarm still finished first.** Servicing any machine that shakes above 2.2, with belts at 100%, made the most good toys.
+3. **Belt speed is where it fails.** In a heat wave it never saw, TabPFN ran belts above 100% for about half the afternoon (replayed shift), every motor cut-out there came at 102.5% or 110%, and it lost about 2,600 good toys per shift (6%) against its own service-only version. With belts held at 100%, no motor cut out in any shift.
+4. **Learning during the shift did not help here.** A copy that adds each outcome to its examples as it goes did worse than the frozen one in the 4 of 5 shifts finished so far (40,346 against 43,278 on the same four; `results/runs/heat_tabpfn_rolling_noexplore.json`).
 
-| Good toys | Fixed speed | Threshold rule | TabPFN frozen | TabPFN adaptive | LightGBM frozen | LightGBM adaptive |
-|---|---|---|---|---|---|---|
-| Normal day | 74.1k | **76.1k** | 74.8k | n/a | n/a | n/a |
-| After the cold snap | 42.9k | **44.1k** | 37.7k | 42.8k | 34.3k | 36.8k |
+The scenario and its physics were fixed before any controller ran ([results/heat_design.md](results/heat_design.md), with sources). The alarm baseline and the service-only diagnostic were added after the first comparisons; the design note says why and when. Per-shift files: `results/runs/heat_*.json`.
 
-Per-seed numbers, commands and the offline forecast-error check: [results/closed_loop.md](results/closed_loop.md). Why one early replay did not match the benchmark (CPU thread count): [results/replay_vs_benchmark.md](results/replay_vs_benchmark.md).
+### Earlier experiment: the cold snap
+
+Before the heat wave, a cold snap iced the belts at 10 a.m. There, writing live outcomes into TabPFN's context repaired a stale model (+14% over frozen, level with fixed speed), and TabPFN beat LightGBM in the same loop on every seed. That page is kept at [docs/cold-snap/](https://webuilddatabases.github.io/tabby-toyworks/cold-snap/), with results in [results/closed_loop.md](results/closed_loop.md).
 
 ## What TabPFN does in the loop
 
@@ -61,8 +65,11 @@ python scripts/download_weights.py                      # open weights, no token
 OMP_NUM_THREADS=1 python -m scripts.eval_closed_loop --days 1 --seeds 100 101 102 103 104 --controllers fixed threshold model
 OMP_NUM_THREADS=1 python -m scripts.eval_closed_loop --days 1 --cold 240 --seeds 100 101 102 103 104 --controllers fixed threshold model rolling_noexplore --roll_every 40 --roll_max 3000
 OMP_NUM_THREADS=1 python -m scripts.eval_closed_loop --backend lgbm --days 1 --cold 240 --seeds 100 101 102 103 104 --controllers model rolling_noexplore --roll_every 40 --roll_max 3000
+OMP_NUM_THREADS=1 python -m scripts.eval_closed_loop --days 1 --heat 360 --seeds 100 101 102 103 104 --controllers fixed fixed_service threshold model service_only
+OMP_NUM_THREADS=1 python -m scripts.export_heat_trace --seed 103   # writes docs/heat.json (the replayed heat-wave shift)
+python -m scripts.build_page                              # assembles docs/index.html from docs/src/ and results/runs/heat_*.json
 python -m scripts.adaptation_curve                        # offline forecast error vs live rows
-OMP_NUM_THREADS=1 python -m scripts.export_trace --seed 103   # writes docs/trace.json (live + ghost twin, with predictions)
+OMP_NUM_THREADS=1 python -m scripts.export_trace --seed 103 --out docs/cold-snap/trace.json   # the cold-snap replay
 cd docs && python -m http.server 8000                   # open http://localhost:8000
 ```
 
