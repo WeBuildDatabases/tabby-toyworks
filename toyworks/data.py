@@ -3,9 +3,9 @@ import numpy as np, pandas as pd
 from .config import SPEEDS, HORIZON, HORIZON_LONG, MINUTES_PER_DAY, LINES
 from .sim import Factory, N_LINES, LINE, RATE, N_MACHINES
 
-def log_run(seed, days, explore_stop=0.01, cold_snap_at=None, ambient_base=19.0):
+def log_run(seed, days, explore_stop=0.01, cold_snap_at=None, ambient_base=19.0, motor_model=False):
     """Run with random speeds (held 20 min) and random exploratory micro-stops. Returns (factory, rows)."""
-    f = Factory(seed, days, cold_snap_at=cold_snap_at, ambient_base=ambient_base)
+    f = Factory(seed, days, cold_snap_at=cold_snap_at, ambient_base=ambient_base, motor_model=motor_model)
     r = np.random.default_rng(seed + 10_000)
     speeds = np.ones(N_LINES); rows = []
     for t in range(f.T):

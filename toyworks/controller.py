@@ -20,6 +20,12 @@ class Threshold:
         for li in range(N_LINES):
             if (X[LINE == li, 7] > self.scrap).any():
                 speeds[li] = 0.875
+        # motor winding temperature alarms (heat-wave experiment): 20 C and 10 C below the 140 C trip.
+        # Without the motor model, motor tags read about 40-55 C and these never fire.
+        for li in range(N_LINES):
+            hot = X[(LINE == li) & ~IS_THERMAL, 6] + 40.0
+            if (hot > 130).any(): speeds[li] = min(speeds[li], 0.8)
+            elif (hot > 120).any(): speeds[li] = min(speeds[li], 0.875)
         alarm = (X[:, 3] > self.vib) | (IS_THERMAL & (np.abs(X[:, 6]) > self.tdev))
         ok = (f.down == 0) & (X[:, 8] > 30)
         stops = []
@@ -144,8 +150,8 @@ class ModelPredictive:
             keep = self.base.sample(max(0, len(self.base) - len(buf)), random_state=0)
             self.model.fit(pd.concat([keep, buf], ignore_index=True))
 
-def run(controller, seed, days, cold_snap_at=None):
-    f = Factory(seed, days, cold_snap_at=cold_snap_at)
+def run(controller, seed, days, cold_snap_at=None, heat_at=None):
+    f = Factory(seed, days, cold_snap_at=cold_snap_at, heat_at=heat_at)
     for _ in range(f.T):
         speeds, stops = controller.act(f)
         f.step(speeds, stops)
