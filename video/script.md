@@ -1,28 +1,40 @@
-# 3-minute video script (draft)
+<!-- Narration used in the video, copied from the video thread's final script (filmed from a694345). Numbers match results/runs/heat_*.json. -->
+# Too hot to run?
 
-About 420 spoken words. Screen = the floor page unless noted. Numbers are from `results/closed_loop.md`; check them again before recording.
+Narration for the Tabby Toyworks video
 
-## 0:00–0:20 · Hook
-**Screen:** floor page at 09:55, "Jump to cold snap", 1×. The dock opens and snow starts.
-**Voice:** "Ten a.m. at Tinsel Ridge Toyworks. The loading dock opens, the air drops to three degrees, and the belts start to ice. No sensor in this factory measures the temperature. The only way to find out is to run the belts and see what jams."
+## A heat wave
 
-## 0:20–0:50 · The loop
-**Screen:** `toyworks/controller.py` (`act` and `_rows`), then the "What TabPFN does in the loop" diagram from the README.
-**Voice:** "Every two minutes, the controller builds 108 rows: eighteen machines, each at five belt speeds plus 'service it now'. One TabPFN predict call, about four tenths of a second on an ordinary four-core CPU, returns lost output and fault risk for each. The controller picks the speed with the most expected good toys. Ten and sixty minutes later, what actually happened is written back into TabPFN's context. Nothing is retrained."
+It's the middle of winter in our simulated toy factory and the place is having a heat wave. The cooling can't keep up and the machines are getting hot. An AI model called TabPFN is running the place today. It has only ever seen ordinary days and this isn't one of them.
 
-## 0:50–1:50 · Watch it learn
-**Screen:** the 1-minute tour from 09:45. Pause around 11:30 on the "What TabPFN expects" panel for one line.
-**Voice:** "The red line is what the adaptive controller expects at each speed. The blue dashed line is its frozen twin: same factory, same luck, same model, but no new rows. After the snap, the adaptive curve bends down at high speed. It has seen the jams, so it slows the belts. The frozen twin still believes 110% is the best choice. It keeps running fast and keeps jamming. The counter shows the gap growing through the afternoon."
+## The toy duck line
 
-## 1:50–2:30 · Results, honestly
-**Screen:** Results tab, both bar charts.
-**Voice:** "Over five seeds, a frozen TabPFN is worse than doing nothing. Adding live rows recovers fourteen percent and brings it level with fixed speed. Is TabPFN doing the work? With the same controller and the same rows, LightGBM makes about six thousand fewer good toys, on every seed. TabPFN also handles Aurora Sleds, a line it never saw. The bar is an experienced employee with years on the floor, and they still lead in our example. On its first day on the job, TabPFN made within three percent as many good toys as the tenured expert, with no thermometer and no one telling it what to watch. That's a very good first day."
+Here's the line that makes the toy ducks. You can watch the room heating up on the left but TabPFN can't. Nobody gave it that thermometer. When a motor gets too hot it shuts itself off. The heat is hard on the bearings too and they wear out much sooner than they should. So every couple of minutes TabPFN has to decide how fast each belt should run and whether any machine should stop for a quick service.
 
-## 2:30–3:00 · Close
-**Screen:** README "Run it" block, then the repo URL.
-**Voice:** "Everything runs on the open TabPFN 3.5 weights, on a CPU, with one command per experiment. Every number here repeats exactly single-threaded. The context table is the factory's memory, and on a cold morning it's the thermometer the factory never had."
+## Your turn
 
-## Recording notes
-- Record the page at 1440 × 900, 1× zoom. Use the tour, or scrub to the exact minutes above.
-- Lock experiments by 30 Dec and record by 3 Jan. Entries close 7 Jan, 23:59 CET.
-- On screen, the 0.4 s timing should be labelled "4-core CPU", not "laptop".
+Now keep an eye on the axle press in the middle. It has been shaking for a while and it's getting worse. You could stop and fix it but then the whole line has to stand still. What would you do? TabPFN pictured the next hour both ways and figured that pushing on would cost more toys than a short stop. So it stopped the line.
+
+## The twin factory
+
+Was that the right call? To find out we ran the same afternoon in a twin factory where nobody services anything. It has the same machine and the same heat. Sure enough the bearing gives out. Now everybody waits for nearly half an hour when the service would have taken only a few minutes.
+
+## The simple alarm
+
+To be fair you don't need AI for this. A simple alarm that goes off when a machine shakes too much does the job. Over five afternoons it came out on top. What surprised us is how close TabPFN came. With the belts held at a steady speed it finished within about one percent of that alarm. Somebody had to tell the alarm what to watch and when to worry. TabPFN worked that out on its own from just 20 ordinary days.
+
+## Where it goes wrong
+
+Running the belts is another story. Once TabPFN sets the speeds as well it gets into trouble. It keeps this belt going faster than normal while the motor gets hotter and hotter until it finally shuts off. The odd part is that it saw the risk going up and still didn't slow down. Not a single motor shut off once we took the belts out of its hands and kept them at a steady speed.
+
+## The whole afternoon
+
+Here's one whole afternoon with TabPFN making every decision. A separate set of rules written by an expert still beats it but it finishes well ahead of the factory nobody looked after.
+
+## How it works
+
+There's no special training behind any of this. TabPFN reads a table of past days and makes its best guess about what happens next. It all runs on an ordinary computer.
+
+## What to take away
+
+So let it tell you when a machine needs attention but keep a person in charge of how fast things run. Come play the afternoon yourself and see if you would have stopped the line.

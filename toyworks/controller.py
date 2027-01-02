@@ -20,6 +20,12 @@ class Threshold:
         for li in range(N_LINES):
             if (X[LINE == li, 7] > self.scrap).any():
                 speeds[li] = 0.875
+        # motor winding temperature alarms (heat-wave experiment): 20 C and 10 C below the 140 C trip.
+        # Without the motor model, motor tags read about 40-55 C and these never fire.
+        for li in range(N_LINES):
+            hot = X[(LINE == li) & ~IS_THERMAL, 6] + 40.0
+            if (hot > 130).any(): speeds[li] = min(speeds[li], 0.8)
+            elif (hot > 120).any(): speeds[li] = min(speeds[li], 0.875)
         alarm = (X[:, 3] > self.vib) | (IS_THERMAL & (np.abs(X[:, 6]) > self.tdev))
         ok = (f.down == 0) & (X[:, 8] > 30)
         stops = []
@@ -28,15 +34,24 @@ class Threshold:
             if len(c): stops.append(int(c[0]))
         return speeds, stops
 
+
+class FixedService(Threshold):
+    """Fixed speed plus the rule's service stops: splits servicing from speed choice."""
+    name = "fixed speed + rule's service stops"
+    def act(self, f):
+        _, stops = super().act(f)
+        return np.ones(N_LINES), stops
+
 class ModelPredictive:
     """Each decision: 18 machines x (5 speeds + micro-stop) = 108 rows, ONE predict call.
     Per line pick the speed with the most expected good output; micro-stop a machine when
     stopping now is predicted to lose less than running on."""
     def __init__(self, model, name, every=2, rolling=False, roll_every=30, roll_max=1200,
-                 explore=0.0, margin=0.5, hysteresis=0.3, surprise_explore=True, seed=0):
+                 explore=0.0, margin=0.5, hysteresis=0.3, surprise_explore=True, seed=0, hold_speed=False):
         self.model, self.name, self.every = model, name, every
         self.rolling, self.roll_every, self.roll_max, self.explore, self.margin = rolling, roll_every, roll_max, explore, margin
         self.hysteresis = hysteresis; self.surprise_explore = surprise_explore
+        self.hold_speed = hold_speed   # diagnostic: belt held at 100%, TabPFN only decides service stops
         self.base = None; self.pending = []; self.buffer = []
         self.speeds = np.ones(N_LINES); self.r = np.random.default_rng(seed); self.last_pred = None
         self.calls = 0
@@ -87,7 +102,8 @@ class ModelPredictive:
             eps = 0.5 if (self.surprise_explore and f.t < self.exploring_until) else self.explore
             if eps and self.r.random() < eps:
                 j = int(self.r.integers(len(SPEEDS)))      # try a random speed so live rows teach the model
-            speeds[li] = SPEEDS[j]
+            if self.hold_speed: j = int(np.argmin(np.abs(np.array(SPEEDS) - 1.0)))   # nearest option to 100% for the service forecast
+            speeds[li] = 1.0 if self.hold_speed else SPEEDS[j]
             gain = lost60[sel, j] - (lost60[sel, -1] + MICRO_STOP_MIN * SPEEDS[j])
             ok = (f.down[sel] == 0) & (X[sel, 8] > 30)
             gain = np.where(ok, gain, -np.inf)
@@ -144,8 +160,8 @@ class ModelPredictive:
             keep = self.base.sample(max(0, len(self.base) - len(buf)), random_state=0)
             self.model.fit(pd.concat([keep, buf], ignore_index=True))
 
-def run(controller, seed, days, cold_snap_at=None):
-    f = Factory(seed, days, cold_snap_at=cold_snap_at)
+def run(controller, seed, days, cold_snap_at=None, heat_at=None):
+    f = Factory(seed, days, cold_snap_at=cold_snap_at, heat_at=heat_at)
     for _ in range(f.T):
         speeds, stops = controller.act(f)
         f.step(speeds, stops)

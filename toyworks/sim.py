@@ -20,6 +20,16 @@ JAM0 = np.array([5e-4, 1.8e-3, 0.0, 1.5e-3])[KIND]
 CUR0 = np.array([6.0, 9.0, 3.0, 7.0])[KIND]
 SETPOINT = np.where(IS_THERMAL, 70.0, 40.0)
 
+# Motor heat (heat-wave experiment only; off unless motor_model=True or heat_at is set).
+# A first-order winding-temperature model, as used by motor protection relays:
+#   steady rise above the room = RISE_RATED * load^2   (copper losses grow with current squared)
+#   time constant TAU_RUN while running (shaft fan cools it), TAU_STOP when stopped (no fan)
+#   a thermal overload trips at TRIP_C and the motor may restart only once it has cooled to RESET_C
+# Rated rise 80 K over a 40 C design ambient keeps class F insulation (155 C) inside its limit.
+# Bearing grease life roughly halves for every 15 C hotter, so wear speeds up by 2^((T_bearing - 52) / 15).
+RISE_RATED, TAU_RUN, TAU_STOP, TRIP_C, RESET_C = 70.0, 25.0, 60.0, 140.0, 100.0
+HEAT_PEAK = 42.0      # a heat wave with the roof vents stuck: the floor reaches about 42 C
+
 # down causes
 NONE, BEARING, JAM, THERMAL, MICRO = 0, 1, 2, 3, 4
 CAUSE_NAMES = ["", "bearing", "jam", "over-temp", "micro-stop"]
@@ -28,7 +38,7 @@ LOOKS = ["fine", "wobbly", "squashed", "droopy"]
 
 
 class Factory:
-    def __init__(self, seed, days, cold_snap_at=None, ambient_base=19.0):
+    def __init__(self, seed, days, cold_snap_at=None, ambient_base=19.0, heat_at=None, motor_model=None):
         self.seed, self.T = seed, int(days * MINUTES_PER_DAY)
         r = np.random.default_rng(seed)
         M, T = N_MACHINES, self.T
@@ -41,6 +51,11 @@ class Factory:
         if cold_snap_at is not None:
             ramp = np.clip((t - cold_snap_at) / 15, 0, 1)
             self.ambient = self.ambient * (1 - ramp) + 3.0 * ramp
+        if heat_at is not None:
+            # the room heats up over 60 minutes to about HEAT_PEAK and stays hot for the rest of the shift
+            ramp = np.clip((t - heat_at) / 60, 0, 1)
+            self.ambient = self.ambient * (1 - ramp) + (HEAT_PEAK + (self.ambient - ambient_base) * 0.5) * ramp
+        self.motor_model = (heat_at is not None) if motor_model is None else motor_model
         # toy schedule: 1-3 toy types per line per day, equal blocks, changeover between them
         self.sku = np.zeros((T, N_LINES), int)
         self.changeover_starts = np.zeros((T, N_LINES), bool)
@@ -68,6 +83,7 @@ class Factory:
         self.vbuf = np.zeros((M, 12)); self.cbuf = np.zeros((M, 12))
         self.vbuf[:] = 0.8 + 2.6 * self.w[:, None] ** 2; self.cbuf[:] = CUR0[:, None]
         self.tag_temp = SETPOINT.copy()
+        self.Tw = self.ambient[0] + 0.8 * RISE_RATED * np.ones(M)    # motor winding temperature, C
         # history
         H = lambda dt=float: np.zeros((T, M), dt)
         self.h_toys, self.h_mis, self.h_vib, self.h_cur, self.h_temp = H(), H(), H(), H(), H()
@@ -112,10 +128,20 @@ class Factory:
         cx = np.array([self.sku_cx(li) for li in range(N_LINES)])[LINE]
         toys = np.where(running, RATE[LINE] * s, 0.0)
         # wear and drift advance only while running
-        self.w = np.where(running & IS_WEAR, self.w + WEAR_RATE * s ** 2 * (1 + 0.3 * N[:, 3]).clip(0.2), self.w)
+        amb = self.ambient[t]
+        grease = 1.0
+        if self.motor_model:
+            load = s * (1 + 0.2 * self.w)
+            target = amb + np.where(running, RISE_RATED * load ** 2, 0.0)
+            self.Tw = self.Tw + (target - self.Tw) / np.where(running, TAU_RUN, TAU_STOP)
+            t_bear = amb + 0.45 * (self.Tw - amb)
+            grease = np.clip(2.0 ** ((t_bear - 52.0) / 15.0), 0.5, 8.0)
+        self.w = np.where(running & IS_WEAR, self.w + WEAR_RATE * grease * s ** 2 * (1 + 0.3 * N[:, 3]).clip(0.2), self.w)
         start = IS_THERMAL & running & (self.drift == 0) & (U[:, 2] < 0.002)
         self.drift = np.where(start, np.where(U[:, 3] < 0.5, -1, 1) * (0.015 + 0.04 * (U[:, 3] * 2 % 1)), self.drift)
         self.tdev = np.where(IS_THERMAL & running, self.tdev + self.drift + 0.15 * N[:, 2], self.tdev)
+        if self.motor_model:   # booths shed heat to the room; a hot room pushes paint and glue above setpoint
+            self.tdev = np.where(IS_THERMAL & running, self.tdev + 0.03 * max(0.0, amb - 30) * (0.6 + 0.4 * s), self.tdev)
         self.tdev = np.where(IS_THERMAL & (self.drift == 0), self.tdev * 0.9, self.tdev)
         # misfit probability by cause
         p_speed = 0.004 * cx + 0.035 * np.maximum(0, s - 0.95) ** 2 / 0.0225
@@ -130,17 +156,26 @@ class Factory:
         f_b = running & (U[:, 0] < h_b)
         f_j = running & ~f_b & (U[:, 1] < h_j)
         f_t = running & IS_THERMAL & (np.abs(self.tdev) > 14)
+        f_m = np.zeros(M, bool)
+        if self.motor_model:   # thermal overload trip
+            f_m = running & IS_WEAR & ~f_b & ~f_j & (self.Tw > TRIP_C)
+            f_t = f_t | f_m
         fault = f_b | f_j | f_t
         dur = np.where(f_b, 20 + 25 * U[:, 5], np.where(f_t, 15 + 20 * U[:, 5], 3 + 5 * U[:, 5])).astype(int)
+        if self.motor_model:   # restart only after cooling (no fan) from the trip point to RESET_C
+            cool = np.ceil(TAU_STOP * np.log((self.Tw - amb) / max(RESET_C - amb, 1.0))).clip(5, 90)
+            dur = np.where(f_m, cool, dur).astype(int)
         self.down = np.where(fault, dur, self.down)
         self.cause = np.where(f_b, BEARING, np.where(f_t, THERMAL, np.where(f_j, JAM, self.cause)))
         self.w = np.where(f_b, 0.05, self.w)
         self.kcycles = np.where(f_b, 0, self.kcycles + toys / 1000)
-        self.tdev = np.where(f_t, 0, self.tdev); self.drift = np.where(f_t, 0, self.drift)
+        self.tdev = np.where(f_t & ~f_m, 0, self.tdev); self.drift = np.where(f_t & ~f_m, 0, self.drift)
         # sensors
         vib = np.where(IS_WEAR, 0.8 + 2.6 * self.w ** 2, 0.5) + 0.15 * N[:, 0] + 0.05 * cold * IS_SLIP
         cur = CUR0 * (0.55 + 0.45 * s) * (1 + 0.3 * self.w) + 0.1 * N[:, 1]
         temp = np.where(IS_THERMAL, SETPOINT + self.tdev, SETPOINT + 15 * self.w + 3 * s + 0.4 * N[:, 2] - 0.2 * (19 - self.ambient[t]))
+        if self.motor_model:   # motors report winding temperature (built-in sensor)
+            temp = np.where(IS_WEAR, self.Tw + 0.5 * N[:, 2], temp)
         was_down = self.down > 0
         state = np.where(was_down & ~fault, 2, np.where(running, 0, 1))
         state = np.where(fault, 2, state)
